@@ -8,21 +8,22 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #fff8fa;
+      --bg: #f2fbf7;
       --card: #ffffff;
-      --primary: #ff2e63;
-      --primary-dark: #d81b4d;
-      --text: #1b1b24;
-      --muted: #5c5c70;
-      --border: #e6e0ec;
-      --success: #0ea5e9;
-      --gold: #f59e0b;
-      --online: #22c55e;
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --accent-soft: #dcfce7;
+      --text: #132a28;
+      --muted: #4b6b66;
+      --border: #cce8df;
+      --success: #0284c7;
+      --gold: #d97706;
+      --online: #16a34a;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
       margin: 0;
-      background: var(--bg);
+      background: linear-gradient(180deg, #effaf5 0%, #f5fcf9 100%);
       color: var(--text);
       font-size: 15.5px;
       padding: 12px 12px 100px;
@@ -34,11 +35,11 @@
       border-radius: 20px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(27, 27, 36, 0.05);
+      box-shadow: 0 8px 24px rgba(13, 148, 136, 0.06);
     }
-    h1 { font-size: 23px; margin: 0 0 10px; }
-    h2 { font-size: 20px; margin: 0 0 10px; }
-    h3 { font-size: 18px; margin: 0 0 8px; }
+    h1 { font-size: 23px; margin: 0 0 10px; color: var(--text); }
+    h2 { font-size: 20px; margin: 0 0 10px; color: var(--text); }
+    h3 { font-size: 18px; margin: 0 0 8px; color: var(--text); }
     p { margin: 0 0 10px; color: var(--muted); font-size: 15px; line-height: 1.5; }
     .topbar {
       display: flex;
@@ -56,9 +57,10 @@
       background: #fff;
       font-size: 13.5px;
       font-weight: 800;
+      color: var(--text);
       cursor: pointer;
     }
-    .lang-pill.active { background: #fff0f4; border-color: var(--primary); color: var(--primary); }
+    .lang-pill.active { background: #e6f7f4; border-color: var(--primary); color: var(--primary-dark); }
     .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .lang-btn {
       padding: 15px;
@@ -67,16 +69,17 @@
       background: #fff;
       font-size: 16px;
       font-weight: 700;
+      color: var(--text);
       cursor: pointer;
     }
-    .lang-btn.active { border-color: var(--primary); background: #fff0f4; color: var(--primary); }
+    .lang-btn.active { border-color: var(--primary); background: #e6f7f4; color: var(--primary-dark); }
     .field { margin-bottom: 12px; }
-    label { display: block; font-size: 14.5px; font-weight: 700; margin-bottom: 6px; }
+    label { display: block; font-size: 14.5px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
     input, select, textarea {
       width: 100%;
       padding: 12px 14px;
       border-radius: 13px;
-      border: 1.5px solid #d7d0df;
+      border: 1.5px solid #bfe0d6;
       font-size: 15.5px;
       background: #fff;
       color: var(--text);
@@ -87,38 +90,99 @@
     .goal-chip {
       padding: 12px 10px;
       border-radius: 13px;
-      border: 1.5px solid #d7d0df;
+      border: 1.5px solid #bfe0d6;
       background: #fff;
       font-size: 14.5px;
       font-weight: 700;
       text-align: center;
+      color: var(--text);
       cursor: pointer;
     }
-    .goal-chip.selected { background: #fff0f4; border-color: var(--primary); color: var(--primary); }
-    .cat-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 4px; }
+    .goal-chip.selected { background: #e6f7f4; border-color: var(--primary); color: var(--primary-dark); }
+
+    .all-uz-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: var(--primary-dark);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .search-filters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-select {
+      padding: 9px 10px;
+      border-radius: 11px;
+      border: 1.5px solid #bfe0d6;
+      background: #f9fefc;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 4px;
+    }
     .cat-btn {
-      padding: 12px 10px;
-      border-radius: 13px;
+      padding: 9px 5px;
+      border-radius: 14px;
       border: 1.5px solid var(--border);
-      background: #fff;
-      font-size: 14.5px;
-      font-weight: 700;
+      background: #f8fdfb;
+      color: var(--text);
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 66px;
+      transition: all 0.15s ease;
     }
-    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cat-icon {
+      font-size: 22px;
+      line-height: 1.05;
+    }
+    .cat-sub-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      color: var(--muted);
+    }
+    .cat-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .cat-btn.active .cat-sub-label {
+      color: #ffffff;
+    }
 
     .limit-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: #fff0f4;
-      border: 1px solid #ffc9d8;
+      background: #e6f7f4;
+      border: 1px solid #a7dfd4;
       border-radius: 13px;
       padding: 9px 12px;
       font-size: 13.5px;
       font-weight: 700;
-      color: #9d174d;
+      color: var(--primary-dark);
       margin-top: 8px;
     }
 
@@ -128,13 +192,13 @@
       border: 1px solid var(--border);
       border-radius: 26px;
       overflow: hidden;
-      box-shadow: 0 14px 34px rgba(27, 27, 36, 0.11);
+      box-shadow: 0 14px 34px rgba(13, 148, 136, 0.1);
       margin-bottom: 14px;
     }
     .badoo-photo-wrap {
       position: relative;
       height: 430px;
-      background: #14141c;
+      background: #102421;
       overflow: hidden;
     }
     .badoo-photo-wrap img, .badoo-photo-wrap video {
@@ -147,14 +211,14 @@
     .badoo-gradient {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(16, 16, 24, 0.88) 0%, rgba(16, 16, 24, 0.25) 42%, rgba(16, 16, 24, 0.08) 100%);
+      background: linear-gradient(to top, rgba(11, 29, 27, 0.88) 0%, rgba(11, 29, 27, 0.22) 42%, rgba(11, 29, 27, 0.06) 100%);
       pointer-events: none;
     }
     .match-badge {
       position: absolute;
       top: 14px;
       left: 14px;
-      background: rgba(255, 46, 99, 0.95);
+      background: rgba(13, 148, 136, 0.95);
       color: #fff;
       padding: 7px 14px;
       border-radius: 999px;
@@ -176,7 +240,7 @@
       padding: 8px 11px;
       font-size: 14px;
       font-weight: 800;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(11, 29, 27, 0.68);
       color: #fff;
       cursor: pointer;
     }
@@ -189,13 +253,14 @@
       z-index: 2;
       pointer-events: none;
     }
+    .profile-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badoo-overlay-info h2 {
       color: #fff;
       margin: 0 0 4px;
       font-size: 24px;
     }
     .badoo-overlay-info p {
-      color: #f3f4f6;
+      color: #e6fffb;
       margin: 0 0 8px;
       font-size: 14.5px;
     }
@@ -211,12 +276,20 @@
       border-radius: 999px;
     }
     .goal-tag-dark {
-      background: #fff0f4;
-      border: 1px solid #ffc2d4;
-      color: #c9184a;
+      background: #e6f7f4;
+      border: 1px solid #99dcd0;
+      color: var(--primary-dark);
       font-size: 13px;
       font-weight: 700;
       padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .closed-pill {
+      background: rgba(245, 158, 11, 0.92);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 3px 9px;
       border-radius: 999px;
     }
     .verified-tick {
@@ -253,17 +326,18 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-pass { background: #f2eff5; color: #262632; }
+    .btn-pass { background: #e8f3ef; color: var(--text); }
     .btn-like { background: var(--primary); color: #fff; }
-    .btn-super { background: #e0f2fe; color: #0369a1; }
-    .btn-chat-icon { background: #f3e8ff; color: #6b21a8; font-size: 18px; }
+    .btn-super { background: #d1fae5; color: #065f46; }
+    .btn-chat-icon { background: #e0f2fe; color: #0369a1; font-size: 18px; }
+    .btn-chat-locked { background: #f1f5f9; color: #64748b; font-size: 17px; }
 
     /* MATCH MODAL */
     .match-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(17, 17, 26, 0.86);
+      background: rgba(11, 29, 27, 0.85);
       z-index: 210;
       align-items: center;
       justify-content: center;
@@ -377,21 +451,21 @@
       border-radius: 50%;
       border: 2.5px solid var(--primary);
       overflow: hidden;
-      background: #f2eff5;
+      background: #e6f7f4;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .like-bubble.empty {
-      border: 1.5px dashed #d4cedc;
-      background: #fafafa;
+      border: 1.5px dashed #b7ddd2;
+      background: #f8fdfb;
     }
     .like-bubble img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      filter: blur(4px);
-      transform: scale(1.08);
+      filter: blur(3px);
+      transform: scale(1.06);
     }
     .like-count-pill {
       position: absolute;
@@ -415,7 +489,7 @@
       align-items: center;
       gap: 12px;
       padding: 12px 6px;
-      border-bottom: 1px solid #f0ecf4;
+      border-bottom: 1px solid #e3f2ed;
       cursor: pointer;
     }
     .msg-avatar-box {
@@ -424,7 +498,7 @@
       height: 58px;
       border-radius: 50%;
       flex-shrink: 0;
-      background: #f2eff5;
+      background: #e6f7f4;
       overflow: visible;
     }
     .msg-avatar-box img {
@@ -466,7 +540,7 @@
       border: none;
       font-size: 20px;
       cursor: pointer;
-      color: #6b7280;
+      color: #5b7c76;
       padding: 4px;
     }
     .chat-thread-top {
@@ -481,7 +555,8 @@
       padding: 8px 12px;
       border-radius: 11px;
       border: 1px solid var(--border);
-      background: #f7f4fa;
+      background: #e6f7f4;
+      color: var(--primary-dark);
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -491,17 +566,11 @@
       border-radius: 14px;
       padding: 11px 13px;
       margin-bottom: 8px;
-      background: #fff;
+      background: #f9fefc;
       font-size: 15px;
     }
-    .chat-bubble-item img {
+    .chat-bubble-item img, .chat-bubble-item video {
       max-width: 220px;
-      border-radius: 10px;
-      display: block;
-      margin-top: 6px;
-    }
-    .chat-bubble-item video {
-      max-width: 240px;
       border-radius: 10px;
       display: block;
       margin-top: 6px;
@@ -521,7 +590,8 @@
       padding: 10px 6px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: #faf7fd;
+      background: #f2fbf7;
+      color: var(--text);
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -538,7 +608,7 @@
       gap: 8px;
       padding: 10px;
       border-radius: 13px;
-      background: #f9f6fc;
+      background: #f2fbf7;
       border: 1px solid var(--border);
       margin-top: 8px;
     }
@@ -550,12 +620,12 @@
       padding: 6px 9px;
       font-size: 20px;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.08);
     }
 
     .profile-kv {
       padding: 9px 0;
-      border-bottom: 1px solid #f2eef6;
+      border-bottom: 1px solid #e6f4ef;
       font-size: 14.5px;
       line-height: 1.45;
     }
@@ -571,7 +641,8 @@
       padding: 10px 8px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: #fff;
+      background: #f8fdfb;
+      color: var(--text);
       font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
@@ -606,11 +677,11 @@
       cursor: pointer;
     }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-secondary { background: #f2eff5; color: var(--text); margin-top: 8px; }
+    .btn-secondary { background: #e6f7f4; color: var(--primary-dark); margin-top: 8px; }
     .btn-danger { background: #fee2e2; color: #991b1b; }
     .verify-box {
-      border: 1.5px dashed var(--success);
-      background: #f0f9ff;
+      border: 1.5px dashed var(--primary);
+      background: #effaf5;
       border-radius: 16px;
       padding: 14px;
       margin-top: 8px;
@@ -618,8 +689,8 @@
     video.cam { width: 100%; border-radius: 12px; background: #000; max-height: 220px; }
     .badge-ok {
       display: inline-block;
-      background: #e0f2fe;
-      color: #0369a1;
+      background: #d1fae5;
+      color: #065f46;
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 13.5px;
@@ -646,7 +717,7 @@
       grid-template-columns: repeat(5, 1fr);
       padding: 8px 4px 12px;
       z-index: 50;
-      box-shadow: 0 -6px 20px rgba(27, 27, 36, 0.06);
+      box-shadow: 0 -6px 20px rgba(13, 148, 136, 0.08);
     }
     .nav-item {
       border: none;
@@ -670,13 +741,13 @@
       font-size: 25px;
       line-height: 1.05;
     }
-    .nav-item.active { color: var(--primary); }
+    .nav-item.active { color: var(--primary-dark); }
     .list-item {
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 13px;
       margin-bottom: 9px;
-      background: #fff;
+      background: #fafffd;
       font-size: 15px;
     }
   </style>
@@ -684,7 +755,7 @@
 <body>
   <div class="container">
     <div class="topbar">
-      <strong>💖 Flirt</strong>
+      <strong>🌿 Flirt</strong>
       <div class="lang-mini">
         <button type="button" class="lang-pill active" id="top-uz" onclick="setLang('uz')">UZ</button>
         <button type="button" class="lang-pill" id="top-ru" onclick="setLang('ru')">RU</button>
@@ -829,12 +900,28 @@
     <!-- 1. TANISHUV (4 KATEGORIYA + BADOO SWIPE) -->
     <div id="view-home" style="display:none;">
       <div class="card">
-        <h3 id="home-title"></h3>
+        <div class="all-uz-banner" id="all-uz-banner-text"></div>
+        <div class="search-filters-grid">
+          <select id="search-region" class="search-select" onchange="onSearchRegionChange()"></select>
+          <select id="search-district" class="search-select" onchange="loadCandidates()"></select>
+        </div>
         <div class="cat-tabs">
-          <button type="button" class="cat-btn active" id="cat-family" onclick="selectCategory('family')"></button>
-          <button type="button" class="cat-btn" id="cat-love" onclick="selectCategory('love')"></button>
-          <button type="button" class="cat-btn" id="cat-friends" onclick="selectCategory('friends')"></button>
-          <button type="button" class="cat-btn" id="cat-language" onclick="selectCategory('language')"></button>
+          <button type="button" class="cat-btn active" id="cat-family" onclick="selectCategory('family')">
+            <span class="cat-icon">💍</span>
+            <span class="cat-sub-label" id="cat-lbl-family"></span>
+          </button>
+          <button type="button" class="cat-btn" id="cat-love" onclick="selectCategory('love')">
+            <span class="cat-icon">💘</span>
+            <span class="cat-sub-label" id="cat-lbl-love"></span>
+          </button>
+          <button type="button" class="cat-btn" id="cat-friends" onclick="selectCategory('friends')">
+            <span class="cat-icon">🤝</span>
+            <span class="cat-sub-label" id="cat-lbl-friends"></span>
+          </button>
+          <button type="button" class="cat-btn" id="cat-language" onclick="selectCategory('language')">
+            <span class="cat-icon">🌍</span>
+            <span class="cat-sub-label" id="cat-lbl-language"></span>
+          </button>
         </div>
         <div class="limit-bar" id="limit-status-bar"></div>
       </div>
@@ -883,7 +970,7 @@
         <input type="file" id="chat-video-input" accept="video/*" style="display:none;" onchange="handleChatVideo(event)" />
 
         <div class="emoji-bar" id="emoji-bar"></div>
-        <div id="chat-media-note" style="font-size:13.5px; color:var(--primary); font-weight:700; margin-top:6px;"></div>
+        <div id="chat-media-note" style="font-size:13.5px; color:var(--primary-dark); font-weight:700; margin-top:6px;"></div>
 
         <div class="field" style="margin-top:10px;">
           <input id="chat-input" />
@@ -923,7 +1010,7 @@
   <!-- MATCH MODAL -->
   <div class="match-modal" id="match-modal">
     <div class="match-box">
-      <h2 style="color:var(--primary);" id="match-modal-title"></h2>
+      <h2 style="color:var(--primary-dark);" id="match-modal-title"></h2>
       <img id="match-modal-img" class="match-avatar" src="" alt="Match" />
       <h3 id="match-modal-name"></h3>
       <p id="match-modal-sub"></p>
@@ -951,7 +1038,7 @@
       <span id="nav-lbl-home">Tanishuv</span>
     </button>
     <button type="button" class="nav-item" id="nav-likes" onclick="switchTab('likes')">
-      <span class="nav-icon">❤️</span><span id="nav-lbl-likes">Layklar</span>
+      <span class="nav-icon">💚</span><span id="nav-lbl-likes">Layklar</span>
     </button>
     <button type="button" class="nav-item" id="nav-chat" onclick="switchTab('chat')">
       <span class="nav-icon">💬</span><span id="nav-lbl-chat">Chat</span>
@@ -977,13 +1064,13 @@
 
     document.getElementById("tanishuv-icon-svg").innerHTML = `
       <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="4" y="5" width="14" height="19" rx="3.2" transform="rotate(-8 4 5)" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2"/>
+        <rect x="4" y="5" width="14" height="19" rx="3.2" transform="rotate(-8 4 5)" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/>
         <rect x="9" y="4" width="15" height="20" rx="3.2" fill="#ffffff" stroke="currentColor" stroke-width="2.1"/>
-        <path d="M16.5 17.5C16.5 17.5 12.8 14.9 12.8 12.2C12.8 10.9 13.8 10 15 10C15.8 10 16.2 10.4 16.5 10.9C16.8 10.4 17.2 10 18 10C19.2 10 20.2 10.9 20.2 12.2C20.2 14.9 16.5 17.5 16.5 17.5Z" fill="#ff2e63"/>
+        <path d="M16.5 17.5C16.5 17.5 12.8 14.9 12.8 12.2C12.8 10.9 13.8 10 15 10C15.8 10 16.2 10.4 16.5 10.9C16.8 10.4 17.2 10 18 10C19.2 10 20.2 10.9 20.2 12.2C20.2 14.9 16.5 17.5 16.5 17.5Z" fill="#0d9488"/>
       </svg>
     `;
 
-    const EMOJIS = ["😊", "😍", "❤️", "🔥", "😂", "😘", "👍", "🌹", "✨", "🥰", "😉", "🎉"];
+    const EMOJIS = ["😊", "😍", "💚", "🔥", "😂", "😘", "👍", "🌿", "✨", "🥰", "😉", "🎉"];
     const FREE_DAILY_LIKES = 10;
     const FREE_DAILY_SUPERLIKES = 3;
 
@@ -1082,13 +1169,13 @@
         live_district: "Samarqand shahri",
         goals: ["love", "family"],
         interests: "Foto, musiqa, sayohat",
-        bio: "Yopiq profil — faqat o'zaro yoqtirishdan keyin ko'rinadi.",
+        bio: "Yopiq profil — rasm ko'rinadi, lekin avval so'rov/layk yuborish kerak.",
         photos: ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900"],
         profile_video_url: null,
         is_verified: false,
         is_premium: false,
         is_closed: true,
-        mutualMatch: true,
+        mutualMatch: false,
         online: false,
         starred: true,
         lastMessage: "Salom!"
@@ -1119,6 +1206,9 @@
         secLive: "Hozir qayerda yashaydi",
         reg: "Viloyat / Shahar",
         dist: "Shahar / Tuman",
+        allRegionsOpt: "Barcha viloyat / shahar",
+        allDistrictsOpt: "Barcha shahar / tuman",
+        allUzBanner: "🇺🇿 O'zbekiston bo'ylab barcha anketalar",
         height: "Bo'yi (sm)",
         heightPh: "175",
         weight: "Vazni (kg)",
@@ -1157,13 +1247,12 @@
         savedOk: "Anketa muvaffaqiyatli saqlandi!",
         errPrefix: "Xatolik: ",
         nav: { home: "Tanishuv", likes: "Layklar", chat: "Chat", profile: "Profil", settings: "Sozlamalar" },
-        homeTitle: "Yo'nalishni tanlang",
-        noMoreCards: "Bu yo'nalishda hozircha boshqa anketalar tugadi.",
+        noMoreCards: "Bu tanlov bo'yicha hozircha boshqa anketalar topilmadi.",
         matchText: "Moslik",
-        closedTitle: "🔒 Yopiq profil",
-        closedDesc: "Rasm va ma'lumotlar himoyalangan. Ko'rish uchun layk bosing yoki o'zaro moslik kuting.",
+        closedBadge: "🔒 Yopiq anketa",
+        closedChatAlert: "Bu yopiq anketa! Avval layk/so'rov yuboring yoki o'zaro moslik bo'lsin — so'rov yubormasdan xabar yozib bo'lmaydi.",
         btnPass: "O'tkazish",
-        btnLike: "❤️ Layk",
+        btnLike: "💚 Layk",
         btnSuper: "⭐ Super",
         btnReport: "🚩 Shikoyat / Blok",
         limitReached: "Bugungi bepul 10 ta layk limiti tugadi! Premium orqali davom eting.",
@@ -1226,6 +1315,9 @@
         secLive: "Где сейчас живёт",
         reg: "Область / Город",
         dist: "Город / Район",
+        allRegionsOpt: "Все области / города",
+        allDistrictsOpt: "Все города / районы",
+        allUzBanner: "🇺🇿 Все анкеты по Узбекистану",
         height: "Рост (см)",
         heightPh: "175",
         weight: "Вес (кг)",
@@ -1264,13 +1356,12 @@
         savedOk: "Анкета успешно сохранена!",
         errPrefix: "Ошибка: ",
         nav: { home: "Знакомства", likes: "Лайки", chat: "Чаты", profile: "Профиль", settings: "Настройки" },
-        homeTitle: "Выберите цель",
-        noMoreCards: "В этой категории пока нет других анкет.",
+        noMoreCards: "По выбранным параметрам пока нет других анкет.",
         matchText: "Совпадение",
-        closedTitle: "🔒 Закрытый профиль",
-        closedDesc: "Фото и данные защищены. Поставьте лайк или дождитесь взаимности.",
+        closedBadge: "🔒 Закрытая анкета",
+        closedChatAlert: "Это закрытая анкета! Сначала отправьте лайк/запрос или дождитесь взаимности — без запроса писать нельзя.",
         btnPass: "Пропуск",
-        btnLike: "❤️ Лайк",
+        btnLike: "💚 Лайк",
         btnSuper: "⭐ Супер",
         btnReport: "🚩 Жалоба / Блок",
         limitReached: "Дневной бесплатный лимит 10 лайков исчерпан! Оформите Premium.",
@@ -1351,6 +1442,13 @@
     ];
     let adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false }));
 
+    function canMessageProfile(profile) {
+      if (!profile) return false;
+      if (!profile.is_closed) return true;
+      const sentRequest = likesLog.some((x) => x.targetId === profile.id && (x.action === "like" || x.action === "superlike"));
+      return Boolean(profile.mutualMatch || sentRequest);
+    }
+
     function getTodayKey() {
       const d = new Date();
       return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -1378,7 +1476,7 @@
       const u = getDailyUsage();
       const leftLikes = Math.max(0, FREE_DAILY_LIKES - (u.likes || 0));
       const leftSuper = Math.max(0, FREE_DAILY_SUPERLIKES - (u.superlikes || 0));
-      bar.innerHTML = `<span>❤️ ${leftLikes}/${FREE_DAILY_LIKES}</span><span>⭐ ${leftSuper}/${FREE_DAILY_SUPERLIKES}</span>`;
+      bar.innerHTML = `<span>💚 ${leftLikes}/${FREE_DAILY_LIKES}</span><span>⭐ ${leftSuper}/${FREE_DAILY_SUPERLIKES}</span>`;
     }
 
     function refillSelect(selectEl, options, prevValue) {
@@ -1389,6 +1487,43 @@
       if (prevValue && options.some(([val]) => val === prevValue)) {
         selectEl.value = prevValue;
       }
+    }
+
+    function initSearchFilters() {
+      const t = I18N[currentLang];
+      const sReg = document.getElementById("search-region");
+      const sDist = document.getElementById("search-district");
+      const prevReg = sReg.value || "__ALL__";
+      const prevDist = sDist.value || "__ALL__";
+
+      sReg.innerHTML = "";
+      sReg.add(new Option(t.allRegionsOpt, "__ALL__"));
+      Object.keys(REGIONS[currentLang]).forEach((r) => sReg.add(new Option(r, r)));
+      if ([...sReg.options].some((o) => o.value === prevReg)) {
+        sReg.value = prevReg;
+      }
+
+      fillSearchDistricts(prevDist);
+    }
+
+    function fillSearchDistricts(targetDist = "__ALL__") {
+      const t = I18N[currentLang];
+      const regVal = document.getElementById("search-region").value;
+      const sDist = document.getElementById("search-district");
+      sDist.innerHTML = "";
+      sDist.add(new Option(t.allDistrictsOpt, "__ALL__"));
+
+      if (regVal !== "__ALL__" && REGIONS[currentLang][regVal]) {
+        REGIONS[currentLang][regVal].forEach((d) => sDist.add(new Option(d, d)));
+      }
+      if ([...sDist.options].some((o) => o.value === targetDist)) {
+        sDist.value = targetDist;
+      }
+    }
+
+    function onSearchRegionChange() {
+      fillSearchDistricts("__ALL__");
+      loadCandidates();
     }
 
     function initRegions(keepIndex = false) {
@@ -1477,11 +1612,11 @@
       document.getElementById("nav-lbl-profile").textContent = t.nav.profile;
       document.getElementById("nav-lbl-settings").textContent = t.nav.settings;
 
-      document.getElementById("home-title").textContent = t.homeTitle;
-      document.getElementById("cat-family").textContent = t.goalLabels.family;
-      document.getElementById("cat-love").textContent = t.goalLabels.love;
-      document.getElementById("cat-friends").textContent = t.goalLabels.friends;
-      document.getElementById("cat-language").textContent = t.goalLabels.language;
+      document.getElementById("all-uz-banner-text").textContent = t.allUzBanner;
+      document.getElementById("cat-lbl-family").textContent = t.goalLabels.family;
+      document.getElementById("cat-lbl-love").textContent = t.goalLabels.love;
+      document.getElementById("cat-lbl-friends").textContent = t.goalLabels.friends;
+      document.getElementById("cat-lbl-language").textContent = t.goalLabels.language;
 
       document.getElementById("match-modal-title").textContent = t.matchTitle;
       document.getElementById("match-modal-sub").textContent = t.matchSub;
@@ -1516,6 +1651,7 @@
       refillSelect(document.getElementById("marital_status"), t.maritalOpts, document.getElementById("marital_status").value);
       refillSelect(document.getElementById("was_married"), t.wasMarriedOpts, document.getElementById("was_married").value);
       initRegions(true);
+      initSearchFilters();
 
       document.querySelectorAll(".goal-chip").forEach((el) => {
         const g = el.getAttribute("data-goal");
@@ -1738,11 +1874,20 @@
         }
       } catch (_) {}
 
-      const merged = [...dbUsers, ...DEMO_PROFILES];
+      const selReg = document.getElementById("search-region")?.value || "__ALL__";
+      const selDist = document.getElementById("search-district")?.value || "__ALL__";
+
+      const merged = [...dbUsers, ...DEMO_PROFILES].filter((u) => {
+        const regOk = selReg === "__ALL__" || !u.live_region || u.live_region === selReg;
+        const distOk = selDist === "__ALL__" || !u.live_district || u.live_district === selDist;
+        return regOk && distOk;
+      });
+
       const filtered = merged.filter((u) => {
         if (!u.goals || !u.goals.length) return true;
         return u.goals.includes(currentCategory);
       });
+
       candidates = filtered.length ? filtered : merged;
       renderSwipeCard();
     }
@@ -1804,30 +1949,23 @@
       const photos = (p.photos && p.photos.length) ? p.photos : ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900"];
       const hasVideo = Boolean(p.profile_video_url);
       const matchPct = calcCompatibility(p);
-      const isClosedProtected = Boolean(p.is_closed) && !likesLog.some((x) => x.targetId === p.id);
+      const chatAllowed = canMessageProfile(p);
 
       let mediaHtml = "";
-      if (isClosedProtected) {
-        mediaHtml = `
-          <div style="padding:28px; text-align:center; color:#fff;">
-            <h3>${t.closedTitle}</h3>
-            <p style="color:#e5e7eb;">${t.closedDesc}</p>
-          </div>
-        `;
-      } else if (photoSlideIndex === -1 && hasVideo) {
+      if (photoSlideIndex === -1 && hasVideo) {
         mediaHtml = `<video src="${p.profile_video_url}" controls playsinline></video>`;
       } else {
         const safeIdx = Math.max(0, Math.min(photoSlideIndex, photos.length - 1));
         mediaHtml = `<img src="${photos[safeIdx]}" alt="${p.first_name}" onclick="openCurrentCardPhotos(${safeIdx})" />`;
       }
 
-      const switchButtons = !isClosedProtected ? `
+      const switchButtons = `
         <div class="media-switch">
           <button type="button" class="mini-btn" onclick="prevMedia(${photos.length})">◀</button>
           <button type="button" class="mini-btn" onclick="nextMedia(${photos.length})">▶</button>
           ${hasVideo ? `<button type="button" class="mini-btn" onclick="toggleVideoSlide()">🎬</button>` : ""}
         </div>
-      ` : "";
+      `;
 
       area.innerHTML = `
         <div class="badoo-card">
@@ -1839,6 +1977,7 @@
             <div class="badoo-overlay-info">
               <div class="profile-name-row">
                 <h2>${p.first_name}, ${p.age}</h2>
+                ${p.is_closed ? `<span class="closed-pill">${t.closedBadge}</span>` : ""}
                 ${p.is_verified ? `<span class="verified-tick">✓</span>` : ""}
                 ${p.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
               </div>
@@ -1848,15 +1987,15 @@
           </div>
 
           <div class="badoo-details-box">
-            ${!isClosedProtected && p.interests ? `<p>✨ ${p.interests}</p>` : ""}
-            ${!isClosedProtected && p.bio ? `<p>${p.bio}</p>` : ""}
+            ${p.interests ? `<p>✨ ${p.interests}</p>` : ""}
+            ${p.bio ? `<p>${p.bio}</p>` : ""}
           </div>
 
           <div class="swipe-actions">
             <button type="button" class="act-btn btn-pass" onclick="handleSwipe('pass')">${t.btnPass}</button>
             <button type="button" class="act-btn btn-like" onclick="handleSwipe('like')">${t.btnLike}</button>
             <button type="button" class="act-btn btn-super" onclick="handleSwipe('superlike')">${t.btnSuper}</button>
-            <button type="button" class="act-btn btn-chat-icon" onclick="openChatWithCurrent()" aria-label="Chat">💬</button>
+            <button type="button" class="act-btn ${chatAllowed ? "btn-chat-icon" : "btn-chat-locked"}" onclick="openChatWithCurrent()" aria-label="Chat">${chatAllowed ? "💬" : "🔒💬"}</button>
           </div>
           <div style="padding:0 14px 14px;">
             <button type="button" class="btn btn-danger" onclick="reportTarget()">${t.btnReport}</button>
@@ -1868,15 +2007,18 @@
     function openCurrentCardPhotos(idx) {
       const p = candidates[cardIndex];
       if (!p) return;
-      const isClosedProtected = Boolean(p.is_closed) && !likesLog.some((x) => x.targetId === p.id);
-      if (isClosedProtected) return;
       const photos = (p.photos && p.photos.length) ? p.photos : ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900"];
       openLightbox(photos, idx);
     }
 
     function openChatWithCurrent() {
+      const t = I18N[currentLang];
       const p = candidates[cardIndex];
       if (!p) return;
+      if (!canMessageProfile(p)) {
+        alert(t.closedChatAlert);
+        return;
+      }
       ensureDialogExists(p);
       activeChatPartner = p;
       threadOpen = true;
@@ -2037,8 +2179,13 @@
     }
 
     function selectDialogPartner(id) {
+      const t = I18N[currentLang];
       const d = dialogs.find((x) => x.id === id);
       if (d) {
+        if (!canMessageProfile(d)) {
+          alert(t.closedChatAlert);
+          return;
+        }
         activeChatPartner = d;
         threadOpen = true;
         document.getElementById("chat-media-note").textContent = "";
@@ -2210,7 +2357,7 @@
         <div class="like-bubble-wrap" onclick="switchTab('likes')">
           <div class="like-bubble">
             <img src="${firstPhoto}" alt="Likes" />
-            <span class="like-count-pill">❤️ ${countVal}</span>
+            <span class="like-count-pill">💚 ${countVal}</span>
           </div>
           <span class="like-bubble-label">${t.likesBubbleLabel}</span>
         </div>
@@ -2227,6 +2374,7 @@
       const dlgBox = document.getElementById("dialogs-list");
       dlgBox.innerHTML = ordered.map((d) => {
         const av = (d.photos && d.photos[0]) || firstPhoto;
+        const lockedTag = d.is_closed && !canMessageProfile(d) ? ` 🔒` : "";
         return `
           <div class="msg-list-row" onclick="selectDialogPartner('${d.id}')">
             <div class="msg-avatar-box">
@@ -2234,7 +2382,7 @@
               ${d.online ? `<span class="online-dot"></span>` : ""}
             </div>
             <div class="msg-text-col">
-              <div class="msg-name-line">${d.first_name}</div>
+              <div class="msg-name-line">${d.first_name}${lockedTag}</div>
               <div class="msg-preview-line">${d.lastMessage || "..."}</div>
             </div>
             <button type="button" class="star-btn" onclick="toggleDialogStar('${d.id}', event)">${d.starred ? "★" : "☆"}</button>
@@ -2383,7 +2531,7 @@
             <strong>${r.targetName}</strong> — ${r.reason} (<em>${r.status}</em>)
             <div class="mini-action-row">
               <button type="button" class="sm-btn btn-danger" onclick="resolveReport('${r.id}', 'blocked')">Bloklash</button>
-              <button type="button" class="sm-btn" style="background:#e5e7eb;" onclick="resolveReport('${r.id}', 'dismissed')">Yopish</button>
+              <button type="button" class="sm-btn" style="background:#e6f7f4; color:var(--primary-dark);" onclick="resolveReport('${r.id}', 'dismissed')">Yopish</button>
             </div>
           </div>
         `).join("");
@@ -2411,6 +2559,7 @@
 
     async function bootstrapUser() {
       initRegions(false);
+      initSearchFilters();
       setLang("uz");
       switchTab("home");
 
