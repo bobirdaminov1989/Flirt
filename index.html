@@ -107,6 +107,21 @@
     }
     .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    .limit-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff0f4;
+      border: 1px solid #ffc9d8;
+      border-radius: 13px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #9d174d;
+      margin-top: 8px;
+    }
+
     /* BADOO USLUBIDAGI SWIPE KARTOSHKA */
     .badoo-card {
       background: #fff;
@@ -127,6 +142,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      cursor: zoom-in;
     }
     .badoo-gradient {
       position: absolute;
@@ -171,6 +187,7 @@
       bottom: 16px;
       color: #fff;
       z-index: 2;
+      pointer-events: none;
     }
     .badoo-overlay-info h2 {
       color: #fff;
@@ -231,6 +248,87 @@
     .btn-like { background: var(--primary); color: #fff; }
     .btn-super { background: #e0f2fe; color: #0369a1; }
     .btn-chat-icon { background: #f3e8ff; color: #6b21a8; font-size: 18px; }
+
+    /* MATCH MODAL */
+    .match-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 26, 0.86);
+      z-index: 210;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .match-modal.open { display: flex; }
+    .match-box {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 24px;
+      padding: 22px;
+      text-align: center;
+    }
+    .match-avatar {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--primary);
+      margin: 8px auto 12px;
+      display: block;
+    }
+
+    /* TO'LIQ EKRANLI RASMLAR GALEREYASI */
+    .lightbox-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 200;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      color: #fff;
+    }
+    .lightbox-modal.open { display: flex; }
+    .lightbox-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .lightbox-close {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .lightbox-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 12px;
+      user-select: none;
+    }
+    .lightbox-bottom {
+      text-align: center;
+      font-size: 14px;
+      color: #d1d5db;
+    }
 
     /* BADOO USLUBIDAGI CHATLAR EKRANI */
     .badoo-chat-header {
@@ -362,6 +460,124 @@
       color: #6b7280;
       padding: 4px;
     }
+    .chat-thread-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .back-btn {
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #f7f4fa;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chat-bubble-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      background: #fff;
+      font-size: 15px;
+    }
+    .chat-bubble-item img {
+      max-width: 220px;
+      border-radius: 10px;
+      display: block;
+      margin-top: 6px;
+    }
+    .chat-bubble-item video {
+      max-width: 240px;
+      border-radius: 10px;
+      display: block;
+      margin-top: 6px;
+    }
+    .chat-bubble-item audio {
+      width: 100%;
+      max-width: 260px;
+      margin-top: 6px;
+    }
+    .media-toolbar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .tool-btn {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #faf7fd;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .tool-btn.recording {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+    .emoji-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 13px;
+      background: #f9f6fc;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .emoji-bar.open { display: flex; }
+    .emoji-chip {
+      border: none;
+      background: #fff;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .admin-tab-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .admin-tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .mini-action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .sm-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     .btn {
       width: 100%;
@@ -429,6 +645,11 @@
       padding: 4px 2px;
     }
     .nav-icon {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 25px;
       line-height: 1.05;
     }
@@ -598,6 +819,7 @@
           <button type="button" class="cat-btn" id="cat-friends" onclick="selectCategory('friends')"></button>
           <button type="button" class="cat-btn" id="cat-language" onclick="selectCategory('language')"></button>
         </div>
+        <div class="limit-bar" id="limit-status-bar"></div>
       </div>
       <div id="swipe-area"></div>
     </div>
@@ -612,7 +834,7 @@
 
     <!-- 3. CHATLAR (BADOO USLUBIDA) -->
     <div id="view-chat" style="display:none;">
-      <div class="card">
+      <div class="card" id="chat-list-panel">
         <div class="badoo-chat-header">
           <h1 id="chat-title"></h1>
           <button type="button" class="lang-pill" id="btn-sort-chats" onclick="toggleChatSort()"></button>
@@ -623,10 +845,29 @@
 
         <div class="section-subhead" id="lbl-messages-head"></div>
         <div id="dialogs-list"></div>
+      </div>
 
-        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
-        <p id="chat-partner-label" style="font-weight:700; color:var(--text);"></p>
+      <div class="card" id="chat-thread-panel" style="display:none;">
+        <div class="chat-thread-top">
+          <button type="button" class="back-btn" id="btn-back-dialogs" onclick="closeChatThread()"></button>
+          <strong id="chat-partner-label" style="font-size:16.5px;"></strong>
+        </div>
+
         <div id="chat-messages"></div>
+
+        <div class="media-toolbar">
+          <button type="button" class="tool-btn" id="btn-send-photo" onclick="triggerChatPhoto()"></button>
+          <button type="button" class="tool-btn" id="btn-send-video" onclick="triggerChatVideo()"></button>
+          <button type="button" class="tool-btn" id="btn-send-voice" onclick="toggleVoiceRecord()"></button>
+          <button type="button" class="tool-btn" id="btn-toggle-emoji" onclick="toggleEmojiBar()"></button>
+        </div>
+
+        <input type="file" id="chat-photo-input" accept="image/*" style="display:none;" onchange="handleChatPhoto(event)" />
+        <input type="file" id="chat-video-input" accept="video/*" style="display:none;" onchange="handleChatVideo(event)" />
+
+        <div class="emoji-bar" id="emoji-bar"></div>
+        <div id="chat-media-note" style="font-size:13.5px; color:var(--primary); font-weight:700; margin-top:6px;"></div>
+
         <div class="field" style="margin-top:10px;">
           <input id="chat-input" />
         </div>
@@ -640,7 +881,7 @@
       <button type="button" class="btn btn-secondary" id="btn-edit-profile" onclick="openRegister()"></button>
     </div>
 
-    <!-- 5. SOZLAMALAR -->
+    <!-- 5. SOZLAMALAR + ADMIN PANEL -->
     <div id="view-settings" style="display:none;">
       <div class="card">
         <h3 id="settings-title"></h3>
@@ -649,13 +890,48 @@
         <button type="button" class="btn btn-primary" style="margin-top:8px;" id="btn-buy-premium" onclick="requestPremium()"></button>
         <div id="settings-status" class="status-msg"></div>
       </div>
+
+      <div class="card" id="admin-panel-card">
+        <h3 id="admin-title"></h3>
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab-btn active" id="atab-reports" onclick="setAdminTab('reports')"></button>
+          <button type="button" class="admin-tab-btn" id="atab-payments" onclick="setAdminTab('payments')"></button>
+          <button type="button" class="admin-tab-btn" id="atab-users" onclick="setAdminTab('users')"></button>
+        </div>
+        <div id="admin-list-body"></div>
+      </div>
     </div>
+  </div>
+
+  <!-- MATCH MODAL -->
+  <div class="match-modal" id="match-modal">
+    <div class="match-box">
+      <h2 style="color:var(--primary);" id="match-modal-title"></h2>
+      <img id="match-modal-img" class="match-avatar" src="" alt="Match" />
+      <h3 id="match-modal-name"></h3>
+      <p id="match-modal-sub"></p>
+      <button type="button" class="btn btn-primary" id="match-go-chat-btn" onclick="goChatFromMatch()"></button>
+      <button type="button" class="btn btn-secondary" id="match-close-btn" onclick="closeMatchModal()"></button>
+    </div>
+  </div>
+
+  <!-- TO'LIQ EKRANLI RASM GALEREYASI -->
+  <div class="lightbox-modal" id="lightbox-modal">
+    <div class="lightbox-top">
+      <span id="lightbox-counter">1 / 1</span>
+      <button type="button" class="lightbox-close" onclick="closeLightbox()">✕</button>
+    </div>
+    <div class="lightbox-stage" id="lightbox-stage">
+      <img id="lightbox-img" src="" alt="Full photo" />
+    </div>
+    <div class="lightbox-bottom" id="lightbox-hint"></div>
   </div>
 
   <!-- 5 TALI PASTKI MENYU -->
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" id="nav-home" onclick="switchTab('home')">
-      <span class="nav-icon">🃏</span><span id="nav-lbl-home">Tanishuv</span>
+      <span class="nav-icon" id="tanishuv-icon-svg"></span>
+      <span id="nav-lbl-home">Tanishuv</span>
     </button>
     <button type="button" class="nav-item" id="nav-likes" onclick="switchTab('likes')">
       <span class="nav-icon">❤️</span><span id="nav-lbl-likes">Layklar</span>
@@ -681,6 +957,18 @@
       tg.ready();
       tg.expand();
     }
+
+    document.getElementById("tanishuv-icon-svg").innerHTML = `
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="5" width="14" height="19" rx="3.2" transform="rotate(-8 4 5)" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2"/>
+        <rect x="9" y="4" width="15" height="20" rx="3.2" fill="#ffffff" stroke="currentColor" stroke-width="2.1"/>
+        <path d="M16.5 17.5C16.5 17.5 12.8 14.9 12.8 12.2C12.8 10.9 13.8 10 15 10C15.8 10 16.2 10.4 16.5 10.9C16.8 10.4 17.2 10 18 10C19.2 10 20.2 10.9 20.2 12.2C20.2 14.9 16.5 17.5 16.5 17.5Z" fill="#ff2e63"/>
+      </svg>
+    `;
+
+    const EMOJIS = ["😊", "😍", "❤️", "🔥", "😂", "😘", "👍", "🌹", "✨", "🥰", "😉", "🎉"];
+    const FREE_DAILY_LIKES = 20;
+    const FREE_DAILY_SUPERLIKES = 3;
 
     const REGIONS = {
       uz: {
@@ -729,11 +1017,16 @@
         goals: ["family", "love"],
         interests: "Sayohat, kitob, qahva",
         bio: "Samimiy muloqot va oilaviy qadriyatlarni qadrlayman.",
-        photos: ["https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800"],
+        photos: [
+          "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900",
+          "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=900",
+          "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=900"
+        ],
         profile_video_url: null,
         is_verified: true,
         is_premium: true,
         is_closed: false,
+        mutualMatch: true,
         online: true,
         starred: false,
         lastMessage: "Ok"
@@ -749,11 +1042,15 @@
         goals: ["friends", "language"],
         interests: "Sport, kino, til o'rganish",
         bio: "Yangi tanishuvlar va suhbat uchun ochiqman.",
-        photos: ["https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800"],
+        photos: [
+          "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=900",
+          "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?w=900"
+        ],
         profile_video_url: null,
         is_verified: true,
         is_premium: false,
         is_closed: false,
+        mutualMatch: false,
         online: false,
         starred: false,
         lastMessage: "Qalaysiz?"
@@ -769,11 +1066,12 @@
         goals: ["love", "family"],
         interests: "Foto, musiqa, sayohat",
         bio: "Yopiq profil — faqat o'zaro yoqtirishdan keyin ko'rinadi.",
-        photos: ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800"],
+        photos: ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900"],
         profile_video_url: null,
         is_verified: false,
         is_premium: false,
         is_closed: true,
+        mutualMatch: true,
         online: false,
         starred: true,
         lastMessage: "Salom!"
@@ -851,6 +1149,12 @@
         btnLike: "❤️ Layk",
         btnSuper: "⭐ Super",
         btnReport: "🚩 Shikoyat / Blok",
+        limitReached: "Bugungi bepul limit tugadi! Premium orqali davom eting.",
+        matchTitle: "🎉 O'zaro Match!",
+        matchSub: "Siz va bu foydalanuvchi bir-biringizni yoqtirdingiz!",
+        matchGoChat: "💬 Chatni boshlash",
+        matchClose: "Davom etish",
+        lightboxHint: "Boshqa rasmni ko'rish uchun chapga yoki o'ngga suring",
         likesTitle: "Layklar va tanlovlar",
         noLikes: "Hozircha layklar tarixi bo'sh.",
         chatTitle: "Chatlar",
@@ -858,15 +1162,28 @@
         likesSympathies: "Layklar va simpatiyalar",
         likesBubbleLabel: "Layklar",
         messagesHead: "Xabarlar",
-        chatPartnerPrefix: "Suhbatdosh:",
-        chatNoPartner: "Suhbatni boshlash uchun pastdagi ro'yxatdan foydalanuvchini tanlang.",
+        backDialogs: "← Ortga",
+        sendPhoto: "🖼️ Rasm",
+        sendVideo: "🎬 10s Video",
+        sendVoice: "🎙️ Ovoz",
+        stopVoice: "⏹️ To'xtatish",
+        sendEmoji: "😊",
+        chatVideoLimit: "Chat videosi 10 soniyadan uzun bo'lmasligi kerak!",
+        voiceDenied: "Mikrofon ruxsati berilmadi: ",
+        voiceSent: "🎙️ Ovozli xabar",
+        photoSent: "🖼️ Rasm",
+        videoSent: "🎬 Video (10s)",
         chatPlaceholder: "Xabar yozing...",
         btnSendMsg: "Yuborish",
         editProfile: "Anketani tahrirlash",
         settingsTitle: "Sozlamalar va obuna",
         settingsInfo: "Yopiq profil (50 000 so'm / oy) va Premium (75 000 so'm / oy) xizmatlari.",
         toggleClosed: "Yopiq profil rejimini almashtirish",
-        buyPremium: "Premium obuna so'rovini yuborish"
+        buyPremium: "Premium obuna so'rovini yuborish",
+        adminTitle: "🛡️ Admin boshqaruv paneli",
+        atabReports: "Shikoyatlar",
+        atabPayments: "To'lovlar",
+        atabUsers: "Foydalanuvchilar"
       },
       ru: {
         titleLang: "Выберите язык / Tilni tanlang",
@@ -938,6 +1255,12 @@
         btnLike: "❤️ Лайк",
         btnSuper: "⭐ Супер",
         btnReport: "🚩 Жалоба / Блок",
+        limitReached: "Дневной бесплатный лимит исчерпан! Оформите Premium.",
+        matchTitle: "🎉 Взаимный Match!",
+        matchSub: "Вы понравились друг другу!",
+        matchGoChat: "💬 Открыть чат",
+        matchClose: "Продолжить",
+        lightboxHint: "Свайпните влево или вправо для других фото",
         likesTitle: "Лайки и оценки",
         noLikes: "История лайков пока пуста.",
         chatTitle: "Чаты",
@@ -945,26 +1268,43 @@
         likesSympathies: "Лайки и симпатии",
         likesBubbleLabel: "Лайки",
         messagesHead: "Сообщения",
-        chatPartnerPrefix: "Собеседник:",
-        chatNoPartner: "Выберите собеседника в списке ниже.",
+        backDialogs: "← Назад",
+        sendPhoto: "🖼️ Фото",
+        sendVideo: "🎬 Видео 10с",
+        sendVoice: "🎙️ Голос",
+        stopVoice: "⏹️ Стоп",
+        sendEmoji: "😊",
+        chatVideoLimit: "Видео в чате не должно быть длиннее 10 секунд!",
+        voiceDenied: "Нет доступа к микрофону: ",
+        voiceSent: "🎙️ Голосовое сообщение",
+        photoSent: "🖼️ Фото",
+        videoSent: "🎬 Видео (10с)",
         chatPlaceholder: "Введите сообщение...",
         btnSendMsg: "Отправить",
         editProfile: "Редактировать анкету",
         settingsTitle: "Настройки и подписка",
         settingsInfo: "Закрытый профиль (50 000 сум / мес.) и Premium (75 000 сум / мес.).",
         toggleClosed: "Переключить закрытый профиль",
-        buyPremium: "Отправить запрос на Premium"
+        buyPremium: "Отправить запрос на Premium",
+        adminTitle: "🛡️ Админ-панель",
+        atabReports: "Жалобы",
+        atabPayments: "Платежи",
+        atabUsers: "Пользователи"
       }
     };
 
     let currentLang = "uz";
     let currentTab = "home";
     let currentCategory = "family";
+    let adminTab = "reports";
     let sortStarredFirst = false;
     let candidates = [];
     let dialogs = [...DEMO_PROFILES];
     let cardIndex = 0;
     let photoSlideIndex = 0;
+    let lightboxPhotos = [];
+    let lightboxIdx = 0;
+    let touchStartX = 0;
     let selectedGoals = [];
     let photoFiles = [];
     let videoFile = null;
@@ -972,12 +1312,55 @@
     let selfieBlob = null;
     let isVerifiedSelfie = false;
     let myUser = null;
-    let activeChatPartner = DEMO_PROFILES[0];
+    let activeChatPartner = null;
+    let matchPartner = null;
+    let threadOpen = false;
+    let mediaRecorder = null;
+    let voiceChunks = [];
     let likesLog = [];
     let chatLog = [
-      { partnerId: "demo-1", toName: "Safia", text: "Ok" },
-      { partnerId: "demo-2", toName: "Alina", text: "Qalaysiz?" }
+      { partnerId: "demo-1", toName: "Safia", type: "text", text: "Ok" },
+      { partnerId: "demo-2", toName: "Alina", type: "text", text: "Qalaysiz?" },
+      { partnerId: "demo-3", toName: "Gulchehra", type: "text", text: "Salom!" }
     ];
+
+    let adminReports = [
+      { id: "rep-1", targetName: "User #104", reason: "Spam / Сомнительная анкета", status: "open" }
+    ];
+    let adminPayments = [
+      { id: "pay-1", userName: "Safia", plan: "premium", amount: 75000, status: "pending" }
+    ];
+    let adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false }));
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function getDailyUsage() {
+      const saved = JSON.parse(localStorage.getItem("flirt_daily_usage") || "{}");
+      if (saved.date !== getTodayKey()) {
+        return { date: getTodayKey(), likes: 0, superlikes: 0 };
+      }
+      return saved;
+    }
+
+    function saveDailyUsage(u) {
+      localStorage.setItem("flirt_daily_usage", JSON.stringify(u));
+    }
+
+    function renderLimitBar() {
+      const bar = document.getElementById("limit-status-bar");
+      if (!bar) return;
+      if (myUser?.is_premium) {
+        bar.innerHTML = `<span>👑 PREMIUM</span><span>∞</span>`;
+        return;
+      }
+      const u = getDailyUsage();
+      const leftLikes = Math.max(0, FREE_DAILY_LIKES - (u.likes || 0));
+      const leftSuper = Math.max(0, FREE_DAILY_SUPERLIKES - (u.superlikes || 0));
+      bar.innerHTML = `<span>❤️ ${leftLikes}/${FREE_DAILY_LIKES}</span><span>⭐ ${leftSuper}/${FREE_DAILY_SUPERLIKES}</span>`;
+    }
 
     function refillSelect(selectEl, options, prevValue) {
       selectEl.innerHTML = "";
@@ -1081,11 +1464,22 @@
       document.getElementById("cat-friends").textContent = t.goalLabels.friends;
       document.getElementById("cat-language").textContent = t.goalLabels.language;
 
+      document.getElementById("match-modal-title").textContent = t.matchTitle;
+      document.getElementById("match-modal-sub").textContent = t.matchSub;
+      document.getElementById("match-go-chat-btn").textContent = t.matchGoChat;
+      document.getElementById("match-close-btn").textContent = t.matchClose;
+
+      document.getElementById("lightbox-hint").textContent = t.lightboxHint;
       document.getElementById("likes-title").textContent = t.likesTitle;
       document.getElementById("chat-title").textContent = t.chatTitle;
       document.getElementById("btn-sort-chats").textContent = t.sortBtn;
       document.getElementById("lbl-likes-sympathies").textContent = t.likesSympathies;
       document.getElementById("lbl-messages-head").textContent = t.messagesHead;
+      document.getElementById("btn-back-dialogs").textContent = t.backDialogs;
+      document.getElementById("btn-send-photo").textContent = t.sendPhoto;
+      document.getElementById("btn-send-video").textContent = t.sendVideo;
+      document.getElementById("btn-send-voice").textContent = mediaRecorder && mediaRecorder.state === "recording" ? t.stopVoice : t.sendVoice;
+      document.getElementById("btn-toggle-emoji").textContent = t.sendEmoji;
       document.getElementById("chat-input").placeholder = t.chatPlaceholder;
       document.getElementById("btn-send-msg").textContent = t.btnSendMsg;
       document.getElementById("btn-edit-profile").textContent = t.editProfile;
@@ -1093,6 +1487,11 @@
       document.getElementById("settings-info").textContent = t.settingsInfo;
       document.getElementById("btn-toggle-closed").textContent = t.toggleClosed;
       document.getElementById("btn-buy-premium").textContent = t.buyPremium;
+
+      document.getElementById("admin-title").textContent = t.adminTitle;
+      document.getElementById("atab-reports").textContent = t.atabReports;
+      document.getElementById("atab-payments").textContent = t.atabPayments;
+      document.getElementById("atab-users").textContent = t.atabUsers;
 
       refillSelect(document.getElementById("gender"), t.genderOpts, document.getElementById("gender").value);
       refillSelect(document.getElementById("marital_status"), t.maritalOpts, document.getElementById("marital_status").value);
@@ -1107,6 +1506,7 @@
       const randomTask = t.tasks[Math.floor(Math.random() * t.tasks.length)];
       document.getElementById("verify-task").textContent = t.taskPrefix + randomTask;
 
+      renderLimitBar();
       renderCurrentTab();
     }
 
@@ -1123,6 +1523,9 @@
 
     function switchTab(tab) {
       currentTab = tab;
+      if (tab === "chat") {
+        threadOpen = false;
+      }
       document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
       document.getElementById("nav-" + tab)?.classList.add("active");
       hideAllViews();
@@ -1135,6 +1538,7 @@
       if (currentTab === "likes") renderLikes();
       if (currentTab === "chat") renderChat();
       if (currentTab === "profile") renderMyProfile();
+      if (currentTab === "settings") renderAdminPanel();
     }
 
     function toggleGoal(el) {
@@ -1306,6 +1710,7 @@
     async function loadCandidates() {
       cardIndex = 0;
       photoSlideIndex = 0;
+      renderLimitBar();
       let dbUsers = [];
       try {
         const { data } = await sb.from("users").select("*").eq("is_blocked", false).limit(50);
@@ -1333,6 +1738,40 @@
       `;
     }
 
+    function openLightbox(photos, startIdx = 0) {
+      if (!photos || !photos.length) return;
+      lightboxPhotos = photos;
+      lightboxIdx = Math.max(0, Math.min(startIdx, photos.length - 1));
+      updateLightboxView();
+      document.getElementById("lightbox-modal").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox-modal").classList.remove("open");
+    }
+
+    function updateLightboxView() {
+      document.getElementById("lightbox-img").src = lightboxPhotos[lightboxIdx];
+      document.getElementById("lightbox-counter").textContent = `${lightboxIdx + 1} / ${lightboxPhotos.length}`;
+    }
+
+    function stepLightbox(dir) {
+      if (!lightboxPhotos.length) return;
+      lightboxIdx = (lightboxIdx + dir + lightboxPhotos.length) % lightboxPhotos.length;
+      updateLightboxView();
+    }
+
+    const lbStage = document.getElementById("lightbox-stage");
+    lbStage.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    lbStage.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diff) > 35) {
+        stepLightbox(diff < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
     function renderSwipeCard() {
       const t = I18N[currentLang];
       const area = document.getElementById("swipe-area");
@@ -1342,7 +1781,7 @@
       }
 
       const p = candidates[cardIndex];
-      const photos = (p.photos && p.photos.length) ? p.photos : ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800"];
+      const photos = (p.photos && p.photos.length) ? p.photos : ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900"];
       const hasVideo = Boolean(p.profile_video_url);
       const matchPct = calcCompatibility(p);
       const isClosedProtected = Boolean(p.is_closed) && !likesLog.some((x) => x.targetId === p.id);
@@ -1359,7 +1798,7 @@
         mediaHtml = `<video src="${p.profile_video_url}" controls playsinline></video>`;
       } else {
         const safeIdx = Math.max(0, Math.min(photoSlideIndex, photos.length - 1));
-        mediaHtml = `<img src="${photos[safeIdx]}" alt="${p.first_name}" />`;
+        mediaHtml = `<img src="${photos[safeIdx]}" alt="${p.first_name}" onclick="openCurrentCardPhotos(${safeIdx})" />`;
       }
 
       const switchButtons = !isClosedProtected ? `
@@ -1406,11 +1845,21 @@
       `;
     }
 
+    function openCurrentCardPhotos(idx) {
+      const p = candidates[cardIndex];
+      if (!p) return;
+      const isClosedProtected = Boolean(p.is_closed) && !likesLog.some((x) => x.targetId === p.id);
+      if (isClosedProtected) return;
+      const photos = (p.photos && p.photos.length) ? p.photos : ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900"];
+      openLightbox(photos, idx);
+    }
+
     function openChatWithCurrent() {
       const p = candidates[cardIndex];
       if (!p) return;
       ensureDialogExists(p);
       activeChatPartner = p;
+      threadOpen = true;
       switchTab("chat");
     }
 
@@ -1440,14 +1889,52 @@
       renderSwipeCard();
     }
 
+    function openMatchModal(profile) {
+      matchPartner = profile;
+      const av = (profile.photos && profile.photos[0]) || DEMO_PROFILES[0].photos[0];
+      document.getElementById("match-modal-img").src = av;
+      document.getElementById("match-modal-name").textContent = `${profile.first_name}, ${profile.age}`;
+      document.getElementById("match-modal").classList.add("open");
+    }
+
+    function closeMatchModal() {
+      document.getElementById("match-modal").classList.remove("open");
+    }
+
+    function goChatFromMatch() {
+      closeMatchModal();
+      if (matchPartner) {
+        ensureDialogExists(matchPartner);
+        activeChatPartner = matchPartner;
+        threadOpen = true;
+        switchTab("chat");
+      }
+    }
+
     async function handleSwipe(action) {
+      const t = I18N[currentLang];
       const p = candidates[cardIndex];
       if (!p) return;
-      likesLog.unshift({ targetId: p.id, name: `${p.first_name}, ${p.age}`, action });
-      if (action === "like" || action === "superlike") {
-        ensureDialogExists(p);
+
+      if ((action === "like" || action === "superlike") && !myUser?.is_premium) {
+        const u = getDailyUsage();
+        if (action === "like" && (u.likes || 0) >= FREE_DAILY_LIKES) {
+          alert(t.limitReached);
+          return;
+        }
+        if (action === "superlike" && (u.superlikes || 0) >= FREE_DAILY_SUPERLIKES) {
+          alert(t.limitReached);
+          return;
+        }
+        if (action === "like") u.likes = (u.likes || 0) + 1;
+        if (action === "superlike") u.superlikes = (u.superlikes || 0) + 1;
+        saveDailyUsage(u);
+        renderLimitBar();
       }
 
+      likesLog.unshift({ targetId: p.id, name: `${p.first_name}, ${p.age}`, action });
+
+      let isMutual = Boolean(p.mutualMatch);
       if (myUser?.id && !String(p.id).startsWith("demo-")) {
         try {
           await sb.from("swipes_likes").upsert({
@@ -1455,17 +1942,37 @@
             to_user_id: p.id,
             action
           }, { onConflict: "from_user_id,to_user_id" });
+
+          const { data: rev } = await sb
+            .from("swipes_likes")
+            .select("id")
+            .eq("from_user_id", p.id)
+            .eq("to_user_id", myUser.id)
+            .in("action", ["like", "superlike"])
+            .maybeSingle();
+          if (rev) isMutual = true;
         } catch (_) {}
       }
 
       cardIndex += 1;
       photoSlideIndex = 0;
       renderSwipeCard();
+
+      if ((action === "like" || action === "superlike") && isMutual) {
+        ensureDialogExists(p);
+        openMatchModal(p);
+      }
     }
 
     async function reportTarget() {
       const p = candidates[cardIndex];
       if (!p) return;
+      adminReports.unshift({
+        id: "rep-" + Date.now(),
+        targetName: `${p.first_name}, ${p.age}`,
+        reason: "Shikoyat / Blok",
+        status: "open"
+      });
       if (myUser?.id && !String(p.id).startsWith("demo-")) {
         try {
           await sb.from("blocks_reports").insert({
@@ -1513,12 +2020,168 @@
       const d = dialogs.find((x) => x.id === id);
       if (d) {
         activeChatPartner = d;
+        threadOpen = true;
+        document.getElementById("chat-media-note").textContent = "";
         renderChat();
+      }
+    }
+
+    function closeChatThread() {
+      threadOpen = false;
+      renderChat();
+    }
+
+    function buildEmojiBar() {
+      const bar = document.getElementById("emoji-bar");
+      bar.innerHTML = EMOJIS.map((em) => `
+        <button type="button" class="emoji-chip" onclick="insertEmoji('${em}')">${em}</button>
+      `).join("");
+    }
+
+    function toggleEmojiBar() {
+      buildEmojiBar();
+      document.getElementById("emoji-bar").classList.toggle("open");
+    }
+
+    function insertEmoji(em) {
+      const inp = document.getElementById("chat-input");
+      inp.value = (inp.value || "") + em;
+      inp.focus();
+    }
+
+    function triggerChatPhoto() {
+      document.getElementById("chat-photo-input").click();
+    }
+
+    function triggerChatVideo() {
+      document.getElementById("chat-video-input").click();
+    }
+
+    function appendChatItem(item) {
+      const partner = activeChatPartner || dialogs[0];
+      activeChatPartner = partner;
+      chatLog.push({ partnerId: partner.id, toName: partner.first_name, ...item });
+      const dlg = dialogs.find((d) => d.id === partner.id);
+      if (dlg) {
+        dlg.lastMessage = item.previewText || item.text || "Media";
+      }
+      renderChat();
+    }
+
+    function handleChatPhoto(event) {
+      const t = I18N[currentLang];
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      appendChatItem({
+        type: "image",
+        mediaUrl: url,
+        text: "",
+        previewText: t.photoSent
+      });
+      event.target.value = "";
+    }
+
+    function handleChatVideo(event) {
+      const t = I18N[currentLang];
+      const file = event.target.files?.[0];
+      const note = document.getElementById("chat-media-note");
+      if (!file) return;
+      const tempVid = document.createElement("video");
+      tempVid.preload = "metadata";
+      tempVid.onloadedmetadata = () => {
+        if (tempVid.duration > 10.5) {
+          window.URL.revokeObjectURL(tempVid.src);
+          event.target.value = "";
+          note.textContent = t.chatVideoLimit;
+        } else {
+          note.textContent = "";
+          appendChatItem({
+            type: "video",
+            mediaUrl: tempVid.src,
+            text: "",
+            previewText: t.videoSent
+          });
+          event.target.value = "";
+        }
+      };
+      tempVid.src = URL.createObjectURL(file);
+    }
+
+    async function toggleVoiceRecord() {
+      const t = I18N[currentLang];
+      const btn = document.getElementById("btn-send-voice");
+      const note = document.getElementById("chat-media-note");
+
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        btn.classList.remove("recording");
+        btn.textContent = t.sendVoice;
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        voiceChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) voiceChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((tr) => tr.stop());
+          const blob = new Blob(voiceChunks, { type: "audio/webm" });
+          const audioUrl = URL.createObjectURL(blob);
+          appendChatItem({
+            type: "audio",
+            mediaUrl: audioUrl,
+            text: "",
+            previewText: t.voiceSent
+          });
+        };
+        mediaRecorder.start();
+        btn.classList.add("recording");
+        btn.textContent = t.stopVoice;
+        note.textContent = "";
+      } catch (err) {
+        note.textContent = t.voiceDenied + err.message;
       }
     }
 
     function renderChat() {
       const t = I18N[currentLang];
+      const listPanel = document.getElementById("chat-list-panel");
+      const threadPanel = document.getElementById("chat-thread-panel");
+
+      if (threadOpen && activeChatPartner) {
+        listPanel.style.display = "none";
+        threadPanel.style.display = "block";
+        document.getElementById("chat-partner-label").textContent = `${activeChatPartner.first_name}, ${activeChatPartner.age}`;
+
+        const msgBox = document.getElementById("chat-messages");
+        const filteredMsgs = chatLog.filter((m) => m.partnerId === activeChatPartner.id);
+        if (!filteredMsgs.length) {
+          msgBox.innerHTML = `<p>...</p>`;
+        } else {
+          msgBox.innerHTML = filteredMsgs.map((m) => {
+            let bodyHtml = "";
+            if (m.type === "image") {
+              bodyHtml = `<img src="${m.mediaUrl}" alt="photo" />`;
+            } else if (m.type === "video") {
+              bodyHtml = `<video src="${m.mediaUrl}" controls playsinline></video>`;
+            } else if (m.type === "audio") {
+              bodyHtml = `<audio src="${m.mediaUrl}" controls></audio>`;
+            } else {
+              bodyHtml = `<span>${m.text}</span>`;
+            }
+            return `<div class="chat-bubble-item"><strong>${m.toName}:</strong> ${bodyHtml}</div>`;
+          }).join("");
+        }
+        return;
+      }
+
+      listPanel.style.display = "block";
+      threadPanel.style.display = "none";
+
       const strip = document.getElementById("likes-sympathies-strip");
       const firstPhoto = DEMO_PROFILES[0].photos[0];
       const countVal = Math.max(2, likesLog.length);
@@ -1558,37 +2221,19 @@
           </div>
         `;
       }).join("");
-
-      const partnerEl = document.getElementById("chat-partner-label");
-      const msgBox = document.getElementById("chat-messages");
-      partnerEl.textContent = activeChatPartner
-        ? `${t.chatPartnerPrefix} ${activeChatPartner.first_name}, ${activeChatPartner.age}`
-        : t.chatNoPartner;
-
-      const filteredMsgs = activeChatPartner
-        ? chatLog.filter((m) => m.partnerId === activeChatPartner.id)
-        : [];
-
-      if (!filteredMsgs.length) {
-        msgBox.innerHTML = `<p>...</p>`;
-        return;
-      }
-      msgBox.innerHTML = filteredMsgs.map((m) => `
-        <div class="list-item"><strong>${m.toName}:</strong> ${m.text}</div>
-      `).join("");
     }
 
     function sendDemoMessage() {
       const inp = document.getElementById("chat-input");
       const text = inp.value.trim();
       if (!text) return;
-      const partner = activeChatPartner || dialogs[0];
-      activeChatPartner = partner;
-      chatLog.push({ partnerId: partner.id, toName: partner.first_name, text });
-      const dlg = dialogs.find((d) => d.id === partner.id);
-      if (dlg) dlg.lastMessage = text;
+      appendChatItem({
+        type: "text",
+        text,
+        previewText: text
+      });
       inp.value = "";
-      renderChat();
+      document.getElementById("emoji-bar").classList.remove("open");
     }
 
     function renderMyProfile() {
@@ -1603,7 +2248,7 @@
       card.innerHTML = `
         <h3>${myUser.first_name} ${myUser.last_name}, ${myUser.age}</h3>
         <p>📍 ${myUser.live_region || ""} ${myUser.live_district ? "• " + myUser.live_district : ""}</p>
-        <p>✓ Verified: ${myUser.is_verified ? "Ha" : "Yo'q"} | 🔒 Closed: ${myUser.is_closed ? "Ha" : "Yo'q"}</p>
+        <p>✓ Verified: ${myUser.is_verified ? "Ha" : "Yo'q"} | 🔒 Closed: ${myUser.is_closed ? "Ha" : "Yo'q"} | 👑 Premium: ${myUser.is_premium ? "Ha" : "Yo'q"}</p>
         <p>${myUser.bio || ""}</p>
       `;
     }
@@ -1620,6 +2265,13 @@
     }
 
     async function requestPremium() {
+      adminPayments.unshift({
+        id: "pay-" + Date.now(),
+        userName: myUser?.first_name || "User",
+        plan: "premium",
+        amount: 75000,
+        status: "pending"
+      });
       if (myUser?.id) {
         await sb.from("payments").insert({
           user_id: myUser.id,
@@ -1632,6 +2284,73 @@
       const st = document.getElementById("settings-status");
       st.textContent = "Premium so'rovi (75 000 so'm) yuborildi.";
       st.className = "status-msg status-ok";
+      renderAdminPanel();
+    }
+
+    function setAdminTab(tab) {
+      adminTab = tab;
+      ["reports", "payments", "users"].forEach((k) => {
+        document.getElementById("atab-" + k).classList.toggle("active", k === tab);
+      });
+      renderAdminPanel();
+    }
+
+    function resolveReport(id, action) {
+      const rep = adminReports.find((r) => r.id === id);
+      if (rep) rep.status = action;
+      renderAdminPanel();
+    }
+
+    function resolvePayment(id, status) {
+      const pay = adminPayments.find((p) => p.id === id);
+      if (pay) pay.status = status;
+      if (status === "paid" && myUser) {
+        myUser.is_premium = true;
+        renderLimitBar();
+      }
+      renderAdminPanel();
+    }
+
+    function toggleUserBlock(id) {
+      const u = adminUsers.find((x) => x.id === id);
+      if (u) u.blocked = !u.blocked;
+      renderAdminPanel();
+    }
+
+    function renderAdminPanel() {
+      const box = document.getElementById("admin-list-body");
+      if (!box) return;
+
+      if (adminTab === "reports") {
+        box.innerHTML = adminReports.map((r) => `
+          <div class="list-item">
+            <strong>${r.targetName}</strong> — ${r.reason} (<em>${r.status}</em>)
+            <div class="mini-action-row">
+              <button type="button" class="sm-btn btn-danger" onclick="resolveReport('${r.id}', 'blocked')">Bloklash</button>
+              <button type="button" class="sm-btn" style="background:#e5e7eb;" onclick="resolveReport('${r.id}', 'dismissed')">Yopish</button>
+            </div>
+          </div>
+        `).join("");
+      } else if (adminTab === "payments") {
+        box.innerHTML = adminPayments.map((p) => `
+          <div class="list-item">
+            <strong>${p.userName}</strong> — ${p.plan.toUpperCase()} (${p.amount.toLocaleString()} so'm) — <em>${p.status}</em>
+            <div class="mini-action-row">
+              <button type="button" class="sm-btn" style="background:#dcfce7; color:#166534;" onclick="resolvePayment('${p.id}', 'paid')">Tasdiqlash</button>
+              <button type="button" class="sm-btn btn-danger" onclick="resolvePayment('${p.id}', 'rejected')">Rad etish</button>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        box.innerHTML = adminUsers.map((u) => `
+          <div class="list-item">
+            <strong>${u.first_name}, ${u.age}</strong> — ${u.live_region || ""} (${u.blocked ? "BLOCKED" : "ACTIVE"})
+            <div class="mini-action-row">
+              <button type="button" class="sm-btn btn-danger" onclick="toggleUserBlock('${u.id}')">${u.blocked ? "Blokdan chiqarish" : "Bloklash"}</button>
+            </div>
+          </div>
+        `).join("");
+      }
     }
 
     async function bootstrapUser() {
@@ -1648,6 +2367,7 @@
             if (data.lang === "ru" || data.lang === "uz") {
               setLang(data.lang);
             }
+            renderLimitBar();
           }
         } catch (_) {}
       }
