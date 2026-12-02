@@ -19,7 +19,7 @@
       --accent-amber: #f59e0b;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 100px; font-size: 16px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 112px; font-size: 16px; }
     .container { max-width: 520px; margin: 0 auto; padding: 12px; }
 
     .topbar {
@@ -323,7 +323,7 @@
     }
 
     .badoo-messages-stream {
-      min-height: 290px; max-height: 410px; overflow-y: auto; padding: 14px;
+      min-height: 270px; max-height: 360px; overflow-y: auto; padding: 14px;
       background: #f8fafc; display: flex; flex-direction: column; gap: 10px;
     }
     .badoo-empty-hint {
@@ -353,12 +353,15 @@
     .badoo-bubble audio { max-width: 210px; height: 36px; }
     .badoo-msg-meta { font-size: 11px; color: #94a3b8; margin-top: 3px; padding: 0 4px; }
 
+    /* Pastki 5 ta menyu znachoklariga tegmasligi uchun yuqoriroq joylashtirildi */
     .badoo-dock-composer {
-      position: fixed; left: 0; right: 0; bottom: 58px; background: #ffffff;
-      border-top: 1px solid #e2e8f0; padding: 8px 12px; z-index: 45; display: none;
+      position: fixed; left: 8px; right: 8px; bottom: 78px;
+      background: #ffffff; border: 1.5px solid var(--border); border-radius: 18px;
+      padding: 8px 10px; z-index: 45; display: none;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
     }
     .badoo-dock-composer.active { display: block; }
-    .badoo-dock-inner { max-width: 520px; margin: 0 auto; }
+    .badoo-dock-inner { max-width: 504px; margin: 0 auto; }
     .badoo-composer-row { display: flex; align-items: center; gap: 8px; }
     .badoo-plus-btn {
       width: 36px; height: 36px; border-radius: 999px; border: none;
@@ -398,13 +401,21 @@
     }
     .profile-left-photos { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .profile-top-photo {
-      width: 66px; height: 66px; border-radius: 14px; object-fit: cover;
+      width: 68px; height: 68px; border-radius: 14px; object-fit: cover;
       border: 2px solid var(--border); cursor: zoom-in;
     }
     .profile-edit-side-btn {
       border: none; border-radius: 12px; padding: 10px 14px;
       background: var(--primary); color: #fff; font-size: 13.5px; font-weight: 800;
       cursor: pointer; flex-shrink: 0;
+    }
+
+    .detail-photo-gallery {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .detail-photo-gallery img {
+      width: 100%; height: 185px; object-fit: cover; border-radius: 14px;
+      border: 1px solid var(--border); cursor: zoom-in;
     }
 
     .profile-menu-list { display: flex; flex-direction: column; gap: 8px; }
@@ -415,7 +426,7 @@
     }
 
     .like-card-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       border: 1px solid var(--border); border-radius: 16px; padding: 11px;
       margin-bottom: 10px; background: #fafffd;
     }
@@ -436,9 +447,9 @@
       background: #f8fdfb; color: var(--text); font-size: 13.5px; font-weight: 800; cursor: pointer;
     }
     .admin-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .mini-action-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .mini-action-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
     .sm-btn {
-      padding: 8px 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer;
+      padding: 8px 11px; border-radius: 10px; border: none; font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
 
     .btn {
@@ -750,6 +761,15 @@
         <button type="button" class="btn btn-secondary" id="btn-profile-back" onclick="switchTab('home')"></button>
       </div>
 
+      <!-- Boshqa foydalanuvchining to'liq profil bo'limi -->
+      <div class="card" id="other-user-profile-card" style="display:none;">
+        <div class="screen-header-bar">
+          <h3 id="other-profile-heading" style="margin:0;"></h3>
+          <button type="button" class="screen-back-btn" id="btn-other-profile-back" onclick="closeOtherUserProfile()"></button>
+        </div>
+        <div id="other-user-profile-body"></div>
+      </div>
+
       <div class="card" id="profile-subview-card" style="display:none;">
         <div class="screen-header-bar">
           <h3 id="profile-subview-title" style="margin:0;"></h3>
@@ -934,8 +954,17 @@
         last_name: "Karimova",
         age: 24,
         gender: "female",
+        marital_status: "single",
+        was_married: "no",
+        nationality: "O'zbek",
+        education: "Oliy",
+        workplace: "Dizayn studiyasi",
+        birth_region: "Toshkent shahri",
+        birth_district: "Yunusobod",
         live_region: "Toshkent shahri",
         live_district: "Yunusobod",
+        height_cm: 168,
+        weight_kg: 54,
         goals: ["family", "love"],
         interests: "Sayohat, kitob, qahva",
         bio: "Samimiy muloqot va oilaviy qadriyatlarni qadrlayman.",
@@ -960,8 +989,17 @@
         last_name: "Toshmatova",
         age: 25,
         gender: "female",
+        marital_status: "single",
+        was_married: "no",
+        nationality: "O'zbek",
+        education: "Bakalavr",
+        workplace: "Marketing",
+        birth_region: "Toshkent shahri",
+        birth_district: "Chilonzor",
         live_region: "Toshkent shahri",
         live_district: "Chilonzor",
+        height_cm: 170,
+        weight_kg: 56,
         goals: ["friends", "language"],
         interests: "Sport, kino, til o'rganish",
         bio: "Yangi tanishuvlar va suhbat uchun ochiqman.",
@@ -985,8 +1023,17 @@
         last_name: "Rustamova",
         age: 23,
         gender: "female",
+        marital_status: "single",
+        was_married: "no",
+        nationality: "O'zbek",
+        education: "Talaba",
+        workplace: "Fotografiya",
+        birth_region: "Samarqand viloyati",
+        birth_district: "Samarqand shahri",
         live_region: "Samarqand viloyati",
         live_district: "Samarqand shahri",
+        height_cm: 165,
+        weight_kg: 52,
         goals: ["love", "family"],
         interests: "Foto, musiqa, sayohat",
         bio: "Yopiq profil — rasm ko'rinadi, lekin avval so'rov/layk yuborish kerak.",
@@ -1007,8 +1054,17 @@
         last_name: "Saidova",
         age: 22,
         gender: "female",
+        marital_status: "single",
+        was_married: "no",
+        nationality: "O'zbek",
+        education: "O'rta maxsus",
+        workplace: "Musiqa maktabi",
+        birth_region: "Toshkent shahri",
+        birth_district: "Mirobod",
         live_region: "Toshkent shahri",
         live_district: "Mirobod",
+        height_cm: 166,
+        weight_kg: 51,
         goals: ["love", "friends"],
         interests: "Musiqa, sayr, rasm",
         bio: "Yangi suhbatlarga tayyorman.",
@@ -1118,6 +1174,8 @@
         paidSubTag: "👑 Pullik obunachi",
         freeSubTag: "Oddiy obunachi (rasm xira)",
         chatBtnLabel: "💬 Xabar",
+        profileBtnLabel: "👤 Profil",
+        otherProfileHeading: "Foydalanuvchi profili",
         chatTitle: "Chatlar",
         sortBtn: "⇅ Saralash",
         likesSympathies: "Layklar va simpatiyalar",
@@ -1262,6 +1320,8 @@
         paidSubTag: "👑 Платный подписчик",
         freeSubTag: "Обычный подписчик (фото размыто)",
         chatBtnLabel: "💬 Написать",
+        profileBtnLabel: "👤 Профиль",
+        otherProfileHeading: "Профиль пользователя",
         chatTitle: "Чаты",
         sortBtn: "⇅ Сортировать",
         likesSympathies: "Лайки и симпатии",
@@ -1324,6 +1384,7 @@
     let currentLang = "uz";
     let currentTab = "home";
     let previousTabBeforeRegister = "profile";
+    let returnTabFromOtherProfile = "profile";
     let currentCategory = "family";
     let adminTab = "reports";
     let sortStarredFirst = false;
@@ -1426,6 +1487,105 @@
     ];
     let adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false }));
 
+    function findFullUserProfile(id, fallbackName = "", fallbackPhoto = "") {
+      const found = candidates.find((c) => c.id === id)
+        || dialogs.find((d) => d.id === id)
+        || DEMO_PROFILES.find((p) => p.id === id);
+      if (found) return found;
+
+      const cleanName = (fallbackName || "Foydalanuvchi").split(",")[0].trim();
+      const parsedAge = Number((fallbackName || "").split(",")[1]) || 24;
+      return {
+        id: id || ("u-" + Date.now()),
+        first_name: cleanName,
+        last_name: "",
+        age: parsedAge,
+        gender: "female",
+        marital_status: "single",
+        was_married: "no",
+        nationality: "O'zbek",
+        education: "Oliy",
+        workplace: "-",
+        birth_region: "Toshkent shahri",
+        birth_district: "Yunusobod",
+        live_region: "Toshkent shahri",
+        live_district: "Yunusobod",
+        height_cm: 168,
+        weight_kg: 54,
+        goals: ["love", "friends"],
+        interests: "Muloqot, sayohat",
+        bio: "Foydalanuvchi profili.",
+        photos: [fallbackPhoto || DEMO_PROFILES[0].photos[0]],
+        is_verified: true,
+        is_premium: false,
+        is_closed: false,
+        online: true,
+        lastSeen: "Bugun"
+      };
+    }
+
+    function openUserProfileSection(id, fallbackName = "", fallbackPhoto = "", fromTab = null) {
+      const t = I18N[currentLang];
+      const profile = findFullUserProfile(id, fallbackName, fallbackPhoto);
+      returnTabFromOtherProfile = fromTab || currentTab;
+
+      currentTab = "profile";
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+      document.getElementById("nav-profile")?.classList.add("active");
+      hideAllViews();
+      document.getElementById("view-profile").style.display = "block";
+      document.getElementById("profile-main-box").style.display = "none";
+      document.getElementById("profile-subview-card").style.display = "none";
+
+      const box = document.getElementById("other-user-profile-card");
+      box.style.display = "block";
+      document.getElementById("other-profile-heading").textContent = t.otherProfileHeading;
+      document.getElementById("btn-other-profile-back").textContent = t.backBtn;
+
+      const photos = (profile.photos && profile.photos.length) ? profile.photos : [DEMO_PROFILES[0].photos[0]];
+      const genderLabel = (t.genderOpts.find(([k]) => k === profile.gender) || ["", profile.gender || "-"])[1];
+      const maritalLabel = (t.maritalOpts.find(([k]) => k === profile.marital_status) || ["", profile.marital_status || "-"])[1];
+      const wasMarriedLabel = (t.wasMarriedOpts.find(([k]) => k === profile.was_married) || ["", profile.was_married || "-"])[1];
+
+      const galleryHtml = photos.map((src, idx) => `
+        <img src="${src}" alt="${profile.first_name}" onclick="openLightbox(${JSON.stringify(photos).replace(/"/g, '&quot;')}, ${idx})" />
+      `).join("");
+
+      document.getElementById("other-user-profile-body").innerHTML = `
+        <div class="detail-photo-gallery">${galleryHtml}</div>
+        <div class="profile-name-row" style="margin-bottom:8px;">
+          <h2 style="margin:0; font-size:22px; color:var(--text);">${profile.first_name} ${profile.last_name || ""}, ${profile.age}</h2>
+          ${profile.is_verified ? `<span class="verified-tick">✓</span>` : ""}
+          ${profile.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
+          ${profile.is_closed ? `<span class="closed-pill">${t.closedBadge}</span>` : ""}
+        </div>
+        <div class="profile-kv"><strong>${t.onlineNow} / ${t.lastSeenPrefix}:</strong> ${profile.online ? `● ${t.onlineNow}` : (profile.lastSeen || t.offlineStatus)}</div>
+        <div class="profile-kv"><strong>${t.secLive}:</strong> ${profile.live_region || "-"}, ${profile.live_district || "-"}</div>
+        <div class="profile-kv"><strong>${t.secBirth}:</strong> ${profile.birth_region || "-"}, ${profile.birth_district || "-"}</div>
+        <div class="profile-kv"><strong>${t.gender}:</strong> ${genderLabel} | <strong>${t.marital}:</strong> ${maritalLabel}</div>
+        <div class="profile-kv"><strong>${t.wasMarried}:</strong> ${wasMarriedLabel} | <strong>${t.nation}:</strong> ${profile.nationality || "-"}</div>
+        <div class="profile-kv"><strong>${t.edu}:</strong> ${profile.education || "-"} | <strong>${t.work}:</strong> ${profile.workplace || "-"}</div>
+        <div class="profile-kv"><strong>${t.height}:</strong> ${profile.height_cm || "-"} | <strong>${t.weight}:</strong> ${profile.weight_kg || "-"}</div>
+        <div class="profile-kv">${formatGoalBadges(profile.goals, false)}</div>
+        <div class="profile-kv"><strong>${t.interests}:</strong> ${profile.interests || "-"}</div>
+        <div class="profile-kv"><strong>${t.bio}:</strong> ${profile.bio || "-"}</div>
+        <div class="mini-action-row" style="margin-top:12px;">
+          <button type="button" class="btn btn-primary" onclick="openChatByPartnerId('${profile.id}')">${t.notifOpenChatBtn}</button>
+        </div>
+      `;
+      syncDockComposer();
+    }
+
+    function closeOtherUserProfile() {
+      document.getElementById("other-user-profile-card").style.display = "none";
+      if (returnTabFromOtherProfile === "profile") {
+        document.getElementById("profile-main-box").style.display = "block";
+        renderMyProfile();
+      } else {
+        switchTab(returnTabFromOtherProfile);
+      }
+    }
+
     function syncNotificationBadge() {
       const badge = document.getElementById("notif-badge-dot");
       if (!badge) return;
@@ -1473,32 +1633,15 @@
       document.getElementById("toast-banner")?.classList.remove("show");
       if (!lastToastTarget) return;
       if (lastToastTarget.partnerId) {
-        openProfileById(lastToastTarget.partnerId);
+        openUserProfileSection(lastToastTarget.partnerId, "", "", lastToastTarget.targetTab || "home");
         return;
       }
       switchTab(lastToastTarget.targetTab || "home");
     }
 
-    function openProfileById(id) {
-      const found = candidates.find((c) => c.id === id)
-        || dialogs.find((d) => d.id === id)
-        || DEMO_PROFILES.find((p) => p.id === id);
-      if (!found) {
-        switchTab("home");
-        return;
-      }
-      switchTab("home");
-      candidates = [found, ...candidates.filter((c) => c.id !== found.id)];
-      cardIndex = 0;
-      photoSlideIndex = 0;
-      renderSwipeCard();
-    }
-
     function openChatByPartnerId(id) {
       const t = I18N[currentLang];
-      const found = dialogs.find((d) => d.id === id)
-        || candidates.find((c) => c.id === id)
-        || DEMO_PROFILES.find((p) => p.id === id);
+      const found = findFullUserProfile(id);
       if (!found) return;
       if (!canMessageProfile(found)) {
         alert(t.closedChatAlert);
@@ -1520,9 +1663,10 @@
       } else {
         body.innerHTML = notificationsList.map((n) => {
           const av = n.partnerPhoto || DEMO_PROFILES[0].photos[0];
+          const safeName = (n.partnerName || "").replace(/'/g, "\\'");
           const actionBtns = n.partnerId ? `
             <div class="mini-action-row">
-              <button type="button" class="sm-btn btn-secondary" onclick="closeNotificationsModal(); openProfileById('${n.partnerId}')">${t.notifOpenProfileBtn}</button>
+              <button type="button" class="sm-btn btn-secondary" onclick="closeNotificationsModal(); openUserProfileSection('${n.partnerId}', '${safeName}', '${av}', 'profile')">${t.notifOpenProfileBtn}</button>
               <button type="button" class="sm-btn btn-primary" onclick="closeNotificationsModal(); openChatByPartnerId('${n.partnerId}')">${t.notifOpenChatBtn}</button>
             </div>
           ` : "";
@@ -1665,7 +1809,7 @@
       const dock = document.getElementById("badoo-dock-composer");
       const showDock = currentTab === "chat" && threadOpen && Boolean(activeChatPartner);
       dock.classList.toggle("active", showDock);
-      document.body.style.paddingBottom = showDock ? "165px" : "100px";
+      document.body.style.paddingBottom = showDock ? "175px" : "100px";
       if (!showDock) {
         mediaDrawerOpen = false;
         document.getElementById("media-drawer").style.display = "none";
@@ -1806,6 +1950,7 @@
       document.getElementById("btn-likes-back").textContent = t.backBtn;
       document.getElementById("btn-chat-list-back").textContent = t.backBtn;
       document.getElementById("btn-profile-back").textContent = t.backBtn;
+      document.getElementById("btn-other-profile-back").textContent = t.backBtn;
       document.getElementById("btn-subview-back").textContent = t.backBtn;
       document.getElementById("btn-settings-back").textContent = t.backBtn;
 
@@ -1935,6 +2080,7 @@
         threadOpen = false;
       }
       if (tab === "profile") {
+        document.getElementById("other-user-profile-card").style.display = "none";
         closeProfileSubView();
       }
       document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
@@ -2431,15 +2577,7 @@
         renderLimitBar();
       }
 
-      const fullProfile = DEMO_PROFILES.find((d) => d.id === liker.id) || {
-        id: liker.id,
-        first_name: liker.name.split(",")[0],
-        last_name: "",
-        age: 24,
-        photos: [liker.photo],
-        online: true,
-        is_closed: false
-      };
+      const fullProfile = findFullUserProfile(liker.id, liker.name, liker.photo);
       ensureDialogExists(fullProfile);
       activeChatPartner = fullProfile;
       switchTab("chat");
@@ -2456,6 +2594,7 @@
         const imgClass = canClearPhoto ? "like-person-avatar clickable" : "like-person-avatar blurred";
         const imgClick = canClearPhoto ? `onclick="openLightbox(['${item.photo}'], 0)"` : "";
         const subLabel = item.isPaid ? t.paidSubTag : t.freeSubTag;
+        const safeName = (item.name || "").replace(/'/g, "\\'");
         return `
           <div class="like-card-row">
             <div class="like-card-left">
@@ -2463,9 +2602,12 @@
               <div>
                 <div><strong>${item.name}</strong> — <span style="color:var(--primary-dark); font-weight:700;">LIKE</span></div>
                 <div style="font-size:12.5px; color:var(--muted);">${subLabel} · ${item.time}</div>
+                <div class="mini-action-row">
+                  <button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${item.id}', '${safeName}', '${item.photo}', 'likes')">${t.profileBtnLabel}</button>
+                  <button type="button" class="sm-btn btn-primary" onclick="openLikedUserChat('${item.id}')">${t.chatBtnLabel}</button>
+                </div>
               </div>
             </div>
-            <button type="button" class="sm-btn btn-primary" onclick="openLikedUserChat('${item.id}')">${t.chatBtnLabel}</button>
           </div>
         `;
       }).join("");
@@ -2778,6 +2920,7 @@
 
     function closeProfileSubView() {
       document.getElementById("profile-subview-card").style.display = "none";
+      document.getElementById("other-user-profile-card").style.display = "none";
       document.getElementById("profile-main-box").style.display = "block";
     }
 
@@ -2787,6 +2930,7 @@
       const bodyEl = document.getElementById("profile-subview-body");
 
       document.getElementById("profile-main-box").style.display = "none";
+      document.getElementById("other-user-profile-card").style.display = "none";
       document.getElementById("profile-subview-card").style.display = "block";
 
       if (section === "viewers") {
@@ -2794,6 +2938,7 @@
         bodyEl.innerHTML = profileViewers.length
           ? profileViewers.map((v) => {
               const av = v.photo || DEMO_PROFILES[0].photos[0];
+              const safeName = (v.name || "").replace(/'/g, "\\'");
               return `
                 <div class="like-card-row">
                   <div class="like-card-left">
@@ -2803,7 +2948,7 @@
                       <small style="color:var(--muted);">${v.time}</small>
                     </div>
                   </div>
-                  ${v.id ? `<button type="button" class="sm-btn btn-secondary" onclick="openProfileById('${v.id}')">${t.notifOpenProfileBtn}</button>` : ""}
+                  <button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${v.id}', '${safeName}', '${av}', 'profile')">${t.profileBtnLabel}</button>
                 </div>
               `;
             }).join("")
