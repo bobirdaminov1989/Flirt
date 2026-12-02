@@ -210,6 +210,15 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
+    .goal-tag-dark {
+      background: #fff0f4;
+      border: 1px solid #ffc2d4;
+      color: #c9184a;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
     .verified-tick {
       background: var(--success);
       color: #fff;
@@ -543,6 +552,14 @@
       cursor: pointer;
       box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     }
+
+    .profile-kv {
+      padding: 9px 0;
+      border-bottom: 1px solid #f2eef6;
+      font-size: 14.5px;
+      line-height: 1.45;
+    }
+    .profile-kv:last-child { border-bottom: none; }
 
     .admin-tabs {
       display: grid;
@@ -915,7 +932,7 @@
     </div>
   </div>
 
-  <!-- TO'LIQ EKRANLI RASM GALEREYASI -->
+  <!-- TO'LIQ EKRANLI RASMLAR GALEREYASI -->
   <div class="lightbox-modal" id="lightbox-modal">
     <div class="lightbox-top">
       <span id="lightbox-counter">1 / 1</span>
@@ -967,7 +984,7 @@
     `;
 
     const EMOJIS = ["😊", "😍", "❤️", "🔥", "😂", "😘", "👍", "🌹", "✨", "🥰", "😉", "🎉"];
-    const FREE_DAILY_LIKES = 20;
+    const FREE_DAILY_LIKES = 10;
     const FREE_DAILY_SUPERLIKES = 3;
 
     const REGIONS = {
@@ -1149,7 +1166,7 @@
         btnLike: "❤️ Layk",
         btnSuper: "⭐ Super",
         btnReport: "🚩 Shikoyat / Blok",
-        limitReached: "Bugungi bepul limit tugadi! Premium orqali davom eting.",
+        limitReached: "Bugungi bepul 10 ta layk limiti tugadi! Premium orqali davom eting.",
         matchTitle: "🎉 O'zaro Match!",
         matchSub: "Siz va bu foydalanuvchi bir-biringizni yoqtirdingiz!",
         matchGoChat: "💬 Chatni boshlash",
@@ -1175,9 +1192,10 @@
         videoSent: "🎬 Video (10s)",
         chatPlaceholder: "Xabar yozing...",
         btnSendMsg: "Yuborish",
+        profileTitle: "Profil anketasi (TZ)",
         editProfile: "Anketani tahrirlash",
         settingsTitle: "Sozlamalar va obuna",
-        settingsInfo: "Yopiq profil (50 000 so'm / oy) va Premium (75 000 so'm / oy) xizmatlari.",
+        settingsInfo: "Bepul 10 layk/kun, Yopiq profil (50 000 so'm / oy) va Premium (75 000 so'm / oy).",
         toggleClosed: "Yopiq profil rejimini almashtirish",
         buyPremium: "Premium obuna so'rovini yuborish",
         adminTitle: "🛡️ Admin boshqaruv paneli",
@@ -1255,7 +1273,7 @@
         btnLike: "❤️ Лайк",
         btnSuper: "⭐ Супер",
         btnReport: "🚩 Жалоба / Блок",
-        limitReached: "Дневной бесплатный лимит исчерпан! Оформите Premium.",
+        limitReached: "Дневной бесплатный лимит 10 лайков исчерпан! Оформите Premium.",
         matchTitle: "🎉 Взаимный Match!",
         matchSub: "Вы понравились друг другу!",
         matchGoChat: "💬 Открыть чат",
@@ -1281,9 +1299,10 @@
         videoSent: "🎬 Видео (10с)",
         chatPlaceholder: "Введите сообщение...",
         btnSendMsg: "Отправить",
+        profileTitle: "Анкета профиля (ТЗ)",
         editProfile: "Редактировать анкету",
         settingsTitle: "Настройки и подписка",
-        settingsInfo: "Закрытый профиль (50 000 сум / мес.) и Premium (75 000 сум / мес.).",
+        settingsInfo: "Бесплатно 10 лайков/день, Закрытый профиль (50 000 сум / мес.) и Premium (75 000 сум / мес.).",
         toggleClosed: "Переключить закрытый профиль",
         buyPremium: "Отправить запрос на Premium",
         adminTitle: "🛡️ Админ-панель",
@@ -1728,12 +1747,13 @@
       renderSwipeCard();
     }
 
-    function formatGoalBadges(goals) {
+    function formatGoalBadges(goals, lightText = true) {
       const t = I18N[currentLang];
       const list = (goals && goals.length) ? goals : [currentCategory];
-      const tags = list.map((g) => `<span class="goal-tag">${t.goalLabels[g] || g}</span>`).join("");
+      const cls = lightText ? "goal-tag" : "goal-tag-dark";
+      const tags = list.map((g) => `<span class="${cls}">${t.goalLabels[g] || g}</span>`).join("");
       return `
-        <div style="font-size:13.5px; font-weight:700; color:#fff; margin-bottom:2px;">🎯 ${t.goalPrefix}</div>
+        <div style="font-size:13.5px; font-weight:700; color:${lightText ? "#fff" : "var(--text)"}; margin-bottom:2px;">🎯 ${t.goalPrefix}</div>
         <div class="goal-pill-row">${tags}</div>
       `;
     }
@@ -1823,7 +1843,7 @@
                 ${p.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
               </div>
               <p>📍 ${p.live_region || ""} ${p.live_district ? "• " + p.live_district : ""}</p>
-              ${formatGoalBadges(p.goals)}
+              ${formatGoalBadges(p.goals, true)}
             </div>
           </div>
 
@@ -2237,19 +2257,55 @@
     }
 
     function renderMyProfile() {
+      const t = I18N[currentLang];
       const card = document.getElementById("my-profile-card");
-      if (!myUser) {
-        card.innerHTML = `
-          <h3>Flirt</h3>
-          <p>Hali anketa saqlanmagan. Pastdagi tugma orqali anketani to'ldiring.</p>
-        `;
-        return;
-      }
+      const u = myUser || {
+        first_name: "Foydalanuvchi",
+        last_name: "",
+        age: 18,
+        gender: "male",
+        marital_status: "single",
+        was_married: "no",
+        nationality: currentLang === "ru" ? "Узбек" : "O'zbek",
+        education: currentLang === "ru" ? "Указывается в анкете" : "Anketada ko'rsatiladi",
+        workplace: currentLang === "ru" ? "Не указано" : "Ko'rsatilmagan",
+        birth_region: Object.keys(REGIONS[currentLang])[0],
+        birth_district: Object.values(REGIONS[currentLang])[0][0],
+        live_region: Object.keys(REGIONS[currentLang])[0],
+        live_district: Object.values(REGIONS[currentLang])[0][0],
+        height_cm: "-",
+        weight_kg: "-",
+        goals: ["love", "friends"],
+        interests: currentLang === "ru" ? "Общение, путешествия" : "Muloqot, sayohat",
+        bio: currentLang === "ru" ? "Анкета ещё не заполнена. Нажмите «Редактировать анкету»." : "Anketa hali to'ldirilmagan. «Anketani tahrirlash» tugmasini bosing.",
+        is_verified: false,
+        is_closed: false,
+        is_premium: false
+      };
+
+      const genderLabel = (t.genderOpts.find(([k]) => k === u.gender) || ["", u.gender])[1];
+      const maritalLabel = (t.maritalOpts.find(([k]) => k === u.marital_status) || ["", u.marital_status])[1];
+      const wasMarriedLabel = (t.wasMarriedOpts.find(([k]) => k === u.was_married) || ["", u.was_married])[1];
+
       card.innerHTML = `
-        <h3>${myUser.first_name} ${myUser.last_name}, ${myUser.age}</h3>
-        <p>📍 ${myUser.live_region || ""} ${myUser.live_district ? "• " + myUser.live_district : ""}</p>
-        <p>✓ Verified: ${myUser.is_verified ? "Ha" : "Yo'q"} | 🔒 Closed: ${myUser.is_closed ? "Ha" : "Yo'q"} | 👑 Premium: ${myUser.is_premium ? "Ha" : "Yo'q"}</p>
-        <p>${myUser.bio || ""}</p>
+        <h3>${t.profileTitle}</h3>
+        <div class="profile-kv"><strong>${t.first} / ${t.last}:</strong> ${u.first_name} ${u.last_name || ""}</div>
+        <div class="profile-kv"><strong>${t.age}:</strong> ${u.age} | <strong>${t.gender}:</strong> ${genderLabel}</div>
+        <div class="profile-kv"><strong>${t.marital}:</strong> ${maritalLabel} | <strong>${t.wasMarried}:</strong> ${wasMarriedLabel}</div>
+        <div class="profile-kv"><strong>${t.nation}:</strong> ${u.nationality || "-"} | <strong>${t.edu}:</strong> ${u.education || "-"}</div>
+        <div class="profile-kv"><strong>${t.work}:</strong> ${u.workplace || "-"}</div>
+        <div class="profile-kv"><strong>${t.secBirth}:</strong> ${u.birth_region || "-"}, ${u.birth_district || "-"}</div>
+        <div class="profile-kv"><strong>${t.secLive}:</strong> ${u.live_region || "-"}, ${u.live_district || "-"}</div>
+        <div class="profile-kv"><strong>${t.height}:</strong> ${u.height_cm || "-"} | <strong>${t.weight}:</strong> ${u.weight_kg || "-"}</div>
+        <div class="profile-kv">${formatGoalBadges(u.goals, false)}</div>
+        <div class="profile-kv"><strong>${t.interests}:</strong> ${u.interests || "-"}</div>
+        <div class="profile-kv"><strong>${t.bio}:</strong> ${u.bio || "-"}</div>
+        <div class="profile-kv">
+          <strong>Status:</strong>
+          ${u.is_verified ? `<span class="verified-tick">✓</span>` : "Verifikatsiya yo'q"}
+          ${u.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
+          ${u.is_closed ? `<span class="goal-tag-dark">🔒 Yopiq profil</span>` : ""}
+        </div>
       `;
     }
 
