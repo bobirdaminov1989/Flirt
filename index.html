@@ -19,6 +19,7 @@
       --success: #0284c7;
       --gold: #d97706;
       --online: #16a34a;
+      --heart-red: #ef4444;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -26,7 +27,7 @@
       background: linear-gradient(180deg, #effaf5 0%, #f5fcf9 100%);
       color: var(--text);
       font-size: 15.5px;
-      padding: 12px 12px 100px;
+      padding: 12px 12px 155px;
     }
     .container { max-width: 540px; margin: 0 auto; }
     .card {
@@ -470,7 +471,7 @@
       position: absolute;
       bottom: 2px;
       right: 1px;
-      background: var(--primary);
+      background: var(--heart-red);
       color: #fff;
       font-size: 11px;
       font-weight: 800;
@@ -537,7 +538,7 @@
       position: absolute;
       bottom: 0;
       right: 0;
-      background: var(--primary);
+      background: var(--heart-red);
       color: #fff;
       font-size: 11.5px;
       font-weight: 800;
@@ -609,14 +610,11 @@
       padding: 4px;
     }
 
-    /* BADOO USLUBIDAGI CHAT ICHKI OYNASI (YOZISH PANELI DOIMO TAGIDA) */
+    /* BADOO CHAT ICHKI OYNASI */
     .badoo-thread-card {
       padding: 0;
       overflow: hidden;
       border-radius: 24px;
-      display: flex;
-      flex-direction: column;
-      min-height: 360px;
     }
     .badoo-thread-header {
       display: flex;
@@ -625,7 +623,6 @@
       padding: 12px 14px;
       background: #f5fcf9;
       border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
     }
     .badoo-thread-user {
       display: flex;
@@ -670,11 +667,10 @@
       flex-shrink: 0;
     }
     .badoo-messages-stream {
-      flex: 1;
       min-height: 220px;
       max-height: 360px;
       overflow-y: auto;
-      padding: 14px 14px 10px;
+      padding: 14px 14px 12px;
       background: #f9fefc;
       display: flex;
       flex-direction: column;
@@ -736,12 +732,25 @@
       margin-top: 3px;
       padding: 0 4px;
     }
-    .badoo-composer-wrap {
-      margin-top: auto;
-      padding: 10px 12px 12px;
-      background: #ffffff;
+
+    /* QIZIL BILAN BELGILANGAN JOYDA TURADIGAN DOCK COMPOSER */
+    .badoo-dock-composer {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 68px;
+      z-index: 48;
+      background: #eefaf5;
       border-top: 1px solid var(--border);
-      flex-shrink: 0;
+      padding: 8px 12px;
+    }
+    .badoo-dock-composer.active {
+      display: block;
+    }
+    .badoo-dock-inner {
+      max-width: 540px;
+      margin: 0 auto;
     }
     .badoo-composer-row {
       display: flex;
@@ -753,7 +762,7 @@
       height: 38px;
       border-radius: 50%;
       border: 1.5px solid var(--border);
-      background: #effaf5;
+      background: #ffffff;
       color: var(--primary-dark);
       font-size: 20px;
       font-weight: 800;
@@ -768,7 +777,7 @@
       border-radius: 999px !important;
       padding: 10px 16px !important;
       font-size: 15px !important;
-      background: #f4fbf8 !important;
+      background: #ffffff !important;
       border: 1.5px solid #bfe0d6 !important;
     }
     .badoo-send-circle {
@@ -791,15 +800,15 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
     .tool-btn {
-      padding: 9px 6px;
+      padding: 8px 6px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: #f2fbf7;
+      background: #ffffff;
       color: var(--text);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -813,21 +822,20 @@
       display: none;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 10px;
+      padding: 8px 10px;
       border-radius: 13px;
-      background: #f2fbf7;
+      background: #ffffff;
       border: 1px solid var(--border);
       margin-top: 8px;
     }
     .emoji-bar.open { display: flex; }
     .emoji-chip {
       border: none;
-      background: #fff;
+      background: #f2fbf7;
       border-radius: 9px;
       padding: 6px 9px;
       font-size: 20px;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.08);
     }
 
     .profile-kv {
@@ -1138,13 +1146,13 @@
       </div>
     </div>
 
-    <!-- 3. CHATLAR (BADOO RO'YXAT + BADOO ICHKI YOZISH OYNASI) -->
+    <!-- 3. CHATLAR -->
     <div id="view-chat" style="display:none;">
       <div class="card" id="chat-list-panel">
         <div class="badoo-chat-header">
           <h1 id="chat-title"></h1>
           <div class="chat-header-actions">
-            <button type="button" class="icon-action-btn" onclick="switchTab('likes')" title="Likes">💚</button>
+            <button type="button" class="icon-action-btn" onclick="switchTab('likes')" title="Likes">❤️</button>
             <button type="button" class="icon-action-btn" onclick="switchTab('settings')" title="Notifications">🔔</button>
           </div>
         </div>
@@ -1160,7 +1168,7 @@
         <div class="teaser-row" onclick="switchTab('likes')">
           <div class="teaser-avatar-wrap">
             <img id="teaser-row-img" src="" alt="Likes teaser" />
-            <span class="teaser-count-badge" id="teaser-row-count">💚 2</span>
+            <span class="teaser-count-badge" id="teaser-row-count">❤️ 2</span>
           </div>
           <div class="teaser-copy" id="teaser-row-text"></div>
         </div>
@@ -1184,29 +1192,6 @@
         </div>
 
         <div class="badoo-messages-stream" id="chat-messages"></div>
-
-        <div class="badoo-composer-wrap">
-          <div class="badoo-composer-row">
-            <button type="button" class="badoo-plus-btn" onclick="toggleMediaDrawer()" aria-label="Media">+</button>
-            <input id="chat-input" class="badoo-input-pill" onkeydown="onChatInputKey(event)" />
-            <button type="button" class="badoo-send-circle" id="btn-send-msg" onclick="sendDemoMessage()" aria-label="Send">➤</button>
-          </div>
-
-          <div id="media-drawer">
-            <div class="media-toolbar">
-              <button type="button" class="tool-btn" id="btn-send-photo" onclick="triggerChatPhoto()"></button>
-              <button type="button" class="tool-btn" id="btn-send-video" onclick="triggerChatVideo()"></button>
-              <button type="button" class="tool-btn" id="btn-send-voice" onclick="toggleVoiceRecord()"></button>
-              <button type="button" class="tool-btn" id="btn-toggle-emoji" onclick="toggleEmojiBar()"></button>
-            </div>
-          </div>
-
-          <input type="file" id="chat-photo-input" accept="image/*" style="display:none;" onchange="handleChatPhoto(event)" />
-          <input type="file" id="chat-video-input" accept="video/*" style="display:none;" onchange="handleChatVideo(event)" />
-
-          <div class="emoji-bar" id="emoji-bar"></div>
-          <div id="chat-media-note" style="font-size:13px; color:var(--primary-dark); font-weight:700; margin-top:6px;"></div>
-        </div>
       </div>
     </div>
 
@@ -1235,6 +1220,32 @@
         </div>
         <div id="admin-list-body"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- QIZIL BILAN BELGILANGAN JOYDA TURADIGAN YOZISH PANELI -->
+  <div class="badoo-dock-composer" id="badoo-dock-composer">
+    <div class="badoo-dock-inner">
+      <div class="badoo-composer-row">
+        <button type="button" class="badoo-plus-btn" onclick="toggleMediaDrawer()" aria-label="Media">+</button>
+        <input id="chat-input" class="badoo-input-pill" onkeydown="onChatInputKey(event)" />
+        <button type="button" class="badoo-send-circle" id="btn-send-msg" onclick="sendDemoMessage()" aria-label="Send">➤</button>
+      </div>
+
+      <div id="media-drawer" style="display:none;">
+        <div class="media-toolbar">
+          <button type="button" class="tool-btn" id="btn-send-photo" onclick="triggerChatPhoto()"></button>
+          <button type="button" class="tool-btn" id="btn-send-video" onclick="triggerChatVideo()"></button>
+          <button type="button" class="tool-btn" id="btn-send-voice" onclick="toggleVoiceRecord()"></button>
+          <button type="button" class="tool-btn" id="btn-toggle-emoji" onclick="toggleEmojiBar()"></button>
+        </div>
+      </div>
+
+      <input type="file" id="chat-photo-input" accept="image/*" style="display:none;" onchange="handleChatPhoto(event)" />
+      <input type="file" id="chat-video-input" accept="video/*" style="display:none;" onchange="handleChatVideo(event)" />
+
+      <div class="emoji-bar" id="emoji-bar"></div>
+      <div id="chat-media-note" style="font-size:12.5px; color:var(--primary-dark); font-weight:700; margin-top:4px;"></div>
     </div>
   </div>
 
@@ -1269,7 +1280,7 @@
       <span id="nav-lbl-home">Tanishuv</span>
     </button>
     <button type="button" class="nav-item" id="nav-likes" onclick="switchTab('likes')">
-      <span class="nav-icon">💚</span><span id="nav-lbl-likes">Layklar</span>
+      <span class="nav-icon">❤️</span><span id="nav-lbl-likes">Layklar</span>
     </button>
     <button type="button" class="nav-item" id="nav-chat" onclick="switchTab('chat')">
       <span class="nav-icon">💬</span><span id="nav-lbl-chat">Chat</span>
@@ -1297,11 +1308,11 @@
       <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="4" y="5" width="14" height="19" rx="3.2" transform="rotate(-8 4 5)" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/>
         <rect x="9" y="4" width="15" height="20" rx="3.2" fill="#ffffff" stroke="currentColor" stroke-width="2.1"/>
-        <path d="M16.5 17.5C16.5 17.5 12.8 14.9 12.8 12.2C12.8 10.9 13.8 10 15 10C15.8 10 16.2 10.4 16.5 10.9C16.8 10.4 17.2 10 18 10C19.2 10 20.2 10.9 20.2 12.2C20.2 14.9 16.5 17.5 16.5 17.5Z" fill="#0d9488"/>
+        <path d="M16.5 17.5C16.5 17.5 12.8 14.9 12.8 12.2C12.8 10.9 13.8 10 15 10C15.8 10 16.2 10.4 16.5 10.9C16.8 10.4 17.2 10 18 10C19.2 10 20.2 10.9 20.2 12.2C20.2 14.9 16.5 17.5 16.5 17.5Z" fill="#ef4444"/>
       </svg>
     `;
 
-    const EMOJIS = ["😊", "😍", "💚", "🔥", "😂", "😘", "👍", "🌿", "✨", "🥰", "😉", "🎉"];
+    const EMOJIS = ["😊", "😍", "❤️", "🔥", "😂", "😘", "👍", "🌿", "✨", "🥰", "😉", "🎉"];
     const FREE_DAILY_LIKES = 10;
     const FREE_DAILY_SUPERLIKES = 3;
 
@@ -1504,7 +1515,7 @@
         closedBadge: "🔒 Yopiq anketa",
         closedChatAlert: "Bu yopiq anketa! Avval layk/so'rov yuboring yoki o'zaro moslik bo'lsin — so'rov yubormasdan xabar yozib bo'lmaydi.",
         btnPass: "O'tkazish",
-        btnLike: "💚 Layk",
+        btnLike: "❤️ Layk",
         btnSuper: "⭐ Super",
         btnReport: "🚩 Shikoyat / Blok",
         limitReached: "Bugungi bepul 10 ta layk limiti tugadi! Premium orqali davom eting.",
@@ -1616,7 +1627,7 @@
         closedBadge: "🔒 Закрытая анкета",
         closedChatAlert: "Это закрытая анкета! Сначала отправьте лайк/запрос или дождитесь взаимности — без запроса писать нельзя.",
         btnPass: "Пропуск",
-        btnLike: "💚 Лайк",
+        btnLike: "❤️ Лайк",
         btnSuper: "⭐ Супер",
         btnReport: "🚩 Жалоба / Блок",
         limitReached: "Дневной бесплатный лимит 10 лайков исчерпан! Оформите Premium.",
@@ -1707,6 +1718,18 @@
     ];
     let adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false }));
 
+    function syncDockComposer() {
+      const dock = document.getElementById("badoo-dock-composer");
+      const showDock = currentTab === "chat" && threadOpen && Boolean(activeChatPartner);
+      dock.classList.toggle("active", showDock);
+      document.body.style.paddingBottom = showDock ? "165px" : "100px";
+      if (!showDock) {
+        mediaDrawerOpen = false;
+        document.getElementById("media-drawer").style.display = "none";
+        document.getElementById("emoji-bar").classList.remove("open");
+      }
+    }
+
     function canMessageProfile(profile) {
       if (!profile) return false;
       if (!profile.is_closed) return true;
@@ -1741,7 +1764,7 @@
       const u = getDailyUsage();
       const leftLikes = Math.max(0, FREE_DAILY_LIKES - (u.likes || 0));
       const leftSuper = Math.max(0, FREE_DAILY_SUPERLIKES - (u.superlikes || 0));
-      bar.innerHTML = `<span>💚 ${leftLikes}/${FREE_DAILY_LIKES}</span><span>⭐ ${leftSuper}/${FREE_DAILY_SUPERLIKES}</span>`;
+      bar.innerHTML = `<span>❤️ ${leftLikes}/${FREE_DAILY_LIKES}</span><span>⭐ ${leftSuper}/${FREE_DAILY_SUPERLIKES}</span>`;
     }
 
     function refillSelect(selectEl, options, prevValue) {
@@ -1939,18 +1962,19 @@
     function openRegister() {
       hideAllViews();
       document.getElementById("view-register").style.display = "block";
+      syncDockComposer();
     }
 
     function switchTab(tab) {
       currentTab = tab;
       if (tab === "chat") {
         threadOpen = false;
-        mediaDrawerOpen = false;
       }
       document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
       document.getElementById("nav-" + tab)?.classList.add("active");
       hideAllViews();
       document.getElementById("view-" + tab).style.display = "block";
+      syncDockComposer();
       renderCurrentTab();
     }
 
@@ -2289,6 +2313,8 @@
       activeChatPartner = p;
       threadOpen = true;
       switchTab("chat");
+      threadOpen = true;
+      renderChat();
     }
 
     function ensureDialogExists(profile) {
@@ -2334,8 +2360,9 @@
       if (matchPartner) {
         ensureDialogExists(matchPartner);
         activeChatPartner = matchPartner;
-        threadOpen = true;
         switchTab("chat");
+        threadOpen = true;
+        renderChat();
       }
     }
 
@@ -2608,9 +2635,11 @@
       const threadPanel = document.getElementById("chat-thread-panel");
       const firstPhoto = DEMO_PROFILES[0].photos[0];
 
+      syncDockComposer();
+
       if (threadOpen && activeChatPartner) {
         listPanel.style.display = "none";
-        threadPanel.style.display = "flex";
+        threadPanel.style.display = "block";
         document.getElementById("media-drawer").style.display = mediaDrawerOpen ? "block" : "none";
 
         const partnerAv = (activeChatPartner.photos && activeChatPartner.photos[0]) || firstPhoto;
@@ -2658,13 +2687,13 @@
       const countVal = Math.max(2, likesLog.length);
 
       document.getElementById("teaser-row-img").src = firstPhoto;
-      document.getElementById("teaser-row-count").textContent = `💚 ${countVal}`;
+      document.getElementById("teaser-row-count").textContent = `❤️ ${countVal}`;
 
       strip.innerHTML = `
         <div class="like-bubble-wrap" onclick="switchTab('likes')">
           <div class="like-bubble">
             <img src="${firstPhoto}" alt="Likes" />
-            <span class="like-count-pill">💚 ${countVal}</span>
+            <span class="like-count-pill">❤️ ${countVal}</span>
           </div>
           <span class="like-bubble-label">${t.likesBubbleLabel}</span>
         </div>
