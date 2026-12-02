@@ -248,16 +248,62 @@
     .badoo-details-box { padding: 14px 16px 8px; }
     .badoo-details-box p { margin: 0 0 8px; color: var(--text); font-size: 14.5px; }
 
-    .swipe-actions { display: grid; grid-template-columns: 1fr 1fr 1fr 54px; gap: 8px; padding: 10px 14px 14px; }
-    .act-btn {
-      padding: 12px 8px; border: none; border-radius: 14px;
-      font-size: 14px; font-weight: 800; cursor: pointer;
+    /* 1-RASM: X + Ótkazish | Super layk | Xabar | Layk */
+    .swipe-actions {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr 0.95fr 0.95fr;
+      gap: 8px;
+      padding: 10px 14px 14px;
+      align-items: stretch;
     }
-    .btn-pass { background: #f1f5f9; color: #334155; }
-    .btn-like { background: #ffe4e6; color: #be123c; }
-    .btn-super { background: #fef3c7; color: #b45309; }
-    .btn-chat-icon { background: #ccfbf1; color: #0f766e; font-size: 18px; padding: 10px 0; }
-    .btn-chat-locked { background: #f1f5f9; color: #64748b; font-size: 16px; padding: 10px 0; }
+    .modern-action-btn {
+      border: 1.5px solid transparent;
+      border-radius: 16px;
+      padding: 9px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .modern-action-btn:active { transform: scale(0.96); }
+    .action-btn-icon { font-size: 20px; line-height: 1.05; font-weight: 900; }
+    .action-btn-label { font-size: 11.5px; font-weight: 800; line-height: 1.15; text-align: center; }
+
+    .btn-pass-modern {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
+    .btn-pass-modern .action-btn-icon { color: #ef4444; font-size: 21px; }
+
+    .btn-super-modern {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef08a 100%);
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .btn-super-modern .action-btn-icon { color: #d97706; }
+
+    .btn-chat-modern {
+      background: linear-gradient(180deg, #f0fdfa 0%, #ccfbf1 100%);
+      color: #0f766e;
+      border-color: #5eead4;
+    }
+    .btn-chat-modern.locked {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #64748b;
+      border-color: #cbd5e1;
+    }
+
+    .btn-like-modern {
+      background: linear-gradient(180deg, #fff1f2 0%, #fecdd3 100%);
+      color: #be123c;
+      border-color: #fda4af;
+    }
+    .btn-like-modern .action-btn-icon { color: #e11d48; }
 
     .match-modal {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
@@ -415,9 +461,9 @@
 
     .badoo-dock-composer {
       position: fixed; left: 8px; right: 8px; bottom: 78px;
-      background: #ffffff; border: 1.5px solid var(--border); border-radius: 18px;
-      padding: 8px 10px; z-index: 45; display: none;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      background: #ffffff; border: 1.5px solid var(--border); border-radius: 20px;
+      padding: 10px 12px; z-index: 45; display: none;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
     }
     .badoo-dock-composer.active { display: block; }
     .badoo-dock-inner { max-width: 504px; margin: 0 auto; }
@@ -429,35 +475,61 @@
     .edit-banner-bar.show { display: flex; }
     .badoo-composer-row { display: flex; align-items: center; gap: 8px; }
     .badoo-plus-btn {
-      width: 36px; height: 36px; border-radius: 999px; border: none;
-      background: #e2e8f0; color: #334155; font-size: 22px; font-weight: 700;
+      width: 40px; height: 40px; border-radius: 999px; border: 1.5px solid var(--border);
+      background: #f0fdfa; color: var(--primary-dark); font-size: 24px; font-weight: 700;
       display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
     .badoo-input-pill {
-      flex: 1; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 999px;
-      padding: 10px 14px; font-size: 15px; color: var(--text); outline: none;
+      flex: 1; border: 1.5px solid #cbd5e1; background: #f8fafc; border-radius: 999px;
+      padding: 10px 15px; font-size: 15px; color: var(--text); outline: none;
     }
     .badoo-input-pill:focus { border-color: var(--primary); background: #fff; }
     .badoo-send-circle {
-      width: 40px; height: 40px; border-radius: 999px; border: none;
-      background: var(--primary); color: #fff; font-size: 17px;
+      width: 42px; height: 42px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff; font-size: 18px;
       display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
     }
 
-    .media-toolbar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-    .tool-btn {
-      border: 1px solid var(--border); background: #f0fdfa; color: var(--primary-dark);
-      border-radius: 10px; padding: 8px 4px; font-size: 12px; font-weight: 700; cursor: pointer;
+    /* 2-RASM: Xabar tagidagi znachoklarni kattaroq va zamonaviy qilish */
+    .media-toolbar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
     }
-    .tool-btn.recording { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .tool-btn {
+      border: 1.5px solid #99f6e4;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+      color: var(--primary-dark);
+      border-radius: 15px;
+      min-height: 46px;
+      padding: 9px 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.09);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .tool-btn:active { transform: scale(0.96); }
+    .tool-btn.recording {
+      background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+      color: #991b1b;
+      border-color: #f87171;
+    }
+
     .emoji-bar {
       display: none; flex-wrap: wrap; gap: 6px; padding: 8px; margin-top: 8px;
       background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
     }
     .emoji-bar.open { display: flex; }
     .emoji-chip {
-      border: none; background: #fff; border-radius: 8px; padding: 6px 8px;
-      font-size: 18px; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      border: none; background: #fff; border-radius: 10px; padding: 7px 9px;
+      font-size: 20px; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
 
     .profile-hero-top {
@@ -979,7 +1051,6 @@
     const SUPABASE_ANON_KEY = "sb_publishable_rwzV8nNC-xE4enU4NH_VGw_2zM3K-H8";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Keyin haqiqiy Payme checkout havolasini shu yerga qo'yasiz (bo'sh bo'lsa ichki Payme simulyatsiyasi/tayyor tugma ishlaydi)
     const PAYME_CHECKOUT_URL = "";
 
     const ADMIN_TELEGRAM = "@bobirdaminov1989";
@@ -1297,8 +1368,9 @@
         closedBadge: "🔒 Yopiq anketa",
         closedChatAlert: "Bu yopiq anketa! Avval layk/so'rov yuboring yoki o'zaro moslik bo'lsin — so'rov yubormasdan xabar yozib bo'lmaydi.",
         btnPass: "O'tkazish",
-        btnLike: "❤️ Layk",
-        btnSuper: "⭐ Super",
+        btnLike: "Layk",
+        btnSuper: "Super layk",
+        btnChatCard: "Xabar",
         btnReport: "🚩 Shikoyat / Blok",
         limitReached: "24 soatlik bepul limit tugadi! 24 soatdan keyin yangilanadi yoki Payme orqali Premium oling.",
         msgLimitReached: "24 soatlik bepul xabar yozish limiti (3/3 xabar) tugadi! 24 soatdan keyin yangilanadi yoki Payme orqali Premium oling.",
@@ -1481,8 +1553,9 @@
         closedBadge: "🔒 Закрытая анкета",
         closedChatAlert: "Это закрытая анкета! Сначала отправьте лайк/запрос или дождитесь взаимности.",
         btnPass: "Пропуск",
-        btnLike: "❤️ Лайк",
-        btnSuper: "⭐ Супер",
+        btnLike: "Лайк",
+        btnSuper: "Супер лайк",
+        btnChatCard: "Чат",
         btnReport: "🚩 Жалоба / Блок",
         limitReached: "24-часовой бесплатный лимит исчерпан! Обновится через 24 часа или оформите Premium через Payme.",
         msgLimitReached: "24-часовой бесплатный лимит сообщений (3/3) исчерпан! Обновится через 24 часа или оформите Premium через Payme.",
@@ -2331,7 +2404,7 @@
       const dock = document.getElementById("badoo-dock-composer");
       const showDock = currentTab === "chat" && threadOpen && Boolean(activeChatPartner);
       dock.classList.toggle("active", showDock);
-      document.body.style.paddingBottom = showDock ? "185px" : "118px";
+      document.body.style.paddingBottom = showDock ? "192px" : "118px";
       if (!showDock) {
         mediaDrawerOpen = false;
         document.getElementById("media-drawer").style.display = "none";
@@ -2922,10 +2995,22 @@
           </div>
 
           <div class="swipe-actions">
-            <button type="button" class="act-btn btn-pass" onclick="handleSwipe('pass')">${t.btnPass}</button>
-            <button type="button" class="act-btn btn-like" onclick="handleSwipe('like')">${t.btnLike}</button>
-            <button type="button" class="act-btn btn-super" onclick="handleSwipe('superlike')">${t.btnSuper}</button>
-            <button type="button" class="act-btn ${chatAllowed ? "btn-chat-icon" : "btn-chat-locked"}" onclick="openChatWithCurrent()" aria-label="Chat">${chatAllowed ? "💬" : "🔒💬"}</button>
+            <button type="button" class="modern-action-btn btn-pass-modern" onclick="handleSwipe('pass')">
+              <span class="action-btn-icon">✕</span>
+              <span class="action-btn-label">${t.btnPass}</span>
+            </button>
+            <button type="button" class="modern-action-btn btn-super-modern" onclick="handleSwipe('superlike')">
+              <span class="action-btn-icon">★</span>
+              <span class="action-btn-label">${t.btnSuper}</span>
+            </button>
+            <button type="button" class="modern-action-btn btn-chat-modern ${chatAllowed ? "" : "locked"}" onclick="openChatWithCurrent()">
+              <span class="action-btn-icon">${chatAllowed ? "💬" : "🔒"}</span>
+              <span class="action-btn-label">${t.btnChatCard}</span>
+            </button>
+            <button type="button" class="modern-action-btn btn-like-modern" onclick="handleSwipe('like')">
+              <span class="action-btn-icon">♥</span>
+              <span class="action-btn-label">${t.btnLike}</span>
+            </button>
           </div>
           <div style="padding:0 14px 14px;">
             <button type="button" class="btn btn-danger" onclick="reportTarget()">${t.btnReport}</button>
