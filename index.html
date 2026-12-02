@@ -114,6 +114,17 @@
     }
     .photo-thumb-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+    .video-quota-box {
+      margin-top: 8px; padding: 10px 12px; border-radius: 12px;
+      background: #f0fdfa; border: 1px solid var(--border); font-size: 13px;
+    }
+    .video-quota-box.premium-box-mini {
+      background: #fffbeb; border-color: #f59e0b;
+    }
+    .profile-video-preview {
+      width: 100%; max-height: 210px; border-radius: 12px; background: #000; margin-top: 8px; display: block;
+    }
+
     .all-uz-banner {
       background: linear-gradient(90deg, #0d9488, #0f766e); color: #fff;
       border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 800;
@@ -248,7 +259,6 @@
     .badoo-details-box { padding: 14px 16px 8px; }
     .badoo-details-box p { margin: 0 0 8px; color: var(--text); font-size: 14.5px; }
 
-    /* 1-RASM: X + Ótkazish | Super layk | Xabar | Layk */
     .swipe-actions {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr 0.95fr 0.95fr;
@@ -491,7 +501,6 @@
       box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
     }
 
-    /* 2-RASM: Xabar tagidagi znachoklarni kattaroq va zamonaviy qilish */
     .media-toolbar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -775,6 +784,7 @@
           <label id="lbl-video" for="video_input"></label>
           <input id="video_input" type="file" accept="video/*" onchange="handleVideo(event)" />
           <p id="video-info"></p>
+          <div id="register-video-quota-box"></div>
         </div>
 
         <div class="verify-box">
@@ -1109,6 +1119,8 @@
     const FREE_24H_LIKES = 10;
     const FREE_24H_SUPERLIKES = 1;
     const FREE_24H_MESSAGES = 3;
+    const PREMIUM_MAX_MONTHLY_VIDEO_REPLACEMENTS = 5;
+    const MONTHLY_VIDEO_QUOTA_MS = 30 * 24 * 60 * 60 * 1000;
     const PREMIUM_PRICE_UZS = "75 000 so'm / oy";
     const CLOSED_PROFILE_PRICE_UZS = "50 000 so'm / oy";
     const LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -1175,6 +1187,10 @@
           "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=900"
         ],
         profile_video_url: null,
+        video_replacements_count: 1,
+        video_quota_reset_at: Date.now() + MONTHLY_VIDEO_QUOTA_MS,
+        premium_priority_order: 1,
+        premium_activated_at: 1700000001000,
         is_verified: true,
         is_premium: true,
         is_closed: false,
@@ -1210,6 +1226,10 @@
           "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?w=900"
         ],
         profile_video_url: null,
+        video_replacements_count: 0,
+        video_quota_reset_at: null,
+        premium_priority_order: null,
+        premium_activated_at: null,
         is_verified: true,
         is_premium: false,
         is_closed: false,
@@ -1242,6 +1262,10 @@
         bio: "Yopiq profil — rasm ko'rinadi, lekin avval so'rov/layk yuborish kerak.",
         photos: ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900"],
         profile_video_url: null,
+        video_replacements_count: 0,
+        video_quota_reset_at: null,
+        premium_priority_order: null,
+        premium_activated_at: null,
         is_verified: false,
         is_premium: false,
         is_closed: true,
@@ -1274,6 +1298,10 @@
         bio: "Yangi suhbatlarga tayyorman.",
         photos: ["https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=900"],
         profile_video_url: null,
+        video_replacements_count: 0,
+        video_quota_reset_at: null,
+        premium_priority_order: null,
+        premium_activated_at: null,
         is_verified: false,
         is_premium: false,
         is_closed: false,
@@ -1313,7 +1341,7 @@
         dist: "Shahar / Tuman",
         allRegionsOpt: "Barcha viloyat / shahar",
         allDistrictsOpt: "Barcha shahar / tuman",
-        allUzBanner: "🇺🇿 O'zbekiston bo'ylab barcha anketalar",
+        allUzBanner: "🇺🇿 O'zbekiston bo'ylab barcha anketalar (Premium tepada ketma-ket)",
         height: "Bo'yi (sm)",
         heightPh: "175",
         weight: "Vazni (kg)",
@@ -1337,6 +1365,11 @@
         photosUploadFail: (err) => `✕ Rasm joylashmadi: ${err}`,
         video: "Video (30 soniyagacha, 1 ta — pullik xizmat)",
         videoTooLong: "Video 30 soniyadan uzun bo'lmasligi kerak!",
+        videoQuotaInfoFree: "🆓 Bepul tarifda profil videosini o'chirish/almashtirish uchun Premium obuna kerak.",
+        videoQuotaInfoPrem: (rem, max, resetStr) => `👑 Premium: bu oyda yana ${rem}/${max} marta video o'chirib, yangisini qo'yish mumkin (yangilanish: ${resetStr}).`,
+        videoQuotaExhausted: (max, resetStr) => `⚠️ Bu oy uchun ${max}/${max} martalik video almashtirish limiti tugagan. Yangilanish sanasi: ${resetStr}.`,
+        deleteVideoBtn: "🗑️ Videoni o'chirish",
+        videoDeletedOk: (rem, max) => `✓ Video o'chirildi! Bu oyda yana ${rem}/${max} marta almashtira olasiz.`,
         secVerify: "Ishonch belgisi (Yuz verifikatsiyasi — Ko'k galochka)",
         tasks: [
           "Boshni biroz o'ngga burib, tabassum qiling",
@@ -1436,14 +1469,20 @@
         srvLikes: "Layk bosish",
         srvSuper: "Superlayk yuborish",
         srvMessages: "Xabar yozish",
+        srvVideoReplace: "Profil videosini o'chirib, yangisini qo'yish",
+        srvTopQueue: "Anketani tepada ketma-ket ko'rsatish",
         srvLikerPhotos: "Layk bosganlar rasmi va profili",
         srvClosedProfile: "Yopiq profil (50 000 so'm / oy)",
         freeLimLikes: (left, max) => `${left}/${max} layk (24 soat)`,
         freeLimSuper: (left, max) => `${left}/${max} superlayk (24 soat)`,
         freeLimMessages: (left, max) => `${left}/${max} xabar (24 soat)`,
+        freeLimVideoReplace: "Faqat Premiumda (oyiga 5 martagacha)",
+        freeLimTopQueue: "Oddiy navbat",
         freeLimPhotos: "Xira, profil yopiq",
         freeLimClosed: "Payme (50 000 so'm/oy)",
         premLimUnlimited: "Cheksiz (∞)",
+        premLimVideoReplace: (rem, max) => `Oyiga ${max} martagacha (qoldi: ${rem}/${max})`,
+        premLimTopQueue: "Tepada ketma-ketlik bilan",
         premLimClearPhoto: "Tiniq va profil ochiq",
         premLimIncluded: "Payme orqali faollashadi",
         closeProfileBtn: "Profilni yopish (Payme — 50 000 so'm/oy)",
@@ -1454,7 +1493,7 @@
         paymeIntegrateNote: "Payme to‘lov tugmasi/bo‘limi tayyor. To‘lov o‘tgach obuna qo‘lda tasdiqlash kutilmasdan avtomatik yoqiladi (keyin PAYME_CHECKOUT_URL ga haqiqiy havola ulanadi).",
         paymeProceedBtn: "Payme orqali to‘lash va faollashtirish",
         paymeCancelBtn: "Bekor qilish",
-        paymePremiumAutoOk: "✓ Payme orqali to‘lov o‘tdi! Premium obuna avtomatik faollashtirildi.",
+        paymePremiumAutoOk: "✓ Payme orqali to‘lov o‘tdi! Premium obuna, oyiga 5 ta video almashtirish va tepa navbat faollashtirildi.",
         paymeClosedAutoOk: (isClosed) => `✓ Payme orqali to‘lov o‘tdi! Yopiq profil holati: ${isClosed ? "Yoqilgan" : "O'chirilgan"}.`,
         adminTitle: "🛡️ Admin boshqaruv paneli",
         atabReports: "Shikoyatlar",
@@ -1498,7 +1537,7 @@
         dist: "Город / Район",
         allRegionsOpt: "Все области / города",
         allDistrictsOpt: "Все города / районы",
-        allUzBanner: "🇺🇿 Все анкеты по Узбекистану",
+        allUzBanner: "🇺🇿 Все анкеты по Узбекистану (Premium вверху по очереди)",
         height: "Рост (см)",
         heightPh: "175",
         weight: "Вес (кг)",
@@ -1522,6 +1561,11 @@
         photosUploadFail: (err) => `✕ Фото не загрузились: ${err}`,
         video: "Видео (до 30 сек., 1 шт. — платная услуга)",
         videoTooLong: "Видео не должно быть длиннее 30 секунд!",
+        videoQuotaInfoFree: "🆓 На бесплатном тарифе для удаления/замены видео нужна подписка Premium.",
+        videoQuotaInfoPrem: (rem, max, resetStr) => `👑 Premium: в этом месяце можно удалить и поставить новое видео ещё ${rem}/${max} раз (сброс: ${resetStr}).`,
+        videoQuotaExhausted: (max, resetStr) => `⚠️ Лимит замены видео (${max}/${max}) на этот месяц исчерпан. Обновление: ${resetStr}.`,
+        deleteVideoBtn: "🗑️ Удалить видео",
+        videoDeletedOk: (rem, max) => `✓ Видео удалено! В этом месяце можно заменить ещё ${rem}/${max} раз.`,
         secVerify: "Знак доверия (Верификация лица — Синяя галочка)",
         tasks: [
           "Слегка поверните голову вправо и улыбнитесь",
@@ -1621,14 +1665,20 @@
         srvLikes: "Лайки",
         srvSuper: "Суперлайки",
         srvMessages: "Сообщения",
+        srvVideoReplace: "Удалить и поставить новое видео в анкете",
+        srvTopQueue: "Показ анкеты вверху по очереди",
         srvLikerPhotos: "Фото и профиль лайкнувших",
         srvClosedProfile: "Закрытый профиль (50 000 сум / мес.)",
         freeLimLikes: (left, max) => `${left}/${max} лайк (24 ч)`,
         freeLimSuper: (left, max) => `${left}/${max} суперлайк (24 ч)`,
         freeLimMessages: (left, max) => `${left}/${max} сообщ. (24 ч)`,
+        freeLimVideoReplace: "Только в Premium (до 5 раз в мес.)",
+        freeLimTopQueue: "Обычная очередь",
         freeLimPhotos: "Размыты, профиль закрыт",
         freeLimClosed: "Payme (50 000 сум/мес.)",
         premLimUnlimited: "Безлимит (∞)",
+        premLimVideoReplace: (rem, max) => `До ${max} раз в мес. (осталось: ${rem}/${max})`,
+        premLimTopQueue: "Вверху в последовательном порядке",
         premLimClearPhoto: "Чёткие и профиль открыт",
         premLimIncluded: "Активируется через Payme",
         closeProfileBtn: "Закрыть профиль (Payme — 50 000 сум/мес.)",
@@ -1639,7 +1689,7 @@
         paymeIntegrateNote: "Кнопка/раздел Payme готов. После оплаты подписка активируется автоматически без ручного подтверждения (позже подключится реальная ссылка PAYME_CHECKOUT_URL).",
         paymeProceedBtn: "Оплатить через Payme и активировать",
         paymeCancelBtn: "Отмена",
-        paymePremiumAutoOk: "✓ Оплата через Payme прошла! Premium подписка активирована автоматически.",
+        paymePremiumAutoOk: "✓ Оплата через Payme прошла! Premium подписка, замена видео (5/5 в мес.) и очередь вверху активированы.",
         paymeClosedAutoOk: (isClosed) => `✓ Оплата через Payme прошла! Закрытый профиль: ${isClosed ? "Включён" : "Выключен"}.`,
         adminTitle: "🛡️ Админ-панель",
         atabReports: "Жалобы",
@@ -1662,6 +1712,17 @@
     function formatNowTime() {
       const now = new Date();
       return now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatDateShort(ts) {
+      if (!ts) return "-";
+      const d = new Date(Number(ts));
+      if (Number.isNaN(d.getTime())) return "-";
+      return d.toLocaleDateString(currentLang === "ru" ? "ru-RU" : "uz-UZ", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
     }
 
     function playNotificationSound() {
@@ -1791,6 +1852,169 @@
     ];
     let adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false, is_approved: true }));
 
+    // =========================================================================
+    // 1-BAND: PREMIUM 1 OYDA 5 MARTAGACHA VIDEO O'CHIRISH / YANGISINI QO'YISH
+    // =========================================================================
+    function getNormalizedVideoQuota(userObj, now = Date.now()) {
+      const u = userObj || {};
+      let count = Number(u.video_replacements_count || 0);
+      let resetAt = u.video_quota_reset_at ? Number(u.video_quota_reset_at) : 0;
+
+      if (!resetAt || now >= resetAt) {
+        count = 0;
+        resetAt = now + MONTHLY_VIDEO_QUOTA_MS;
+      }
+
+      const remaining = Math.max(0, PREMIUM_MAX_MONTHLY_VIDEO_REPLACEMENTS - count);
+      return {
+        count,
+        resetAt,
+        remaining,
+        exhausted: remaining <= 0
+      };
+    }
+
+    function syncUserVideoQuotaState(userObj, now = Date.now()) {
+      if (!userObj) return userObj;
+      const q = getNormalizedVideoQuota(userObj, now);
+      userObj.video_replacements_count = q.count;
+      userObj.video_quota_reset_at = q.resetAt;
+      return userObj;
+    }
+
+    function canModifyProfileVideo(userObj) {
+      const t = I18N[currentLang];
+      if (!userObj?.is_premium) {
+        return {
+          allowed: false,
+          needPremium: true,
+          message: t.videoQuotaInfoFree
+        };
+      }
+      const q = getNormalizedVideoQuota(userObj);
+      if (q.exhausted) {
+        return {
+          allowed: false,
+          needPremium: false,
+          message: t.videoQuotaExhausted(PREMIUM_MAX_MONTHLY_VIDEO_REPLACEMENTS, formatDateShort(q.resetAt))
+        };
+      }
+      return {
+        allowed: true,
+        needPremium: false,
+        quota: q,
+        message: t.videoQuotaInfoPrem(q.remaining, PREMIUM_MAX_MONTHLY_VIDEO_REPLACEMENTS, formatDateShort(q.resetAt))
+      };
+    }
+
+    async function persistVideoFieldsToDb(userObj) {
+      if (!userObj?.id || String(userObj.id).startsWith("local-") || String(userObj.id).startsWith("demo-")) {
+        return;
+      }
+      try {
+        await sb.from("users").update({
+          profile_video_url: userObj.profile_video_url || null,
+          video_replacements_count: Number(userObj.video_replacements_count || 0),
+          video_quota_reset_at: userObj.video_quota_reset_at || null
+        }).eq("id", userObj.id);
+      } catch (_) {}
+    }
+
+    async function deleteMyProfileVideo() {
+      const t = I18N[currentLang];
+      if (!myUser?.is_premium) {
+        openPaymeModal("premium");
+        return;
+      }
+      syncUserVideoQuotaState(myUser);
+      const check = canModifyProfileVideo(myUser);
+      if (!check.allowed) {
+        alert(check.message);
+        return;
+      }
+
+      const nextCount = Number(myUser.video_replacements_count || 0) + 1;
+      myUser.profile_video_url = null;
+      myUser.video_replacements_count = nextCount;
+      myUser.video_quota_reset_at = myUser.video_quota_reset_at || (Date.now() + MONTHLY_VIDEO_QUOTA_MS);
+      videoFile = null;
+
+      const vInput = document.getElementById("video_input");
+      if (vInput) vInput.value = "";
+      const vInfo = document.getElementById("video-info");
+      if (vInfo) vInfo.textContent = "";
+
+      localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
+      registerUserInAdminQueue(myUser);
+      await persistVideoFieldsToDb(myUser);
+
+      const rem = Math.max(0, PREMIUM_MAX_MONTHLY_VIDEO_REPLACEMENTS - nextCount);
+      renderRegisterVideoQuotaBox();
+      if (currentTab === "profile") {
+        renderMyProfile();
+      }
+      showStatus(t.videoDeletedOk(rem, PREMIUM_MAX_MONTHLY_VIDEO_REPLACEMENTS), true);
+    }
+
+    function renderRegisterVideoQuotaBox() {
+      const box = document.getElementById("register-video-quota-box");
+      if (!box) return;
+      const t = I18N[currentLang];
+      const u = myUser || {};
+
+      if (!u.is_premium) {
+        box.innerHTML = `<div class="video-quota-box">${t.videoQuotaInfoFree}</div>`;
+        return;
+      }
+
+      const q = getNormalizedVideoQuota(u);
+      const hasVideo = Boolean(u.profile_video_url) || Boolean(videoFile);
+      const previewUrl = videoFile ? URL.createObjectURL(videoFile) : (u.profile_video_url || "");
+
+      box.innerHTML = `
+        <div class="video-quota-box premium-box-mini">
+          <div><strong>${t.videoQuotaInfoPrem(q.remaining, PREMIUM_MAX_MONTHLY_VIDEO_REPLACEMENTS, formatDateShort(q.resetAt))}</strong></div>
+          ${previewUrl ? `<video src="${previewUrl}" controls playsinline class="profile-video-preview"></video>` : ""}
+          ${(u.profile_video_url || hasVideo) && !q.exhausted ? `
+            <div class="mini-action-row">
+              <button type="button" class="sm-btn btn-danger" onclick="deleteMyProfileVideo()">${t.deleteVideoBtn}</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 2-BAND: PREMIUM ANKETALARNI TEPADA KETMA-KETLIK BILAN SARALASH
+    // =========================================================================
+    function sortProfilesByPremiumQueue(list) {
+      return [...list].sort((a, b) => {
+        const premA = a.is_premium ? 1 : 0;
+        const premB = b.is_premium ? 1 : 0;
+        if (premA !== premB) {
+          return premB - premA;
+        }
+
+        const orderA = typeof a.premium_priority_order === "number" && !Number.isNaN(a.premium_priority_order)
+          ? a.premium_priority_order
+          : Number.MAX_SAFE_INTEGER;
+        const orderB = typeof b.premium_priority_order === "number" && !Number.isNaN(b.premium_priority_order)
+          ? b.premium_priority_order
+          : Number.MAX_SAFE_INTEGER;
+        if (orderA !== orderB) {
+          return orderA - orderB;
+        }
+
+        const actA = a.premium_activated_at ? Number(new Date(a.premium_activated_at).getTime()) : Number.MAX_SAFE_INTEGER;
+        const actB = b.premium_activated_at ? Number(new Date(b.premium_activated_at).getTime()) : Number.MAX_SAFE_INTEGER;
+        if (actA !== actB) {
+          return actA - actB;
+        }
+
+        return String(a.id || "").localeCompare(String(b.id || ""));
+      });
+    }
+
     function syncApprovalBanner() {
       const t = I18N[currentLang];
       const banner = document.getElementById("pending-approval-banner");
@@ -1886,12 +2110,14 @@
       if (!bar) return;
 
       if (myUser?.is_premium) {
+        const vq = getNormalizedVideoQuota(myUser);
         bar.innerHTML = `
           <span class="plan-mode-pill-premium">👑 ${t.currentPlanPremium}</span>
           <div class="limit-counters-group">
             <span class="limit-pill-badge">❤️ ∞ layk</span>
             <span class="limit-pill-badge">⭐ ∞ superlayk</span>
             <span class="limit-pill-badge">💬 ∞ xabar</span>
+            <span class="limit-pill-badge">🎬 ${vq.remaining}/${PREMIUM_MAX_MONTHLY_VIDEO_REPLACEMENTS} video/oy</span>
           </div>
         `;
         return;
@@ -1914,6 +2140,7 @@
       if (!box) return;
       const rem = getRemaining24hCounts();
       const isPrem = Boolean(myUser?.is_premium);
+      const vq = getNormalizedVideoQuota(myUser || {});
       const badgeHtml = isPrem
         ? `<span class="plan-mode-pill-premium">👑 ${t.currentPlanPremium}</span>`
         : `<span class="plan-mode-pill-free">🆓 ${t.currentPlanFree}</span>`;
@@ -1934,6 +2161,14 @@
             <div class="tier-item-row">
               <span>${t.srvMessages}</span>
               <span class="limit-chip">${t.freeLimMessages(rem.messagesLeft, FREE_24H_MESSAGES)}</span>
+            </div>
+            <div class="tier-item-row">
+              <span>${t.srvVideoReplace}</span>
+              <span class="limit-chip">${t.freeLimVideoReplace}</span>
+            </div>
+            <div class="tier-item-row">
+              <span>${t.srvTopQueue}</span>
+              <span class="limit-chip">${t.freeLimTopQueue}</span>
             </div>
             <div class="tier-item-row">
               <span>${t.srvLikerPhotos}</span>
@@ -1958,6 +2193,14 @@
             <div class="tier-item-row">
               <span>${t.srvMessages}</span>
               <span class="limit-chip gold">${t.premLimUnlimited}</span>
+            </div>
+            <div class="tier-item-row">
+              <span>${t.srvVideoReplace}</span>
+              <span class="limit-chip gold">${t.premLimVideoReplace(vq.remaining, PREMIUM_MAX_MONTHLY_VIDEO_REPLACEMENTS)}</span>
+            </div>
+            <div class="tier-item-row">
+              <span>${t.srvTopQueue}</span>
+              <span class="limit-chip gold">${t.premLimTopQueue}</span>
             </div>
             <div class="tier-item-row">
               <span>${t.srvLikerPhotos}</span>
@@ -2030,8 +2273,15 @@
         st.textContent = t.paymeClosedAutoOk(nextClosed);
         st.className = "status-msg status-ok";
       } else {
+        const now = Date.now();
+        const nextOrder = (adminUsers.filter((x) => x.is_premium).length || 0) + 1;
         myUser.is_premium = true;
+        myUser.premium_activated_at = myUser.premium_activated_at || now;
+        myUser.premium_priority_order = myUser.premium_priority_order || nextOrder;
+        syncUserVideoQuotaState(myUser, now);
+
         localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
+        registerUserInAdminQueue(myUser);
         adminPayments.unshift({
           id: "pay-" + Date.now(),
           userName: myUser.first_name || "User",
@@ -2041,7 +2291,13 @@
         });
         if (myUser?.id && !String(myUser.id).startsWith("local-")) {
           try {
-            await sb.from("users").update({ is_premium: true }).eq("id", myUser.id);
+            await sb.from("users").update({
+              is_premium: true,
+              premium_activated_at: myUser.premium_activated_at,
+              premium_priority_order: myUser.premium_priority_order,
+              video_replacements_count: myUser.video_replacements_count,
+              video_quota_reset_at: myUser.video_quota_reset_at
+            }).eq("id", myUser.id);
             await sb.from("payments").insert({
               user_id: myUser.id,
               plan_type: "premium",
@@ -2058,6 +2314,8 @@
       closePaymeModal();
       renderLimitBar();
       renderSubscriptionComparison();
+      renderRegisterVideoQuotaBox();
+      if (currentTab === "home") loadCandidates();
       if (currentTab === "likes") renderLikes();
       if (currentTab === "profile") renderMyProfile();
       if (isCurrentUserAdmin()) renderAdminPanel();
@@ -2612,6 +2870,7 @@
       document.getElementById("verify-task").textContent = t.taskPrefix + randomTask;
 
       renderPhotoSelectionUI();
+      renderRegisterVideoQuotaBox();
       renderLimitBar();
       renderSubscriptionComparison();
       syncNotificationBadge();
@@ -2633,6 +2892,7 @@
       hideAllViews();
       document.getElementById("view-register").style.display = "block";
       renderPhotoSelectionUI();
+      renderRegisterVideoQuotaBox();
       syncDockComposer();
     }
 
@@ -2708,6 +2968,23 @@
       const file = event.target.files?.[0];
       const info = document.getElementById("video-info");
       if (!file) return;
+
+      const hadExistingVideo = Boolean(myUser?.profile_video_url);
+      if (hadExistingVideo) {
+        const check = canModifyProfileVideo(myUser);
+        if (!check.allowed) {
+          videoFile = null;
+          event.target.value = "";
+          if (check.needPremium) {
+            openPaymeModal("premium");
+          } else {
+            alert(check.message);
+          }
+          renderRegisterVideoQuotaBox();
+          return;
+        }
+      }
+
       const tempVideo = document.createElement("video");
       tempVideo.preload = "metadata";
       tempVideo.onloadedmetadata = () => {
@@ -2720,6 +2997,7 @@
           videoFile = file;
           info.textContent = `${file.name} (${Math.round(tempVideo.duration)}s)`;
         }
+        renderRegisterVideoQuotaBox();
       };
       tempVideo.src = URL.createObjectURL(file);
     }
@@ -2809,11 +3087,39 @@
         }
 
         let videoUrl = myUser?.profile_video_url || null;
+        let nextVideoReplacementsCount = Number(myUser?.video_replacements_count || 0);
+        let nextVideoQuotaResetAt = myUser?.video_quota_reset_at || null;
+
+        if (myUser?.is_premium) {
+          const q = getNormalizedVideoQuota(myUser);
+          nextVideoReplacementsCount = q.count;
+          nextVideoQuotaResetAt = q.resetAt;
+        }
+
         if (videoFile) {
+          const hadPreviousVideo = Boolean(myUser?.profile_video_url);
+          if (hadPreviousVideo) {
+            if (!myUser?.is_premium) {
+              openPaymeModal("premium");
+              return;
+            }
+            const check = canModifyProfileVideo(myUser);
+            if (!check.allowed) {
+              showStatus(check.message, false);
+              return;
+            }
+            nextVideoReplacementsCount = Number(nextVideoReplacementsCount || 0) + 1;
+            nextVideoQuotaResetAt = nextVideoQuotaResetAt || (Date.now() + MONTHLY_VIDEO_QUOTA_MS);
+          }
+
           try {
             videoUrl = await uploadFileToMedia(videoFile, `${folder}/profile_video.mp4`);
-          } catch (_) {}
+          } catch (_) {
+            videoUrl = URL.createObjectURL(videoFile);
+          }
+          videoFile = null;
         }
+
         if (selfieBlob) {
           try {
             await uploadFileToMedia(selfieBlob, `${folder}/verification.jpg`);
@@ -2823,6 +3129,7 @@
         const finalPhotos = uploadedPhotoUrls.length ? uploadedPhotoUrls : (myUser?.photos || []);
         const isAdminAccount = isCurrentUserAdmin();
         const approvedFlag = isAdminAccount ? true : (myUser?.is_approved === true ? true : false);
+        const isPremFlag = Boolean(myUser?.is_premium);
 
         const payload = {
           telegram_id: tgUserId,
@@ -2847,9 +3154,13 @@
           bio: document.getElementById("bio").value.trim(),
           photos: finalPhotos,
           profile_video_url: videoUrl,
+          video_replacements_count: nextVideoReplacementsCount,
+          video_quota_reset_at: nextVideoQuotaResetAt,
+          premium_priority_order: myUser?.premium_priority_order ?? (isPremFlag ? 99 : null),
+          premium_activated_at: myUser?.premium_activated_at ?? (isPremFlag ? Date.now() : null),
           is_verified: isVerifiedSelfie || Boolean(myUser?.is_verified),
           is_closed: Boolean(myUser?.is_closed),
-          is_premium: Boolean(myUser?.is_premium),
+          is_premium: isPremFlag,
           is_approved: approvedFlag,
           approval_status: approvedFlag ? "approved" : "pending"
         };
@@ -2860,14 +3171,23 @@
           localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
           registerUserInAdminQueue(myUser);
           syncApprovalBanner();
+          renderRegisterVideoQuotaBox();
           showStatus(`${t.errPrefix}${error.message}\n${t.savedLocalFallback}`, false);
           return;
         }
 
-        myUser = { ...data, is_approved: data.is_approved ?? approvedFlag };
+        myUser = {
+          ...data,
+          video_replacements_count: data.video_replacements_count ?? nextVideoReplacementsCount,
+          video_quota_reset_at: data.video_quota_reset_at ?? nextVideoQuotaResetAt,
+          premium_priority_order: data.premium_priority_order ?? payload.premium_priority_order,
+          premium_activated_at: data.premium_activated_at ?? payload.premium_activated_at,
+          is_approved: data.is_approved ?? approvedFlag
+        };
         localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
         registerUserInAdminQueue(myUser);
         syncApprovalBanner();
+        renderRegisterVideoQuotaBox();
         showStatus(t.savedOk, true);
         setTimeout(() => switchTab("profile"), 600);
       } catch (err) {
@@ -2920,7 +3240,8 @@
         return u.goals.includes(currentCategory);
       });
 
-      candidates = filtered.length ? filtered : merged;
+      const baseList = filtered.length ? filtered : merged;
+      candidates = sortProfilesByPremiumQueue(baseList);
       renderSwipeCard();
     }
 
@@ -3792,6 +4113,9 @@
         interests: currentLang === "ru" ? "Общение, путешествия" : "Muloqot, sayohat",
         bio: currentLang === "ru" ? "Анкета ещё не заполнена. Нажмите «Редактировать»." : "Anketa hali to'ldirilmagan. «Tahrirlash» tugmasini bosing.",
         photos: [],
+        profile_video_url: null,
+        video_replacements_count: 0,
+        video_quota_reset_at: null,
         is_verified: false,
         is_closed: false,
         is_premium: false,
@@ -3804,6 +4128,22 @@
       const pList = (u.photos && u.photos.length) ? u.photos : [DEMO_PROFILES[0].photos[0]];
       const pCount = (u.photos && u.photos.length) ? u.photos.length : 0;
       const approvedNow = isUserApprovedForApp();
+      const vq = getNormalizedVideoQuota(u);
+
+      const videoBlockHtml = u.is_premium
+        ? `
+          <div class="video-quota-box premium-box-mini" style="margin-top:6px;">
+            <div><strong>${t.videoQuotaInfoPrem(vq.remaining, PREMIUM_MAX_MONTHLY_VIDEO_REPLACEMENTS, formatDateShort(vq.resetAt))}</strong></div>
+            ${u.profile_video_url ? `<video src="${u.profile_video_url}" controls playsinline class="profile-video-preview"></video>` : ""}
+            <div class="mini-action-row">
+              ${u.profile_video_url && !vq.exhausted
+                ? `<button type="button" class="sm-btn btn-danger" onclick="deleteMyProfileVideo()">${t.deleteVideoBtn}</button>`
+                : ""}
+              <button type="button" class="sm-btn btn-secondary" onclick="openRegister()">${t.editProfile}</button>
+            </div>
+          </div>
+        `
+        : `<span style="color:var(--muted); font-size:13px;">${t.videoQuotaInfoFree}</span>`;
 
       const thumbsHtml = pList.slice(0, 3).map((src, idx) => `
         <img src="${src}" alt="photo" class="profile-top-photo" onclick="openLightbox(${JSON.stringify(pList).replace(/"/g, '&quot;')}, ${idx})" />
@@ -3830,6 +4170,7 @@
         <div class="profile-kv"><strong>${t.interests}:</strong> ${u.interests || "-"}</div>
         <div class="profile-kv"><strong>${t.bio}:</strong> ${u.bio || "-"}</div>
         <div class="profile-kv"><strong>${t.photos}:</strong> ${pCount > 0 ? t.photosUploadedOk(pCount) : t.noPhotosSelected}</div>
+        <div class="profile-kv"><strong>${t.video}:</strong> ${videoBlockHtml}</div>
         <div class="profile-kv">
           <strong>Status:</strong>
           ${approvedNow ? `<span class="goal-tag-dark">${t.approvalBadgeApproved}</span>` : `<span class="closed-pill">${t.approvalBadgePending}</span>`}
@@ -3870,6 +4211,8 @@
       if (pay) pay.status = status;
       if (status === "paid" && myUser) {
         myUser.is_premium = true;
+        myUser.premium_activated_at = myUser.premium_activated_at || Date.now();
+        syncUserVideoQuotaState(myUser);
         renderLimitBar();
         renderSubscriptionComparison();
       }
@@ -3956,6 +4299,9 @@
       if (localSaved) {
         try {
           myUser = JSON.parse(localSaved);
+          if (myUser?.is_premium) {
+            syncUserVideoQuotaState(myUser);
+          }
           if (myUser?.photos?.length) uploadedPhotoUrls = [...myUser.photos];
           registerUserInAdminQueue(myUser);
         } catch (_) {}
@@ -3972,7 +4318,13 @@
         try {
           const { data } = await sb.from("users").select("*").eq("telegram_id", tgUserId).maybeSingle();
           if (data) {
-            myUser = { ...data, is_approved: data.is_approved ?? true };
+            myUser = {
+              ...data,
+              is_approved: data.is_approved ?? true
+            };
+            if (myUser?.is_premium) {
+              syncUserVideoQuotaState(myUser);
+            }
             if (data.photos?.length) uploadedPhotoUrls = [...data.photos];
             if (data.lang === "ru" || data.lang === "uz") {
               setLang(data.lang);
@@ -3980,6 +4332,7 @@
             registerUserInAdminQueue(myUser);
             syncApprovalBanner();
             syncBottomSettingsNav();
+            renderRegisterVideoQuotaBox();
             renderLimitBar();
             renderSubscriptionComparison();
           }
