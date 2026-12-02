@@ -49,6 +49,13 @@
     }
     .lang-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    .pending-banner {
+      background: #fef3c7; border: 1.5px solid #f59e0b; color: #78350f;
+      border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+      font-size: 13.5px; font-weight: 700; line-height: 1.4; display: none;
+    }
+    .pending-banner.show { display: block; }
+
     .toast-banner {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       width: calc(100% - 24px); max-width: 496px; background: #0f172a; color: #fff;
@@ -163,6 +170,15 @@
     }
     .limit-chip.gold { background: #fde68a; color: #78350f; }
 
+    .payme-box {
+      border: 2px solid #00cccc; background: #f0fdfa; border-radius: 16px;
+      padding: 14px; margin-top: 10px; text-align: left;
+    }
+    .payme-badge {
+      display: inline-block; background: #00cccc; color: #0f172a; font-weight: 900;
+      font-size: 12px; padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+    }
+
     .badoo-card {
       position: relative; border-radius: 24px; overflow: hidden;
       background: var(--card); border: 1px solid var(--border);
@@ -249,7 +265,7 @@
     }
     .match-modal.open { display: flex; }
     .match-box {
-      background: #fff; border-radius: 24px; padding: 22px; max-width: 380px; width: 100%;
+      background: #fff; border-radius: 24px; padding: 22px; max-width: 390px; width: 100%;
       text-align: center; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     }
     .match-avatar {
@@ -566,6 +582,8 @@
       </div>
     </div>
 
+    <div class="pending-banner" id="pending-approval-banner"></div>
+
     <!-- RO'YXATDAN O'TISH / TAHRIRLASH EKRANI -->
     <div id="view-register" style="display:none;">
       <div class="card">
@@ -836,8 +854,8 @@
         </div>
         <div class="limit-bar" id="limit-status-bar"></div>
         <div id="subscription-comparison-box"></div>
-        <button type="button" class="btn btn-secondary" id="btn-toggle-closed" onclick="toggleClosedMode()"></button>
-        <button type="button" class="btn btn-primary" style="margin-top:8px;" id="btn-buy-premium" onclick="requestPremium()"></button>
+        <button type="button" class="btn btn-secondary" id="btn-toggle-closed" onclick="openPaymeModal('closed')"></button>
+        <button type="button" class="btn btn-primary" style="margin-top:8px;" id="btn-buy-premium" onclick="openPaymeModal('premium')"></button>
         <div id="settings-status" class="status-msg"></div>
       </div>
 
@@ -850,6 +868,23 @@
         </div>
         <div id="admin-list-body"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- PAYME TO'LOV MODALI -->
+  <div class="match-modal" id="payme-modal" onclick="if(event.target===this)closePaymeModal()">
+    <div class="match-box" style="text-align:left;">
+      <div class="screen-header-bar">
+        <h3 style="margin:0;" id="payme-modal-title">Payme to‘lov</h3>
+        <button type="button" class="screen-back-btn" onclick="closePaymeModal()">✕</button>
+      </div>
+      <div class="payme-box">
+        <span class="payme-badge">PAYME</span>
+        <div id="payme-plan-desc" style="font-weight:800; font-size:15px; margin-bottom:6px;"></div>
+        <p id="payme-integrate-note" style="margin-bottom:10px;"></p>
+      </div>
+      <button type="button" class="btn btn-primary" style="margin-top:12px;" id="btn-payme-proceed" onclick="executePaymePayment()"></button>
+      <button type="button" class="btn btn-secondary" id="btn-payme-cancel" onclick="closePaymeModal()"></button>
     </div>
   </div>
 
@@ -944,14 +979,24 @@
     const SUPABASE_ANON_KEY = "sb_publishable_rwzV8nNC-xE4enU4NH_VGw_2zM3K-H8";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    // Keyin haqiqiy Payme checkout havolasini shu yerga qo'yasiz (bo'sh bo'lsa ichki Payme simulyatsiyasi/tayyor tugma ishlaydi)
+    const PAYME_CHECKOUT_URL = "";
+
     const ADMIN_TELEGRAM = "@bobirdaminov1989";
     const ADMIN_PHONE = "+998 90 000 00 00";
-    const ADMIN_TELEGRAM_IDS = [];
+    const ADMIN_TELEGRAM_IDS = [6005799983];
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
+    }
+
+    function getActiveTelegramId() {
+      const tgId = tg?.initDataUnsafe?.user?.id;
+      if (tgId) return Number(tgId);
+      const savedDemoId = localStorage.getItem("flirt_demo_tg_id");
+      return savedDemoId ? Number(savedDemoId) : null;
     }
 
     function isCurrentUserAdmin() {
@@ -960,12 +1005,25 @@
         return true;
       }
       const tgUser = tg?.initDataUnsafe?.user;
-      if (!tgUser) return false;
-      const uname = (tgUser.username || "").toLowerCase().replace(/^@/, "");
+      const numericId = Number(tgUser?.id || getActiveTelegramId() || 0);
+      if (numericId && ADMIN_TELEGRAM_IDS.includes(numericId)) {
+        return true;
+      }
+      const uname = (tgUser?.username || "").toLowerCase().replace(/^@/, "");
       const adminUname = ADMIN_TELEGRAM.toLowerCase().replace(/^@/, "");
-      if (uname && adminUname && uname === adminUname) return true;
-      if (ADMIN_TELEGRAM_IDS.includes(Number(tgUser.id))) return true;
+      if (uname && adminUname && uname === adminUname) {
+        return true;
+      }
       return false;
+    }
+
+    function isUserApprovedForApp() {
+      if (isCurrentUserAdmin()) return true;
+      if (!myUser) return true;
+      if (myUser.is_approved === false || myUser.approval_status === "pending") {
+        return false;
+      }
+      return true;
     }
 
     document.getElementById("tanishuv-icon-svg").innerHTML = `
@@ -980,6 +1038,7 @@
     const FREE_24H_LIKES = 10;
     const FREE_24H_SUPERLIKES = 1;
     const FREE_24H_MESSAGES = 3;
+    const PREMIUM_PRICE_UZS = "75 000 so'm / oy";
     const CLOSED_PROFILE_PRICE_UZS = "50 000 so'm / oy";
     const LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -1048,6 +1107,7 @@
         is_verified: true,
         is_premium: true,
         is_closed: false,
+        is_approved: true,
         mutualMatch: true,
         online: true,
         lastSeen: "Bugun, 20:54",
@@ -1082,6 +1142,7 @@
         is_verified: true,
         is_premium: false,
         is_closed: false,
+        is_approved: true,
         mutualMatch: false,
         online: false,
         lastSeen: "Bugun, 19:40",
@@ -1113,6 +1174,7 @@
         is_verified: false,
         is_premium: false,
         is_closed: true,
+        is_approved: true,
         mutualMatch: false,
         online: true,
         lastSeen: "Bugun, 21:01",
@@ -1144,6 +1206,7 @@
         is_verified: false,
         is_premium: false,
         is_closed: false,
+        is_approved: true,
         mutualMatch: false,
         online: false,
         lastSeen: "Kecha, 22:15",
@@ -1219,9 +1282,13 @@
         camDenied: "Kameraga ruxsat berilmadi: ",
         camNeedStart: "Avval kamerani yoqing!",
         saving: "Saqlanmoqda...",
-        savedOk: "Anketa muvaffaqiyatli saqlandi!",
-        savedLocalFallback: "Bazada ruxsat cheklovi (permission denied) borligi sababli anketa qurilmaga vaqtincha saqlandi.",
+        savedOk: "Anketa yuborildi! Admin tasdiqlagach saytdan to'liq foydalanasiz.",
+        savedLocalFallback: "Bazada ruxsat cheklovi borligi sababli anketa qurilmaga saqlandi (admin tasdiqlashi kutilmoqda).",
         errPrefix: "Xatolik: ",
+        pendingBannerText: "⏳ Arikangiz yuborildi. Admin tasdiqlagach sayt va tanishuv funksiyalaridan foydalana olasiz.",
+        pendingActionAlert: "Arizangiz hali admin tomonidan tasdiqlanmagan. Tasdiqlangach foydalana olasiz!",
+        approvalBadgePending: "⏳ Tasdiqlash kutilmoqda",
+        approvalBadgeApproved: "✓ Tasdiqlangan",
         nav: { home: "Tanishuv", likes: "Layklar", chat: "Chat", profile: "Profil", settingsUser: "Obuna", settingsAdmin: "Admin" },
         noMoreCards: "Bu tanlov bo'yicha hozircha boshqa anketalar topilmadi.",
         matchText: "Moslik",
@@ -1233,9 +1300,9 @@
         btnLike: "❤️ Layk",
         btnSuper: "⭐ Super",
         btnReport: "🚩 Shikoyat / Blok",
-        limitReached: "24 soatlik bepul limit tugadi! 24 soatdan keyin yangilanadi yoki Premium oling.",
-        msgLimitReached: "24 soatlik bepul xabar yozish limiti (3/3 xabar) tugadi! 24 soatdan keyin yangilanadi yoki Premium oling.",
-        freeProfileLockedMsg: "Bepul tarifda layk bosganlarning profili yopiq. Ko'rish uchun Premium tarifga o'ting!",
+        limitReached: "24 soatlik bepul limit tugadi! 24 soatdan keyin yangilanadi yoki Payme orqali Premium oling.",
+        msgLimitReached: "24 soatlik bepul xabar yozish limiti (3/3 xabar) tugadi! 24 soatdan keyin yangilanadi yoki Payme orqali Premium oling.",
+        freeProfileLockedMsg: "Bepul tarifda layk bosganlarning profili yopiq. Ko'rish uchun Payme orqali Premium tarifga o'ting!",
         matchTitle: "🎉 O'zaro Match!",
         matchSub: "Siz va bu foydalanuvchi bir-biringizni yoqtirdingiz!",
         matchGoChat: "💬 Chatni boshlash",
@@ -1303,18 +1370,25 @@
         freeLimSuper: (left, max) => `${left}/${max} superlayk (24 soat)`,
         freeLimMessages: (left, max) => `${left}/${max} xabar (24 soat)`,
         freeLimPhotos: "Xira, profil yopiq",
-        freeLimClosed: "Pullik (50 000 so'm/oy)",
+        freeLimClosed: "Payme (50 000 so'm/oy)",
         premLimUnlimited: "Cheksiz (∞)",
         premLimClearPhoto: "Tiniq va profil ochiq",
-        premLimIncluded: "Faollashtirish mumkin",
-        closeProfileBtn: "Profilni yopish",
-        closedPriceInfo: (isClosed) => `🔒 Profilni yopish narxi: ${CLOSED_PROFILE_PRICE_UZS} (${isClosed ? "Yoqilgan" : "O'chirilgan"})`,
-        buyPremium: "Premium obunasini sotib olish",
-        premiumActivatedMsg: "✓ Premium obuna (75 000 so'm / oy) muvaffaqiyatli faollashtirildi!",
+        premLimIncluded: "Payme orqali faollashadi",
+        closeProfileBtn: "Profilni yopish (Payme — 50 000 so'm/oy)",
+        buyPremium: "Payme orqali Premium sotib olish (75 000 so'm/oy)",
+        paymeModalTitle: "Payme orqali to‘lov",
+        paymePremiumDesc: `👑 Premium obuna — ${PREMIUM_PRICE_UZS} (Avtomatik faollashadi)`,
+        paymeClosedDesc: `🔒 Yopiq profil xizmati — ${CLOSED_PROFILE_PRICE_UZS} (Avtomatik faollashadi)`,
+        paymeIntegrateNote: "Payme to‘lov tugmasi/bo‘limi tayyor. To‘lov o‘tgach obuna qo‘lda tasdiqlash kutilmasdan avtomatik yoqiladi (keyin PAYME_CHECKOUT_URL ga haqiqiy havola ulanadi).",
+        paymeProceedBtn: "Payme orqali to‘lash va faollashtirish",
+        paymeCancelBtn: "Bekor qilish",
+        paymePremiumAutoOk: "✓ Payme orqali to‘lov o‘tdi! Premium obuna avtomatik faollashtirildi.",
+        paymeClosedAutoOk: (isClosed) => `✓ Payme orqali to‘lov o‘tdi! Yopiq profil holati: ${isClosed ? "Yoqilgan" : "O'chirilgan"}.`,
         adminTitle: "🛡️ Admin boshqaruv paneli",
         atabReports: "Shikoyatlar",
         atabPayments: "To'lovlar",
         atabUsers: "Foydalanuvchilar",
+        adminApproveUserBtn: "✓ Tasdiqlash (Saytga kirish)",
         adminBlockBtn: "Bloklash",
         adminCloseBtn: "Yopish",
         adminUnblockBtn: "Blokdan chiqarish",
@@ -1392,9 +1466,13 @@
         camDenied: "Доступ к камере не разрешён: ",
         camNeedStart: "Сначала включите камеру!",
         saving: "Сохранение...",
-        savedOk: "Анкета успешно сохранена!",
-        savedLocalFallback: "Из-за ограничения прав в базе анкета временно сохранена локально.",
+        savedOk: "Анкета отправлена! После подтверждения админом откроется доступ к сайту.",
+        savedLocalFallback: "Из-за ограничения прав в базе анкета сохранена локально (ожидает подтверждения админа).",
         errPrefix: "Ошибка: ",
+        pendingBannerText: "⏳ Ваша заявка отправлена. После подтверждения админом вы сможете пользоваться сайтом.",
+        pendingActionAlert: "Ваша заявка ещё не подтверждена администратором. Дождитесь одобрения!",
+        approvalBadgePending: "⏳ Ожидает одобрения",
+        approvalBadgeApproved: "✓ Одобрен",
         nav: { home: "Знакомства", likes: "Лайки", chat: "Чаты", profile: "Профиль", settingsUser: "Подписка", settingsAdmin: "Админ" },
         noMoreCards: "По выбранным параметрам пока нет других анкет.",
         matchText: "Совпадение",
@@ -1406,9 +1484,9 @@
         btnLike: "❤️ Лайк",
         btnSuper: "⭐ Супер",
         btnReport: "🚩 Жалоба / Блок",
-        limitReached: "24-часовой бесплатный лимит исчерпан! Обновится через 24 часа или оформите Premium.",
-        msgLimitReached: "24-часовой бесплатный лимит сообщений (3/3 xabar) исчерпан! Обновится через 24 часа или оформите Premium.",
-        freeProfileLockedMsg: "На бесплатном тарифе профиль лайкнувших закрыт. Оформите Premium для просмотра!",
+        limitReached: "24-часовой бесплатный лимит исчерпан! Обновится через 24 часа или оформите Premium через Payme.",
+        msgLimitReached: "24-часовой бесплатный лимит сообщений (3/3) исчерпан! Обновится через 24 часа или оформите Premium через Payme.",
+        freeProfileLockedMsg: "На бесплатном тарифе профиль лайкнувших закрыт. Оформите Premium через Payme для просмотра!",
         matchTitle: "🎉 Взаимный Match!",
         matchSub: "Вы понравились друг другу!",
         matchGoChat: "💬 Открыть чат",
@@ -1473,21 +1551,28 @@
         srvLikerPhotos: "Фото и профиль лайкнувших",
         srvClosedProfile: "Закрытый профиль (50 000 сум / мес.)",
         freeLimLikes: (left, max) => `${left}/${max} лайк (24 ч)`,
-        freeLimSuper: (left, max) => `${left}/${max} superlayk (24 ч)`,
-        freeLimMessages: (left, max) => `${left}/${max} xabar (24 ч)`,
+        freeLimSuper: (left, max) => `${left}/${max} суперлайк (24 ч)`,
+        freeLimMessages: (left, max) => `${left}/${max} сообщ. (24 ч)`,
         freeLimPhotos: "Размыты, профиль закрыт",
-        freeLimClosed: "Платно (50 000 сум/мес.)",
+        freeLimClosed: "Payme (50 000 сум/мес.)",
         premLimUnlimited: "Безлимит (∞)",
         premLimClearPhoto: "Чёткие и профиль открыт",
-        premLimIncluded: "Доступно переключение",
-        closeProfileBtn: "Profilni yopish",
-        closedPriceInfo: (isClosed) => `🔒 Цена закрытия профиля: ${CLOSED_PROFILE_PRICE_UZS} (${isClosed ? "Включено" : "Выключено"})`,
-        buyPremium: "Premium obunasini sotib olish",
-        premiumActivatedMsg: "✓ Premium подписка (75 000 сум / мес.) автоматически активирована!",
+        premLimIncluded: "Активируется через Payme",
+        closeProfileBtn: "Закрыть профиль (Payme — 50 000 сум/мес.)",
+        buyPremium: "Купить Premium через Payme (75 000 сум/мес.)",
+        paymeModalTitle: "Оплата через Payme",
+        paymePremiumDesc: `👑 Premium подписка — ${PREMIUM_PRICE_UZS} (Активируется автоматически)`,
+        paymeClosedDesc: `🔒 Закрытый профиль — ${CLOSED_PROFILE_PRICE_UZS} (Активируется автоматически)`,
+        paymeIntegrateNote: "Кнопка/раздел Payme готов. После оплаты подписка активируется автоматически без ручного подтверждения (позже подключится реальная ссылка PAYME_CHECKOUT_URL).",
+        paymeProceedBtn: "Оплатить через Payme и активировать",
+        paymeCancelBtn: "Отмена",
+        paymePremiumAutoOk: "✓ Оплата через Payme прошла! Premium подписка активирована автоматически.",
+        paymeClosedAutoOk: (isClosed) => `✓ Оплата через Payme прошла! Закрытый профиль: ${isClosed ? "Включён" : "Выключен"}.`,
         adminTitle: "🛡️ Админ-панель",
         atabReports: "Жалобы",
         atabPayments: "Платежи",
         atabUsers: "Пользователи",
+        adminApproveUserBtn: "✓ Одобрить (Доступ к сайту)",
         adminBlockBtn: "Заблокировать",
         adminCloseBtn: "Закрыть",
         adminUnblockBtn: "Разблокировать",
@@ -1547,6 +1632,7 @@
     let selfieBlob = null;
     let isVerifiedSelfie = false;
     let myUser = null;
+    let pendingPaymeService = "premium";
     let activeChatPartner = null;
     let matchPartner = null;
     let threadOpen = false;
@@ -1630,7 +1716,28 @@
     let adminPayments = [
       { id: "pay-1", userName: "Safia", plan: "premium", amount: 75000, status: "paid" }
     ];
-    let adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false }));
+    let adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false, is_approved: true }));
+
+    function syncApprovalBanner() {
+      const t = I18N[currentLang];
+      const banner = document.getElementById("pending-approval-banner");
+      if (!banner) return;
+      if (!isUserApprovedForApp()) {
+        banner.textContent = t.pendingBannerText;
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+    }
+
+    function guardApprovedAction() {
+      const t = I18N[currentLang];
+      if (!isUserApprovedForApp()) {
+        alert(t.pendingActionAlert);
+        return false;
+      }
+      return true;
+    }
 
     function syncBottomSettingsNav() {
       const t = I18N[currentLang];
@@ -1792,6 +1899,97 @@
       `;
     }
 
+    function openPaymeModal(serviceType = "premium") {
+      const t = I18N[currentLang];
+      pendingPaymeService = serviceType;
+      document.getElementById("payme-modal-title").textContent = t.paymeModalTitle;
+      document.getElementById("payme-plan-desc").textContent = serviceType === "closed" ? t.paymeClosedDesc : t.paymePremiumDesc;
+      document.getElementById("payme-integrate-note").textContent = t.paymeIntegrateNote;
+      document.getElementById("btn-payme-proceed").textContent = t.paymeProceedBtn;
+      document.getElementById("btn-payme-cancel").textContent = t.paymeCancelBtn;
+      document.getElementById("payme-modal").classList.add("open");
+    }
+
+    function closePaymeModal() {
+      document.getElementById("payme-modal").classList.remove("open");
+    }
+
+    async function executePaymePayment() {
+      const t = I18N[currentLang];
+      if (PAYME_CHECKOUT_URL) {
+        window.open(PAYME_CHECKOUT_URL, "_blank");
+      }
+
+      if (!myUser) {
+        myUser = {
+          first_name: "Foydalanuvchi",
+          age: 18,
+          is_approved: !isCurrentUserAdmin() ? false : true,
+          approval_status: !isCurrentUserAdmin() ? "pending" : "approved"
+        };
+      }
+
+      const st = document.getElementById("settings-status");
+
+      if (pendingPaymeService === "closed") {
+        const nextClosed = !Boolean(myUser.is_closed);
+        myUser.is_closed = nextClosed;
+        localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
+        adminPayments.unshift({
+          id: "pay-" + Date.now(),
+          userName: myUser.first_name || "User",
+          plan: "closed_profile (Payme)",
+          amount: 50000,
+          status: "paid_auto"
+        });
+        if (myUser?.id && !String(myUser.id).startsWith("local-")) {
+          try {
+            await sb.from("users").update({ is_closed: nextClosed }).eq("id", myUser.id);
+            await sb.from("payments").insert({
+              user_id: myUser.id,
+              plan_type: "closed_profile",
+              amount_uzs: 50000,
+              status: "paid",
+              provider: "payme"
+            });
+          } catch (_) {}
+        }
+        st.textContent = t.paymeClosedAutoOk(nextClosed);
+        st.className = "status-msg status-ok";
+      } else {
+        myUser.is_premium = true;
+        localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
+        adminPayments.unshift({
+          id: "pay-" + Date.now(),
+          userName: myUser.first_name || "User",
+          plan: "premium (Payme)",
+          amount: 75000,
+          status: "paid_auto"
+        });
+        if (myUser?.id && !String(myUser.id).startsWith("local-")) {
+          try {
+            await sb.from("users").update({ is_premium: true }).eq("id", myUser.id);
+            await sb.from("payments").insert({
+              user_id: myUser.id,
+              plan_type: "premium",
+              amount_uzs: 75000,
+              status: "paid",
+              provider: "payme"
+            });
+          } catch (_) {}
+        }
+        st.textContent = t.paymePremiumAutoOk;
+        st.className = "status-msg status-ok";
+      }
+
+      closePaymeModal();
+      renderLimitBar();
+      renderSubscriptionComparison();
+      if (currentTab === "likes") renderLikes();
+      if (currentTab === "profile") renderMyProfile();
+      if (isCurrentUserAdmin()) renderAdminPanel();
+    }
+
     function findFullUserProfile(id, fallbackName = "", fallbackPhoto = "") {
       const found = candidates.find((c) => c.id === id)
         || dialogs.find((d) => d.id === id)
@@ -1824,12 +2022,14 @@
         is_verified: true,
         is_premium: false,
         is_closed: false,
+        is_approved: true,
         online: true,
         lastSeen: "Bugun"
       };
     }
 
     function openLikerProfileWithPlanCheck(id, fallbackName = "", fallbackPhoto = "", fromTab = "likes") {
+      if (!guardApprovedAction()) return;
       const t = I18N[currentLang];
       if (!myUser?.is_premium) {
         alert(t.freeProfileLockedMsg);
@@ -1839,6 +2039,7 @@
     }
 
     function openUserProfileSection(id, fallbackName = "", fallbackPhoto = "", fromTab = null) {
+      if (!guardApprovedAction()) return;
       closeLightbox();
       closeNotificationsModal();
       const t = I18N[currentLang];
@@ -1959,6 +2160,7 @@
     }
 
     function openChatByPartnerId(id) {
+      if (!guardApprovedAction()) return;
       const t = I18N[currentLang];
       const found = findFullUserProfile(id);
       if (!found) return;
@@ -2286,6 +2488,7 @@
       document.getElementById("nav-lbl-chat").textContent = t.nav.chat;
       document.getElementById("nav-lbl-profile").textContent = t.nav.profile;
       syncBottomSettingsNav();
+      syncApprovalBanner();
 
       document.getElementById("all-uz-banner-text").textContent = t.allUzBanner;
       document.getElementById("cat-lbl-family").textContent = t.goalLabels.family;
@@ -2383,6 +2586,7 @@
       hideAllViews();
       document.getElementById("view-" + tab).style.display = "block";
       syncBottomSettingsNav();
+      syncApprovalBanner();
       syncDockComposer();
       renderCurrentTab();
     }
@@ -2492,6 +2696,21 @@
       box.className = "status-msg " + (ok ? "status-ok" : "status-err");
     }
 
+    function registerUserInAdminQueue(userObj) {
+      if (!userObj) return;
+      const existingIdx = adminUsers.findIndex((u) => u.id === userObj.id || (userObj.telegram_id && u.telegram_id === userObj.telegram_id));
+      const entry = {
+        ...userObj,
+        blocked: false,
+        is_approved: Boolean(userObj.is_approved)
+      };
+      if (existingIdx !== -1) {
+        adminUsers[existingIdx] = { ...adminUsers[existingIdx], ...entry };
+      } else {
+        adminUsers.unshift(entry);
+      }
+    }
+
     async function submitRegistration(e) {
       e.preventDefault();
       const t = I18N[currentLang];
@@ -2529,6 +2748,8 @@
         }
 
         const finalPhotos = uploadedPhotoUrls.length ? uploadedPhotoUrls : (myUser?.photos || []);
+        const isAdminAccount = isCurrentUserAdmin();
+        const approvedFlag = isAdminAccount ? true : (myUser?.is_approved === true ? true : false);
 
         const payload = {
           telegram_id: tgUserId,
@@ -2555,19 +2776,25 @@
           profile_video_url: videoUrl,
           is_verified: isVerifiedSelfie || Boolean(myUser?.is_verified),
           is_closed: Boolean(myUser?.is_closed),
-          is_premium: Boolean(myUser?.is_premium)
+          is_premium: Boolean(myUser?.is_premium),
+          is_approved: approvedFlag,
+          approval_status: approvedFlag ? "approved" : "pending"
         };
 
         const { data, error } = await sb.from("users").upsert(payload, { onConflict: "telegram_id" }).select().single();
         if (error) {
           myUser = { ...(myUser || {}), ...payload, id: myUser?.id || `local-${tgUserId}` };
           localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
+          registerUserInAdminQueue(myUser);
+          syncApprovalBanner();
           showStatus(`${t.errPrefix}${error.message}\n${t.savedLocalFallback}`, false);
           return;
         }
 
-        myUser = data;
+        myUser = { ...data, is_approved: data.is_approved ?? approvedFlag };
         localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
+        registerUserInAdminQueue(myUser);
+        syncApprovalBanner();
         showStatus(t.savedOk, true);
         setTimeout(() => switchTab("profile"), 600);
       } catch (err) {
@@ -2715,6 +2942,7 @@
     }
 
     function openChatWithCurrent() {
+      if (!guardApprovedAction()) return;
       const t = I18N[currentLang];
       const p = candidates[cardIndex];
       if (!p) return;
@@ -2782,6 +3010,7 @@
     }
 
     async function handleSwipe(action) {
+      if (!guardApprovedAction()) return;
       const t = I18N[currentLang];
       const p = candidates[cardIndex];
       if (!p) return;
@@ -2835,6 +3064,7 @@
     }
 
     async function reportTarget() {
+      if (!guardApprovedAction()) return;
       const p = candidates[cardIndex];
       if (!p) return;
       if (!blockedUsersList.some((b) => b.id === p.id)) {
@@ -2867,6 +3097,7 @@
     }
 
     function openLikedUserChat(itemId) {
+      if (!guardApprovedAction()) return;
       const t = I18N[currentLang];
       const liker = incomingLikes.find((x) => x.id === itemId);
       if (!liker) return;
@@ -2953,6 +3184,7 @@
     }
 
     function selectDialogPartner(id) {
+      if (!guardApprovedAction()) return;
       const t = I18N[currentLang];
       const d = dialogs.find((x) => x.id === id);
       if (d) {
@@ -3309,6 +3541,7 @@
     }
 
     function sendDemoMessage() {
+      if (!guardApprovedAction()) return;
       const t = I18N[currentLang];
       const inp = document.getElementById("chat-input");
       const text = inp.value.trim();
@@ -3476,7 +3709,8 @@
         photos: [],
         is_verified: false,
         is_closed: false,
-        is_premium: false
+        is_premium: false,
+        is_approved: true
       };
 
       const genderLabel = (t.genderOpts.find(([k]) => k === u.gender) || ["", u.gender])[1];
@@ -3484,6 +3718,7 @@
       const wasMarriedLabel = (t.wasMarriedOpts.find(([k]) => k === u.was_married) || ["", u.was_married])[1];
       const pList = (u.photos && u.photos.length) ? u.photos : [DEMO_PROFILES[0].photos[0]];
       const pCount = (u.photos && u.photos.length) ? u.photos.length : 0;
+      const approvedNow = isUserApprovedForApp();
 
       const thumbsHtml = pList.slice(0, 3).map((src, idx) => `
         <img src="${src}" alt="photo" class="profile-top-photo" onclick="openLightbox(${JSON.stringify(pList).replace(/"/g, '&quot;')}, ${idx})" />
@@ -3512,7 +3747,8 @@
         <div class="profile-kv"><strong>${t.photos}:</strong> ${pCount > 0 ? t.photosUploadedOk(pCount) : t.noPhotosSelected}</div>
         <div class="profile-kv">
           <strong>Status:</strong>
-          ${u.is_verified ? `<span class="verified-tick">✓</span>` : "—"}
+          ${approvedNow ? `<span class="goal-tag-dark">${t.approvalBadgeApproved}</span>` : `<span class="closed-pill">${t.approvalBadgePending}</span>`}
+          ${u.is_verified ? `<span class="verified-tick">✓</span>` : ""}
           ${u.is_premium ? `<span class="premium-tick">PREMIUM</span>` : `<span class="plan-mode-pill-free">${t.currentPlanFree}</span>`}
           ${u.is_closed ? `<span class="goal-tag-dark">${t.closedBadge}</span>` : ""}
         </div>
@@ -3525,53 +3761,6 @@
         <button type="button" class="profile-menu-item" onclick="openProfileSubView('notifications')"><span>${t.menuNotifs}</span><span>›</span></button>
         <button type="button" class="profile-menu-item" onclick="openProfileSubView('feedback')"><span>${t.menuFeedback}</span><span>›</span></button>
       `;
-    }
-
-    async function toggleClosedMode() {
-      const t = I18N[currentLang];
-      const nextClosed = !Boolean(myUser?.is_closed);
-      if (!myUser) myUser = { first_name: "Foydalanuvchi", age: 18 };
-      myUser.is_closed = nextClosed;
-      localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
-      if (myUser?.id && !String(myUser.id).startsWith("local-")) {
-        try { await sb.from("users").update({ is_closed: nextClosed }).eq("id", myUser.id); } catch (_) {}
-      }
-      const st = document.getElementById("settings-status");
-      st.textContent = t.closedPriceInfo(nextClosed);
-      st.className = "status-msg status-ok";
-    }
-
-    async function requestPremium() {
-      const t = I18N[currentLang];
-      if (!myUser) myUser = { first_name: "Foydalanuvchi", age: 18 };
-      myUser.is_premium = true;
-      localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
-      renderLimitBar();
-      renderSubscriptionComparison();
-
-      adminPayments.unshift({
-        id: "pay-" + Date.now(),
-        userName: myUser?.first_name || "User",
-        plan: "premium",
-        amount: 75000,
-        status: "paid"
-      });
-      if (myUser?.id && !String(myUser.id).startsWith("local-")) {
-        try {
-          await sb.from("users").update({ is_premium: true }).eq("id", myUser.id);
-          await sb.from("payments").insert({
-            user_id: myUser.id,
-            plan_type: "premium",
-            amount_uzs: 75000,
-            status: "paid",
-            provider: "payme"
-          });
-        } catch (_) {}
-      }
-      const st = document.getElementById("settings-status");
-      st.textContent = t.premiumActivatedMsg;
-      st.className = "status-msg status-ok";
-      renderAdminPanel();
     }
 
     function setAdminTab(tab) {
@@ -3598,6 +3787,27 @@
         myUser.is_premium = true;
         renderLimitBar();
         renderSubscriptionComparison();
+      }
+      renderAdminPanel();
+    }
+
+    async function approveUserAccess(id) {
+      if (!isCurrentUserAdmin()) return;
+      const u = adminUsers.find((x) => x.id === id);
+      if (u) {
+        u.is_approved = true;
+        u.approval_status = "approved";
+      }
+      if (myUser && (myUser.id === id || (u?.telegram_id && myUser.telegram_id === u.telegram_id))) {
+        myUser.is_approved = true;
+        myUser.approval_status = "approved";
+        localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
+        syncApprovalBanner();
+      }
+      if (u && !String(u.id).startsWith("demo-") && !String(u.id).startsWith("local-")) {
+        try {
+          await sb.from("users").update({ is_approved: true }).eq("id", u.id);
+        } catch (_) {}
       }
       renderAdminPanel();
     }
@@ -3641,14 +3851,18 @@
           </div>
         `).join("");
       } else {
-        box.innerHTML = adminUsers.map((u) => `
-          <div class="list-item">
-            <strong>${u.first_name}, ${u.age}</strong> — ${u.live_region || ""} (${u.blocked ? "BLOCKED" : "ACTIVE"})
-            <div class="mini-action-row">
-              <button type="button" class="sm-btn btn-danger" onclick="toggleUserBlock('${u.id}')">${u.blocked ? t.adminUnblockBtn : t.adminBlockBtn}</button>
+        box.innerHTML = adminUsers.map((u) => {
+          const isApp = u.is_approved !== false;
+          return `
+            <div class="list-item">
+              <strong>${u.first_name}, ${u.age}</strong> — ${u.live_region || ""} (${isApp ? t.approvalBadgeApproved : t.approvalBadgePending}${u.blocked ? " · BLOCKED" : ""})
+              <div class="mini-action-row">
+                ${!isApp ? `<button type="button" class="sm-btn" style="background:#dcfce7; color:#166534;" onclick="approveUserAccess('${u.id}')">${t.adminApproveUserBtn}</button>` : ""}
+                <button type="button" class="sm-btn btn-danger" onclick="toggleUserBlock('${u.id}')">${u.blocked ? t.adminUnblockBtn : t.adminBlockBtn}</button>
+              </div>
             </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
     }
 
@@ -3658,6 +3872,7 @@
         try {
           myUser = JSON.parse(localSaved);
           if (myUser?.photos?.length) uploadedPhotoUrls = [...myUser.photos];
+          registerUserInAdminQueue(myUser);
         } catch (_) {}
       }
 
@@ -3672,11 +3887,13 @@
         try {
           const { data } = await sb.from("users").select("*").eq("telegram_id", tgUserId).maybeSingle();
           if (data) {
-            myUser = data;
+            myUser = { ...data, is_approved: data.is_approved ?? true };
             if (data.photos?.length) uploadedPhotoUrls = [...data.photos];
             if (data.lang === "ru" || data.lang === "uz") {
               setLang(data.lang);
             }
+            registerUserInAdminQueue(myUser);
+            syncApprovalBanner();
             syncBottomSettingsNav();
             renderLimitBar();
             renderSubscriptionComparison();
@@ -3688,4 +3905,4 @@
     bootstrapUser();
   </script>
 </body>
-</html> 
+</html>
