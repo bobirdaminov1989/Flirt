@@ -115,7 +115,7 @@
     .search-filters-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .search-select { padding: 9px 10px; font-size: 13px; border-radius: 12px; border: 1.5px solid var(--border); background: #f8fdfb; }
 
-    .cat-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .cat-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 4px; }
     .cat-btn {
       padding: 8px 4px; border-radius: 12px; border: 1.5px solid var(--border);
       background: #f8fdfb; color: var(--text); cursor: pointer;
@@ -128,7 +128,7 @@
     .limit-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
       background: #f0fdfa; border: 1px solid var(--border); border-radius: 12px;
-      padding: 8px 10px; font-size: 12px; font-weight: 700; color: var(--primary-dark);
+      padding: 9px 10px; margin-bottom: 10px; font-size: 12px; font-weight: 700; color: var(--primary-dark);
     }
     .limit-counters-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .limit-pill-badge {
@@ -142,7 +142,7 @@
       background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
     }
 
-    .tier-comparison-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 12px 0; }
+    .tier-comparison-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 10px 0 12px; }
     .tier-box {
       border-radius: 16px; padding: 13px; border: 1.5px solid var(--border); background: #f8fdfb;
     }
@@ -733,7 +733,6 @@
             <span class="cat-sub-label" id="cat-lbl-language"></span>
           </button>
         </div>
-        <div class="limit-bar" id="limit-status-bar"></div>
       </div>
       <div id="swipe-area"></div>
     </div>
@@ -828,20 +827,21 @@
       </div>
     </div>
 
-    <!-- 5. SOZLAMALAR + ADMIN PANEL -->
+    <!-- 5. OBUNA / SOZLAMALAR + ADMIN PANEL -->
     <div id="view-settings" style="display:none;">
       <div class="card">
         <div class="screen-header-bar">
           <h3 id="settings-title" style="margin:0;"></h3>
           <button type="button" class="screen-back-btn" id="btn-settings-back" onclick="switchTab('home')"></button>
         </div>
+        <div class="limit-bar" id="limit-status-bar"></div>
         <div id="subscription-comparison-box"></div>
         <button type="button" class="btn btn-secondary" id="btn-toggle-closed" onclick="toggleClosedMode()"></button>
         <button type="button" class="btn btn-primary" style="margin-top:8px;" id="btn-buy-premium" onclick="requestPremium()"></button>
         <div id="settings-status" class="status-msg"></div>
       </div>
 
-      <div class="card" id="admin-panel-card">
+      <div class="card" id="admin-panel-card" style="display:none;">
         <h3 id="admin-title"></h3>
         <div class="admin-tabs">
           <button type="button" class="admin-tab-btn active" id="atab-reports" onclick="setAdminTab('reports')"></button>
@@ -935,7 +935,7 @@
       <span class="nav-icon">👤</span><span id="nav-lbl-profile">Profil</span>
     </button>
     <button type="button" class="nav-item" id="nav-settings" onclick="switchTab('settings')">
-      <span class="nav-icon">⚙️</span><span id="nav-lbl-settings">Sozlamalar</span>
+      <span class="nav-icon" id="nav-icon-settings">👑</span><span id="nav-lbl-settings">Obuna</span>
     </button>
   </nav>
 
@@ -946,11 +946,26 @@
 
     const ADMIN_TELEGRAM = "@bobirdaminov1989";
     const ADMIN_PHONE = "+998 90 000 00 00";
+    const ADMIN_TELEGRAM_IDS = [];
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
+    }
+
+    function isCurrentUserAdmin() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("admin") === "1" || localStorage.getItem("flirt_is_admin") === "1") {
+        return true;
+      }
+      const tgUser = tg?.initDataUnsafe?.user;
+      if (!tgUser) return false;
+      const uname = (tgUser.username || "").toLowerCase().replace(/^@/, "");
+      const adminUname = ADMIN_TELEGRAM.toLowerCase().replace(/^@/, "");
+      if (uname && adminUname && uname === adminUname) return true;
+      if (ADMIN_TELEGRAM_IDS.includes(Number(tgUser.id))) return true;
+      return false;
     }
 
     document.getElementById("tanishuv-icon-svg").innerHTML = `
@@ -965,6 +980,7 @@
     const FREE_24H_LIKES = 10;
     const FREE_24H_SUPERLIKES = 1;
     const FREE_24H_MESSAGES = 3;
+    const CLOSED_PROFILE_PRICE_UZS = "50 000 so'm / oy";
     const LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
     const REGIONS = {
@@ -1206,7 +1222,7 @@
         savedOk: "Anketa muvaffaqiyatli saqlandi!",
         savedLocalFallback: "Bazada ruxsat cheklovi (permission denied) borligi sababli anketa qurilmaga vaqtincha saqlandi.",
         errPrefix: "Xatolik: ",
-        nav: { home: "Tanishuv", likes: "Layklar", chat: "Chat", profile: "Profil", settings: "Sozlamalar" },
+        nav: { home: "Tanishuv", likes: "Layklar", chat: "Chat", profile: "Profil", settingsUser: "Obuna", settingsAdmin: "Admin" },
         noMoreCards: "Bu tanlov bo'yicha hozircha boshqa anketalar topilmadi.",
         matchText: "Moslik",
         onlineNow: "Onlayn",
@@ -1291,7 +1307,8 @@
         premLimUnlimited: "Cheksiz (∞)",
         premLimClearPhoto: "Tiniq va profil ochiq",
         premLimIncluded: "Faollashtirish mumkin",
-        toggleClosed: "Yopiq profil rejimini almashtirish",
+        closeProfileBtn: "🔒 Profilni yopish",
+        closedPriceInfo: (isClosed) => `🔒 Profilni yopish narxi: ${CLOSED_PROFILE_PRICE_UZS} (${isClosed ? "Yoqilgan" : "O'chirilgan"})`,
         buyPremium: "Premium obunasini sotib olish",
         premiumActivatedMsg: "✓ Premium obuna (75 000 so'm / oy) muvaffaqiyatli faollashtirildi!",
         adminTitle: "🛡️ Admin boshqaruv paneli",
@@ -1378,7 +1395,7 @@
         savedOk: "Анкета успешно сохранена!",
         savedLocalFallback: "Из-за ограничения прав в базе анкета временно сохранена локально.",
         errPrefix: "Ошибка: ",
-        nav: { home: "Знакомства", likes: "Лайки", chat: "Чаты", profile: "Профиль", settings: "Настройки" },
+        nav: { home: "Знакомства", likes: "Лайки", chat: "Чаты", profile: "Профиль", settingsUser: "Подписка", settingsAdmin: "Админ" },
         noMoreCards: "По выбранным параметрам пока нет других анкет.",
         matchText: "Совпадение",
         onlineNow: "В сети",
@@ -1463,7 +1480,8 @@
         premLimUnlimited: "Безлимит (∞)",
         premLimClearPhoto: "Чёткие и профиль открыт",
         premLimIncluded: "Доступно переключение",
-        toggleClosed: "Переключить закрытый профиль",
+        closeProfileBtn: "🔒 Закрыть профиль",
+        closedPriceInfo: (isClosed) => `🔒 Цена закрытия профиля: ${CLOSED_PROFILE_PRICE_UZS} (${isClosed ? "Включено" : "Выключено"})`,
         buyPremium: "Premium obunasini sotib olish",
         premiumActivatedMsg: "✓ Premium подписка (75 000 сум / мес.) автоматически активирована!",
         adminTitle: "🛡️ Админ-панель",
@@ -1613,6 +1631,18 @@
       { id: "pay-1", userName: "Safia", plan: "premium", amount: 75000, status: "paid" }
     ];
     let adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false }));
+
+    function syncBottomSettingsNav() {
+      const t = I18N[currentLang];
+      const adminMode = isCurrentUserAdmin();
+      const iconEl = document.getElementById("nav-icon-settings");
+      const lblEl = document.getElementById("nav-lbl-settings");
+      const adminCard = document.getElementById("admin-panel-card");
+
+      if (iconEl) iconEl.textContent = adminMode ? "🛡️" : "👑";
+      if (lblEl) lblEl.textContent = adminMode ? t.nav.settingsAdmin : t.nav.settingsUser;
+      if (adminCard) adminCard.style.display = adminMode ? "block" : "none";
+    }
 
     function get24hUsage() {
       const now = Date.now();
@@ -2255,7 +2285,7 @@
       document.getElementById("nav-lbl-likes").textContent = t.nav.likes;
       document.getElementById("nav-lbl-chat").textContent = t.nav.chat;
       document.getElementById("nav-lbl-profile").textContent = t.nav.profile;
-      document.getElementById("nav-lbl-settings").textContent = t.nav.settings;
+      syncBottomSettingsNav();
 
       document.getElementById("all-uz-banner-text").textContent = t.allUzBanner;
       document.getElementById("cat-lbl-family").textContent = t.goalLabels.family;
@@ -2283,7 +2313,7 @@
       document.getElementById("chat-input").placeholder = t.chatPlaceholder;
       document.getElementById("edit-banner-text").textContent = t.editingBanner;
       document.getElementById("settings-title").textContent = t.settingsTitle;
-      document.getElementById("btn-toggle-closed").textContent = t.toggleClosed;
+      document.getElementById("btn-toggle-closed").textContent = t.closeProfileBtn;
       document.getElementById("btn-buy-premium").textContent = t.buyPremium;
 
       document.getElementById("admin-title").textContent = t.adminTitle;
@@ -2352,6 +2382,7 @@
       document.getElementById("nav-" + tab)?.classList.add("active");
       hideAllViews();
       document.getElementById("view-" + tab).style.display = "block";
+      syncBottomSettingsNav();
       syncDockComposer();
       renderCurrentTab();
     }
@@ -2362,8 +2393,12 @@
       if (currentTab === "chat") renderChat();
       if (currentTab === "profile") renderMyProfile();
       if (currentTab === "settings") {
+        syncBottomSettingsNav();
+        renderLimitBar();
         renderSubscriptionComparison();
-        renderAdminPanel();
+        if (isCurrentUserAdmin()) {
+          renderAdminPanel();
+        }
       }
     }
 
@@ -3493,6 +3528,7 @@
     }
 
     async function toggleClosedMode() {
+      const t = I18N[currentLang];
       const nextClosed = !Boolean(myUser?.is_closed);
       if (!myUser) myUser = { first_name: "Foydalanuvchi", age: 18 };
       myUser.is_closed = nextClosed;
@@ -3501,7 +3537,7 @@
         try { await sb.from("users").update({ is_closed: nextClosed }).eq("id", myUser.id); } catch (_) {}
       }
       const st = document.getElementById("settings-status");
-      st.textContent = nextClosed ? "🔒 ON" : "🔓 OFF";
+      st.textContent = t.closedPriceInfo(nextClosed);
       st.className = "status-msg status-ok";
     }
 
@@ -3539,6 +3575,7 @@
     }
 
     function setAdminTab(tab) {
+      if (!isCurrentUserAdmin()) return;
       adminTab = tab;
       ["reports", "payments", "users"].forEach((k) => {
         document.getElementById("atab-" + k).classList.toggle("active", k === tab);
@@ -3547,12 +3584,14 @@
     }
 
     function resolveReport(id, action) {
+      if (!isCurrentUserAdmin()) return;
       const rep = adminReports.find((r) => r.id === id);
       if (rep) rep.status = action;
       renderAdminPanel();
     }
 
     function resolvePayment(id, status) {
+      if (!isCurrentUserAdmin()) return;
       const pay = adminPayments.find((p) => p.id === id);
       if (pay) pay.status = status;
       if (status === "paid" && myUser) {
@@ -3564,12 +3603,19 @@
     }
 
     function toggleUserBlock(id) {
+      if (!isCurrentUserAdmin()) return;
       const u = adminUsers.find((x) => x.id === id);
       if (u) u.blocked = !u.blocked;
       renderAdminPanel();
     }
 
     function renderAdminPanel() {
+      const adminCard = document.getElementById("admin-panel-card");
+      if (!isCurrentUserAdmin()) {
+        if (adminCard) adminCard.style.display = "none";
+        return;
+      }
+      if (adminCard) adminCard.style.display = "block";
       const t = I18N[currentLang];
       const box = document.getElementById("admin-list-body");
       if (!box) return;
@@ -3631,6 +3677,7 @@
             if (data.lang === "ru" || data.lang === "uz") {
               setLang(data.lang);
             }
+            syncBottomSettingsNav();
             renderLimitBar();
             renderSubscriptionComparison();
           }
