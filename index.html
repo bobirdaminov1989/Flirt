@@ -12,7 +12,6 @@
       --card: #ffffff;
       --primary: #0d9488;
       --primary-dark: #0f766e;
-      --accent-soft: #dcfce7;
       --text: #132a28;
       --muted: #4b6b66;
       --border: #cce8df;
@@ -74,6 +73,24 @@
       cursor: pointer;
     }
     .lang-btn.active { border-color: var(--primary); background: #e6f7f4; color: var(--primary-dark); }
+    .screen-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .screen-back-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #e6f7f4;
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
     .field { margin-bottom: 12px; }
     label { display: block; font-size: 14.5px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
     input, select, textarea {
@@ -100,6 +117,37 @@
       cursor: pointer;
     }
     .goal-chip.selected { background: #e6f7f4; border-color: var(--primary); color: var(--primary-dark); }
+
+    .photo-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .photo-thumb-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      aspect-ratio: 1 / 1;
+      background: #f2fbf7;
+    }
+    .photo-thumb-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-status-pill {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .photo-status-ok { background: #dcfce7; color: #166534; }
+    .photo-status-warn { background: #fef3c7; color: #92400e; }
+    .photo-status-err { background: #fee2e2; color: #991b1b; }
 
     .all-uz-banner {
       display: flex;
@@ -179,7 +227,6 @@
       margin-top: 8px;
     }
 
-    /* BADOO USLUBIDAGI SWIPE KARTOSHKA */
     .badoo-card {
       background: #fff;
       border: 1px solid var(--border);
@@ -314,7 +361,6 @@
     .btn-chat-icon { background: #e0f2fe; color: #0369a1; font-size: 18px; }
     .btn-chat-locked { background: #f1f5f9; color: #64748b; font-size: 17px; }
 
-    /* MATCH MODAL */
     .match-modal {
       display: none;
       position: fixed;
@@ -344,7 +390,6 @@
       display: block;
     }
 
-    /* TO'LIQ EKRANLI RASMLAR GALEREYASI */
     .lightbox-modal {
       display: none;
       position: fixed;
@@ -391,7 +436,6 @@
     }
     .lightbox-bottom { text-align: center; font-size: 14px; color: #d1d5db; }
 
-    /* BADOO CHATLAR RO'YXATI */
     .badoo-chat-header {
       display: flex;
       justify-content: space-between;
@@ -400,14 +444,14 @@
     }
     .badoo-chat-header h1 {
       margin: 0;
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
     .chat-header-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .icon-action-btn {
       width: 38px;
@@ -610,7 +654,6 @@
       padding: 4px;
     }
 
-    /* BADOO CHAT ICHKI OYNASI */
     .badoo-thread-card {
       padding: 0;
       overflow: hidden;
@@ -733,7 +776,6 @@
       padding: 0 4px;
     }
 
-    /* QIZIL BILAN BELGILANGAN JOYDA TURADIGAN DOCK COMPOSER */
     .badoo-dock-composer {
       display: none;
       position: fixed;
@@ -913,6 +955,7 @@
       border-radius: 12px;
       font-size: 14.5px;
       display: none;
+      line-height: 1.45;
     }
     .status-ok { display: block; background: #dcfce7; color: #166534; }
     .status-err { display: block; background: #fee2e2; color: #991b1b; }
@@ -975,7 +1018,10 @@
     <!-- RO'YXATDAN O'TISH / TAHRIRLASH EKRANI -->
     <div id="view-register" style="display:none;">
       <div class="card">
-        <h2 id="title-lang"></h2>
+        <div class="screen-header-bar">
+          <h2 id="title-lang" style="margin:0;"></h2>
+          <button type="button" class="screen-back-btn" id="btn-reg-back-top" onclick="goBackFromRegister()"></button>
+        </div>
         <p id="sub-lang"></p>
         <div class="lang-grid">
           <button type="button" class="lang-btn active" id="btn-uz" onclick="setLang('uz')">🇺🇿 O'zbekcha</button>
@@ -1081,6 +1127,8 @@
         <div class="field">
           <label id="lbl-photos" for="photos_input"></label>
           <input id="photos_input" type="file" accept="image/*" multiple onchange="handlePhotos(event)" />
+          <div id="photo-upload-status" class="photo-status-pill photo-status-warn"></div>
+          <div id="photo-preview-grid" class="photo-preview-grid"></div>
         </div>
         <div class="field">
           <label id="lbl-video" for="video_input"></label>
@@ -1103,6 +1151,7 @@
 
         <br />
         <button type="submit" class="btn btn-primary" id="btn-submit"></button>
+        <button type="button" class="btn btn-secondary" id="btn-reg-back-bottom" onclick="goBackFromRegister()"></button>
         <div id="status-box" class="status-msg"></div>
       </form>
     </div>
@@ -1141,7 +1190,10 @@
     <!-- 2. LAYKLAR -->
     <div id="view-likes" style="display:none;">
       <div class="card">
-        <h3 id="likes-title"></h3>
+        <div class="screen-header-bar">
+          <h3 id="likes-title" style="margin:0;"></h3>
+          <button type="button" class="screen-back-btn" id="btn-likes-back" onclick="switchTab('home')"></button>
+        </div>
         <div id="likes-list"></div>
       </div>
     </div>
@@ -1150,7 +1202,10 @@
     <div id="view-chat" style="display:none;">
       <div class="card" id="chat-list-panel">
         <div class="badoo-chat-header">
-          <h1 id="chat-title"></h1>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="screen-back-btn" id="btn-chat-list-back" onclick="switchTab('home')"></button>
+            <h1 id="chat-title"></h1>
+          </div>
           <div class="chat-header-actions">
             <button type="button" class="icon-action-btn" onclick="switchTab('likes')" title="Likes">❤️</button>
             <button type="button" class="icon-action-btn" onclick="switchTab('settings')" title="Notifications">🔔</button>
@@ -1199,12 +1254,16 @@
     <div id="view-profile" style="display:none;">
       <div class="card" id="my-profile-card"></div>
       <button type="button" class="btn btn-secondary" id="btn-edit-profile" onclick="openRegister()"></button>
+      <button type="button" class="btn btn-secondary" id="btn-profile-back" onclick="switchTab('home')"></button>
     </div>
 
     <!-- 5. SOZLAMALAR + ADMIN PANEL -->
     <div id="view-settings" style="display:none;">
       <div class="card">
-        <h3 id="settings-title"></h3>
+        <div class="screen-header-bar">
+          <h3 id="settings-title" style="margin:0;"></h3>
+          <button type="button" class="screen-back-btn" id="btn-settings-back" onclick="switchTab('home')"></button>
+        </div>
         <p id="settings-info"></p>
         <button type="button" class="btn btn-secondary" id="btn-toggle-closed" onclick="toggleClosedMode()"></button>
         <button type="button" class="btn btn-primary" style="margin-top:8px;" id="btn-buy-premium" onclick="requestPremium()"></button>
@@ -1223,7 +1282,7 @@
     </div>
   </div>
 
-  <!-- QIZIL BILAN BELGILANGAN JOYDA TURADIGAN YOZISH PANELI -->
+  <!-- YOZISH PANELI -->
   <div class="badoo-dock-composer" id="badoo-dock-composer">
     <div class="badoo-dock-inner">
       <div class="badoo-composer-row">
@@ -1449,7 +1508,8 @@
       uz: {
         titleLang: "Tilni tanlang / Выберите язык",
         subLang: "Davom etish uchun qulay tilni belgilang.",
-        formTitle: "Anketa to'ldirish",
+        backBtn: "← Ortga",
+        formTitle: "Anketa to'ldirish / tahrirlash",
         first: "Ism *",
         last: "Familiya *",
         age: "Yosh (18+) *",
@@ -1489,6 +1549,10 @@
         bio: "O'zi haqida qisqa ma'lumot",
         bioPh: "O'zingiz haqingizda qisqacha yozing...",
         photos: "Rasmlar (6 tagacha)",
+        noPhotosSelected: "Hali rasm tanlanmagan (rasm joylashmagan).",
+        photosSelectedCount: (n) => `${n} ta rasm tanlandi — saqlashda yuklanadi.`,
+        photosUploadedOk: (n) => `✓ ${n} ta rasm muvaffaqiyatli joylashdi!`,
+        photosUploadFail: (err) => `✕ Rasm joylashmadi: ${err}`,
         video: "Video (30 soniyagacha, 1 ta — pullik xizmat)",
         videoTooLong: "Video 30 soniyadan uzun bo'lmasligi kerak!",
         secVerify: "Ishonch belgisi (Yuz verifikatsiyasi — Ko'k galochka)",
@@ -1508,6 +1572,7 @@
         camNeedStart: "Avval kamerani yoqing!",
         saving: "Saqlanmoqda...",
         savedOk: "Anketa muvaffaqiyatli saqlandi!",
+        savedLocalFallback: "Bazada ruxsat cheklovi (permission denied) borligi sababli anketa qurilmaga vaqtincha saqlandi. Yuqoridagi SQL GRANT kodini Supabase'da ishga tushirsangiz, bazaga ham yoziladi.",
         errPrefix: "Xatolik: ",
         nav: { home: "Tanishuv", likes: "Layklar", chat: "Chat", profile: "Profil", settings: "Sozlamalar" },
         noMoreCards: "Bu tanlov bo'yicha hozircha boshqa anketalar topilmadi.",
@@ -1547,7 +1612,7 @@
         photoSent: "🖼️ Rasm",
         videoSent: "🎬 Video (10s)",
         chatPlaceholder: "Xabar yozing...",
-        profileTitle: "Profil anketasi (TZ)",
+        profileTitle: "Profil anketasi",
         editProfile: "Anketani tahrirlash",
         settingsTitle: "Sozlamalar va obuna",
         settingsInfo: "Bepul 10 layk/kun, Yopiq profil (50 000 so'm / oy) va Premium (75 000 so'm / oy).",
@@ -1561,7 +1626,8 @@
       ru: {
         titleLang: "Выберите язык / Tilni tanlang",
         subLang: "Выберите удобный язык для продолжения.",
-        formTitle: "Заполнение анкеты",
+        backBtn: "← Назад",
+        formTitle: "Заполнение / редактирование анкеты",
         first: "Имя *",
         last: "Фамилия *",
         age: "Возраст (18+) *",
@@ -1601,6 +1667,10 @@
         bio: "Кратко о себе",
         bioPh: "Напишите немного о себе...",
         photos: "Фотографии (до 6 шт.)",
+        noPhotosSelected: "Фото ещё не выбраны (не загружены).",
+        photosSelectedCount: (n) => `Выбрано фото: ${n} — загрузятся при сохранении.`,
+        photosUploadedOk: (n) => `✓ Фото загружены (${n} шт.)!`,
+        photosUploadFail: (err) => `✕ Фото не загрузились: ${err}`,
         video: "Видео (до 30 сек., 1 шт. — платная услуга)",
         videoTooLong: "Видео не должно быть длиннее 30 секунд!",
         secVerify: "Знак доверия (Верификация лица — Синяя галочка)",
@@ -1620,6 +1690,7 @@
         camNeedStart: "Сначала включите камеру!",
         saving: "Сохранение...",
         savedOk: "Анкета успешно сохранена!",
+        savedLocalFallback: "Из-за ограничения прав в базе (permission denied) анкета временно сохранена локально. Выполните SQL GRANT выше в Supabase, чтобы сохранялось и в базу.",
         errPrefix: "Ошибка: ",
         nav: { home: "Знакомства", likes: "Лайки", chat: "Чаты", profile: "Профиль", settings: "Настройки" },
         noMoreCards: "По выбранным параметрам пока нет других анкет.",
@@ -1659,7 +1730,7 @@
         photoSent: "🖼️ Фото",
         videoSent: "🎬 Видео (10с)",
         chatPlaceholder: "Введите сообщение...",
-        profileTitle: "Анкета профиля (ТЗ)",
+        profileTitle: "Анкета профиля",
         editProfile: "Редактировать анкету",
         settingsTitle: "Настройки и подписка",
         settingsInfo: "Бесплатно 10 лайков/день, Закрытый профиль (50 000 сум / мес.) и Premium (75 000 сум / мес.).",
@@ -1679,6 +1750,7 @@
 
     let currentLang = "uz";
     let currentTab = "home";
+    let previousTabBeforeRegister = "profile";
     let currentCategory = "family";
     let adminTab = "reports";
     let sortStarredFirst = false;
@@ -1691,6 +1763,7 @@
     let touchStartX = 0;
     let selectedGoals = [];
     let photoFiles = [];
+    let uploadedPhotoUrls = [];
     let videoFile = null;
     let cameraStream = null;
     let selfieBlob = null;
@@ -1717,6 +1790,43 @@
       { id: "pay-1", userName: "Safia", plan: "premium", amount: 75000, status: "pending" }
     ];
     let adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false }));
+
+    function renderPhotoSelectionUI(customState = null) {
+      const t = I18N[currentLang];
+      const statusBox = document.getElementById("photo-upload-status");
+      const grid = document.getElementById("photo-preview-grid");
+      if (!statusBox || !grid) return;
+
+      if (customState === "uploaded") {
+        statusBox.className = "photo-status-pill photo-status-ok";
+        statusBox.textContent = t.photosUploadedOk(uploadedPhotoUrls.length);
+      } else if (customState && customState.startsWith("error:")) {
+        statusBox.className = "photo-status-pill photo-status-err";
+        statusBox.textContent = t.photosUploadFail(customState.slice(6));
+      } else if (photoFiles.length > 0) {
+        statusBox.className = "photo-status-pill photo-status-warn";
+        statusBox.textContent = t.photosSelectedCount(photoFiles.length);
+      } else if (uploadedPhotoUrls.length > 0) {
+        statusBox.className = "photo-status-pill photo-status-ok";
+        statusBox.textContent = t.photosUploadedOk(uploadedPhotoUrls.length);
+      } else {
+        statusBox.className = "photo-status-pill photo-status-warn";
+        statusBox.textContent = t.noPhotosSelected;
+      }
+
+      if (photoFiles.length > 0) {
+        grid.innerHTML = photoFiles.map((f) => {
+          const url = URL.createObjectURL(f);
+          return `<div class="photo-thumb-card"><img src="${url}" alt="preview" /></div>`;
+        }).join("");
+      } else if (uploadedPhotoUrls.length > 0) {
+        grid.innerHTML = uploadedPhotoUrls.map((url) => `
+          <div class="photo-thumb-card"><img src="${url}" alt="uploaded" /></div>
+        `).join("");
+      } else {
+        grid.innerHTML = "";
+      }
+    }
 
     function syncDockComposer() {
       const dock = document.getElementById("badoo-dock-composer");
@@ -1858,6 +1968,13 @@
       const t = I18N[lang];
       document.getElementById("title-lang").textContent = t.titleLang;
       document.getElementById("sub-lang").textContent = t.subLang;
+      document.getElementById("btn-reg-back-top").textContent = t.backBtn;
+      document.getElementById("btn-reg-back-bottom").textContent = t.backBtn;
+      document.getElementById("btn-likes-back").textContent = t.backBtn;
+      document.getElementById("btn-chat-list-back").textContent = t.backBtn;
+      document.getElementById("btn-profile-back").textContent = t.backBtn;
+      document.getElementById("btn-settings-back").textContent = t.backBtn;
+
       document.getElementById("form-title").textContent = t.formTitle;
       document.getElementById("lbl-first").textContent = t.first;
       document.getElementById("lbl-last").textContent = t.last;
@@ -1949,6 +2066,7 @@
       const randomTask = t.tasks[Math.floor(Math.random() * t.tasks.length)];
       document.getElementById("verify-task").textContent = t.taskPrefix + randomTask;
 
+      renderPhotoSelectionUI();
       renderLimitBar();
       renderCurrentTab();
     }
@@ -1960,9 +2078,21 @@
     }
 
     function openRegister() {
+      if (currentTab !== "register") {
+        previousTabBeforeRegister = currentTab;
+      }
+      currentTab = "register";
       hideAllViews();
       document.getElementById("view-register").style.display = "block";
+      renderPhotoSelectionUI();
       syncDockComposer();
+    }
+
+    function goBackFromRegister() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((tr) => tr.stop());
+      }
+      switchTab(previousTabBeforeRegister || "profile");
     }
 
     function switchTab(tab) {
@@ -2007,6 +2137,7 @@
       const files = Array.from(event.target.files || []);
       if (files.length > 6) showStatus(t.maxPhotos, false);
       photoFiles = files.slice(0, 6);
+      renderPhotoSelectionUI();
     }
 
     function handleVideo(event) {
@@ -2084,19 +2215,34 @@
         localStorage.setItem("flirt_demo_tg_id", String(tgUserId));
         const folder = `user_${tgUserId}_${Date.now()}`;
 
-        const photoUrls = [];
-        for (let i = 0; i < photoFiles.length; i++) {
-          const url = await uploadFileToMedia(photoFiles[i], `${folder}/photo_${i + 1}.jpg`);
-          photoUrls.push(url);
+        const newPhotoUrls = [];
+        if (photoFiles.length > 0) {
+          try {
+            for (let i = 0; i < photoFiles.length; i++) {
+              const url = await uploadFileToMedia(photoFiles[i], `${folder}/photo_${i + 1}.jpg`);
+              newPhotoUrls.push(url);
+            }
+            uploadedPhotoUrls = newPhotoUrls;
+            photoFiles = [];
+            renderPhotoSelectionUI("uploaded");
+          } catch (photoErr) {
+            renderPhotoSelectionUI("error:" + photoErr.message);
+          }
         }
 
-        let videoUrl = null;
+        let videoUrl = myUser?.profile_video_url || null;
         if (videoFile) {
-          videoUrl = await uploadFileToMedia(videoFile, `${folder}/profile_video.mp4`);
+          try {
+            videoUrl = await uploadFileToMedia(videoFile, `${folder}/profile_video.mp4`);
+          } catch (_) {}
         }
         if (selfieBlob) {
-          await uploadFileToMedia(selfieBlob, `${folder}/verification.jpg`);
+          try {
+            await uploadFileToMedia(selfieBlob, `${folder}/verification.jpg`);
+          } catch (_) {}
         }
+
+        const finalPhotos = uploadedPhotoUrls.length ? uploadedPhotoUrls : (myUser?.photos || []);
 
         const payload = {
           telegram_id: tgUserId,
@@ -2119,16 +2265,25 @@
           goals: selectedGoals.length ? selectedGoals : ["love", "friends"],
           interests: document.getElementById("interests").value.trim(),
           bio: document.getElementById("bio").value.trim(),
-          photos: photoUrls,
+          photos: finalPhotos,
           profile_video_url: videoUrl,
-          is_verified: isVerifiedSelfie || Boolean(myUser?.is_verified)
+          is_verified: isVerifiedSelfie || Boolean(myUser?.is_verified),
+          is_closed: Boolean(myUser?.is_closed),
+          is_premium: Boolean(myUser?.is_premium)
         };
 
         const { data, error } = await sb.from("users").upsert(payload, { onConflict: "telegram_id" }).select().single();
-        if (error) throw error;
+        if (error) {
+          myUser = { ...(myUser || {}), ...payload, id: myUser?.id || `local-${tgUserId}` };
+          localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
+          showStatus(`${t.errPrefix}${error.message}\n${t.savedLocalFallback}`, false);
+          return;
+        }
+
         myUser = data;
+        localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
         showStatus(t.savedOk, true);
-        setTimeout(() => switchTab("home"), 600);
+        setTimeout(() => switchTab("profile"), 600);
       } catch (err) {
         showStatus(t.errPrefix + err.message, false);
       }
@@ -2390,7 +2545,7 @@
       likesLog.unshift({ targetId: p.id, name: `${p.first_name}, ${p.age}`, action });
 
       let isMutual = Boolean(p.mutualMatch);
-      if (myUser?.id && !String(p.id).startsWith("demo-")) {
+      if (myUser?.id && !String(p.id).startsWith("demo-") && !String(myUser.id).startsWith("local-")) {
         try {
           await sb.from("swipes_likes").upsert({
             from_user_id: myUser.id,
@@ -2428,7 +2583,7 @@
         reason: "Shikoyat / Blok",
         status: "open"
       });
-      if (myUser?.id && !String(p.id).startsWith("demo-")) {
+      if (myUser?.id && !String(p.id).startsWith("demo-") && !String(myUser.id).startsWith("local-")) {
         try {
           await sb.from("blocks_reports").insert({
             reporter_id: myUser.id,
@@ -2769,6 +2924,7 @@
         goals: ["love", "friends"],
         interests: currentLang === "ru" ? "Общение, путешествия" : "Muloqot, sayohat",
         bio: currentLang === "ru" ? "Анкета ещё не заполнена. Нажмите «Редактировать анкету»." : "Anketa hali to'ldirilmagan. «Anketani tahrirlash» tugmasini bosing.",
+        photos: [],
         is_verified: false,
         is_closed: false,
         is_premium: false
@@ -2777,9 +2933,13 @@
       const genderLabel = (t.genderOpts.find(([k]) => k === u.gender) || ["", u.gender])[1];
       const maritalLabel = (t.maritalOpts.find(([k]) => k === u.marital_status) || ["", u.marital_status])[1];
       const wasMarriedLabel = (t.wasMarriedOpts.find(([k]) => k === u.was_married) || ["", u.was_married])[1];
+      const pCount = (u.photos && u.photos.length) ? u.photos.length : 0;
 
       card.innerHTML = `
-        <h3>${t.profileTitle}</h3>
+        <div class="screen-header-bar">
+          <h3 style="margin:0;">${t.profileTitle}</h3>
+          <button type="button" class="screen-back-btn" onclick="switchTab('home')">${t.backBtn}</button>
+        </div>
         <div class="profile-kv"><strong>${t.first} / ${t.last}:</strong> ${u.first_name} ${u.last_name || ""}</div>
         <div class="profile-kv"><strong>${t.age}:</strong> ${u.age} | <strong>${t.gender}:</strong> ${genderLabel}</div>
         <div class="profile-kv"><strong>${t.marital}:</strong> ${maritalLabel} | <strong>${t.wasMarried}:</strong> ${wasMarriedLabel}</div>
@@ -2791,6 +2951,7 @@
         <div class="profile-kv">${formatGoalBadges(u.goals, false)}</div>
         <div class="profile-kv"><strong>${t.interests}:</strong> ${u.interests || "-"}</div>
         <div class="profile-kv"><strong>${t.bio}:</strong> ${u.bio || "-"}</div>
+        <div class="profile-kv"><strong>${t.photos}:</strong> ${pCount > 0 ? t.photosUploadedOk(pCount) : t.noPhotosSelected}</div>
         <div class="profile-kv">
           <strong>Status:</strong>
           ${u.is_verified ? `<span class="verified-tick">✓</span>` : "Verifikatsiya yo'q"}
@@ -2803,8 +2964,8 @@
     async function toggleClosedMode() {
       const nextClosed = !Boolean(myUser?.is_closed);
       if (myUser) myUser.is_closed = nextClosed;
-      if (myUser?.id) {
-        await sb.from("users").update({ is_closed: nextClosed }).eq("id", myUser.id);
+      if (myUser?.id && !String(myUser.id).startsWith("local-")) {
+        try { await sb.from("users").update({ is_closed: nextClosed }).eq("id", myUser.id); } catch (_) {}
       }
       const st = document.getElementById("settings-status");
       st.textContent = nextClosed ? "Yopiq profil: YOQILDI" : "Yopiq profil: O'CHIRILDI";
@@ -2819,14 +2980,16 @@
         amount: 75000,
         status: "pending"
       });
-      if (myUser?.id) {
-        await sb.from("payments").insert({
-          user_id: myUser.id,
-          plan_type: "premium",
-          amount_uzs: 75000,
-          status: "pending",
-          provider: "payme"
-        });
+      if (myUser?.id && !String(myUser.id).startsWith("local-")) {
+        try {
+          await sb.from("payments").insert({
+            user_id: myUser.id,
+            plan_type: "premium",
+            amount_uzs: 75000,
+            status: "pending",
+            provider: "payme"
+          });
+        } catch (_) {}
       }
       const st = document.getElementById("settings-status");
       st.textContent = "Premium so'rovi (75 000 so'm) yuborildi.";
@@ -2901,9 +3064,17 @@
     }
 
     async function bootstrapUser() {
+      const localSaved = localStorage.getItem("flirt_saved_user");
+      if (localSaved) {
+        try {
+          myUser = JSON.parse(localSaved);
+          if (myUser?.photos?.length) uploadedPhotoUrls = [...myUser.photos];
+        } catch (_) {}
+      }
+
       initRegions(false);
       initSearchFilters();
-      setLang("uz");
+      setLang(myUser?.lang === "ru" ? "ru" : "uz");
       switchTab("home");
 
       const tgUserId = tg?.initDataUnsafe?.user?.id;
@@ -2912,6 +3083,7 @@
           const { data } = await sb.from("users").select("*").eq("telegram_id", tgUserId).maybeSingle();
           if (data) {
             myUser = data;
+            if (data.photos?.length) uploadedPhotoUrls = [...data.photos];
             if (data.lang === "ru" || data.lang === "uz") {
               setLang(data.lang);
             }
