@@ -152,10 +152,7 @@
       min-height: 66px;
       transition: all 0.15s ease;
     }
-    .cat-icon {
-      font-size: 22px;
-      line-height: 1.05;
-    }
+    .cat-icon { font-size: 22px; line-height: 1.05; }
     .cat-sub-label {
       font-size: 10.5px;
       font-weight: 700;
@@ -163,13 +160,8 @@
       text-align: center;
       color: var(--muted);
     }
-    .cat-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-    }
-    .cat-btn.active .cat-sub-label {
-      color: #ffffff;
-    }
+    .cat-btn.active { background: var(--primary); border-color: var(--primary); }
+    .cat-btn.active .cat-sub-label { color: #ffffff; }
 
     .limit-bar {
       display: flex;
@@ -254,16 +246,8 @@
       pointer-events: none;
     }
     .profile-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badoo-overlay-info h2 {
-      color: #fff;
-      margin: 0 0 4px;
-      font-size: 24px;
-    }
-    .badoo-overlay-info p {
-      color: #e6fffb;
-      margin: 0 0 8px;
-      font-size: 14.5px;
-    }
+    .badoo-overlay-info h2 { color: #fff; margin: 0 0 4px; font-size: 24px; }
+    .badoo-overlay-info p { color: #e6fffb; margin: 0 0 8px; font-size: 14.5px; }
     .goal-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
     .goal-tag {
       background: rgba(255, 255, 255, 0.2);
@@ -308,10 +292,7 @@
       padding: 3px 9px;
       border-radius: 999px;
     }
-    .badoo-details-box {
-      padding: 14px 16px;
-      background: #fff;
-    }
+    .badoo-details-box { padding: 14px 16px; background: #fff; }
     .swipe-actions {
       display: grid;
       grid-template-columns: 1fr 1.2fr 1fr 0.9fr;
@@ -407,13 +388,9 @@
       border-radius: 12px;
       user-select: none;
     }
-    .lightbox-bottom {
-      text-align: center;
-      font-size: 14px;
-      color: #d1d5db;
-    }
+    .lightbox-bottom { text-align: center; font-size: 14px; color: #d1d5db; }
 
-    /* BADOO USLUBIDAGI CHATLAR EKRANI */
+    /* VIDEODAGI BADOO CHATLAR EKRANI */
     .badoo-chat-header {
       display: flex;
       justify-content: space-between;
@@ -422,17 +399,39 @@
     }
     .badoo-chat-header h1 {
       margin: 0;
-      font-size: 26px;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .icon-action-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.08);
     }
     .section-subhead {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
-      margin: 0 0 10px;
+      margin: 0 0 12px;
       color: var(--text);
     }
     .likes-strip {
       display: flex;
-      gap: 12px;
+      align-items: flex-start;
+      gap: 13px;
       overflow-x: auto;
       padding-bottom: 8px;
       margin-bottom: 16px;
@@ -457,26 +456,27 @@
       justify-content: center;
     }
     .like-bubble.empty {
-      border: 1.5px dashed #b7ddd2;
-      background: #f8fdfb;
+      border: 1.5px solid #d4ebe4;
+      background: #f4fbf8;
     }
     .like-bubble img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      filter: blur(3px);
-      transform: scale(1.06);
+      filter: blur(3.5px);
+      transform: scale(1.08);
     }
     .like-count-pill {
       position: absolute;
       bottom: 2px;
-      right: 2px;
+      right: 1px;
       background: var(--primary);
       color: #fff;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 999px;
+      border: 1.5px solid #fff;
     }
     .like-bubble-label {
       margin-top: 6px;
@@ -484,26 +484,94 @@
       font-weight: 600;
       color: var(--text);
     }
+
+    .messages-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .sort-trigger-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+    .sort-trigger-btn.active {
+      background: #e6f7f4;
+      color: var(--primary-dark);
+    }
+
+    .teaser-row {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 11px 4px;
+      border-bottom: 1px solid #e6f4ef;
+      cursor: pointer;
+    }
+    .teaser-avatar-wrap {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .teaser-avatar-wrap img {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      filter: blur(4px);
+      transform: scale(1.08);
+      display: block;
+    }
+    .teaser-count-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #fff;
+    }
+    .teaser-copy {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
     .msg-list-row {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 6px;
-      border-bottom: 1px solid #e3f2ed;
+      padding: 12px 4px;
+      border-bottom: 1px solid #e6f4ef;
       cursor: pointer;
     }
     .msg-avatar-box {
       position: relative;
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       flex-shrink: 0;
       background: #e6f7f4;
       overflow: visible;
     }
     .msg-avatar-box img {
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       object-fit: cover;
       display: block;
@@ -518,10 +586,7 @@
       background: var(--online);
       border: 2px solid #fff;
     }
-    .msg-text-col {
-      flex: 1;
-      min-width: 0;
-    }
+    .msg-text-col { flex: 1; min-width: 0; }
     .msg-name-line {
       font-size: 16.5px;
       font-weight: 700;
@@ -538,9 +603,9 @@
     .star-btn {
       background: transparent;
       border: none;
-      font-size: 20px;
+      font-size: 22px;
       cursor: pointer;
-      color: #5b7c76;
+      color: #4b6b66;
       padding: 4px;
     }
     .chat-thread-top {
@@ -575,11 +640,7 @@
       display: block;
       margin-top: 6px;
     }
-    .chat-bubble-item audio {
-      width: 100%;
-      max-width: 260px;
-      margin-top: 6px;
-    }
+    .chat-bubble-item audio { width: 100%; max-width: 260px; margin-top: 6px; }
     .media-toolbar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -652,12 +713,7 @@
       color: #fff;
       border-color: var(--primary);
     }
-    .mini-action-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
+    .mini-action-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
     .sm-btn {
       padding: 8px 12px;
       border-radius: 10px;
@@ -897,7 +953,7 @@
       </form>
     </div>
 
-    <!-- 1. TANISHUV (4 KATEGORIYA + BADOO SWIPE) -->
+    <!-- 1. TANISHUV -->
     <div id="view-home" style="display:none;">
       <div class="card">
         <div class="all-uz-banner" id="all-uz-banner-text"></div>
@@ -936,18 +992,33 @@
       </div>
     </div>
 
-    <!-- 3. CHATLAR (BADOO USLUBIDA) -->
+    <!-- 3. CHATLAR (VIDEODAGI BADOO KO'RINISHIDA) -->
     <div id="view-chat" style="display:none;">
       <div class="card" id="chat-list-panel">
         <div class="badoo-chat-header">
           <h1 id="chat-title"></h1>
-          <button type="button" class="lang-pill" id="btn-sort-chats" onclick="toggleChatSort()"></button>
+          <div class="chat-header-actions">
+            <button type="button" class="icon-action-btn" onclick="switchTab('likes')" title="Likes">💚</button>
+            <button type="button" class="icon-action-btn" onclick="switchTab('settings')" title="Notifications">🔔</button>
+          </div>
         </div>
 
         <div class="section-subhead" id="lbl-likes-sympathies"></div>
         <div class="likes-strip" id="likes-sympathies-strip"></div>
 
-        <div class="section-subhead" id="lbl-messages-head"></div>
+        <div class="messages-top-bar">
+          <div class="section-subhead" style="margin:0;" id="lbl-messages-head"></div>
+          <button type="button" class="sort-trigger-btn" id="btn-sort-chats" onclick="toggleChatSort()"></button>
+        </div>
+
+        <div class="teaser-row" onclick="switchTab('likes')">
+          <div class="teaser-avatar-wrap">
+            <img id="teaser-row-img" src="" alt="Likes teaser" />
+            <span class="teaser-count-badge" id="teaser-row-count">💚 2</span>
+          </div>
+          <div class="teaser-copy" id="teaser-row-text"></div>
+        </div>
+
         <div id="dialogs-list"></div>
       </div>
 
@@ -1137,7 +1208,7 @@
       },
       {
         id: "demo-2",
-        first_name: "Alina",
+        first_name: "Алина",
         last_name: "Toshmatova",
         age: 25,
         gender: "female",
@@ -1157,7 +1228,7 @@
         mutualMatch: false,
         online: false,
         starred: false,
-        lastMessage: "Qalaysiz?"
+        lastMessage: "Как делишки"
       },
       {
         id: "demo-3",
@@ -1177,8 +1248,29 @@
         is_closed: true,
         mutualMatch: false,
         online: false,
-        starred: true,
+        starred: false,
         lastMessage: "Salom!"
+      },
+      {
+        id: "demo-4",
+        first_name: "Irosh",
+        last_name: "Saidova",
+        age: 22,
+        gender: "female",
+        live_region: "Toshkent shahri",
+        live_district: "Mirobod",
+        goals: ["love", "friends"],
+        interests: "Musiqa, sayr, rasm",
+        bio: "Yangi suhbatlarga tayyorman.",
+        photos: ["https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=900"],
+        profile_video_url: null,
+        is_verified: false,
+        is_premium: false,
+        is_closed: false,
+        mutualMatch: false,
+        online: false,
+        starred: false,
+        lastMessage: "Qalaysiz?"
       }
     ];
 
@@ -1268,6 +1360,7 @@
         likesSympathies: "Layklar va simpatiyalar",
         likesBubbleLabel: "Layklar",
         messagesHead: "Xabarlar",
+        teaserText: "Sizga 2 ta foydalanuvchi yoqdi. Ko'ring!",
         backDialogs: "← Ortga",
         sendPhoto: "🖼️ Rasm",
         sendVideo: "🎬 10s Video",
@@ -1377,6 +1470,7 @@
         likesSympathies: "Лайки и симпатии",
         likesBubbleLabel: "Лайки",
         messagesHead: "Сообщения",
+        teaserText: "Ты нравишься 2 девушкам. Взгляни!",
         backDialogs: "← Назад",
         sendPhoto: "🖼️ Фото",
         sendVideo: "🎬 Видео 10с",
@@ -1430,8 +1524,9 @@
     let likesLog = [];
     let chatLog = [
       { partnerId: "demo-1", toName: "Safia", type: "text", text: "Ok" },
-      { partnerId: "demo-2", toName: "Alina", type: "text", text: "Qalaysiz?" },
-      { partnerId: "demo-3", toName: "Gulchehra", type: "text", text: "Salom!" }
+      { partnerId: "demo-2", toName: "Алина", type: "text", text: "Как делишки" },
+      { partnerId: "demo-3", toName: "Gulchehra", type: "text", text: "Salom!" },
+      { partnerId: "demo-4", toName: "Irosh", type: "text", text: "Qalaysiz?" }
     ];
 
     let adminReports = [
@@ -1629,6 +1724,7 @@
       document.getElementById("btn-sort-chats").textContent = t.sortBtn;
       document.getElementById("lbl-likes-sympathies").textContent = t.likesSympathies;
       document.getElementById("lbl-messages-head").textContent = t.messagesHead;
+      document.getElementById("teaser-row-text").textContent = t.teaserText;
       document.getElementById("btn-back-dialogs").textContent = t.backDialogs;
       document.getElementById("btn-send-photo").textContent = t.sendPhoto;
       document.getElementById("btn-send-video").textContent = t.sendVideo;
@@ -2166,6 +2262,7 @@
 
     function toggleChatSort() {
       sortStarredFirst = !sortStarredFirst;
+      document.getElementById("btn-sort-chats")?.classList.toggle("active", sortStarredFirst);
       renderChat();
     }
 
@@ -2352,6 +2449,9 @@
       const strip = document.getElementById("likes-sympathies-strip");
       const firstPhoto = DEMO_PROFILES[0].photos[0];
       const countVal = Math.max(2, likesLog.length);
+
+      document.getElementById("teaser-row-img").src = firstPhoto;
+      document.getElementById("teaser-row-count").textContent = `💚 ${countVal}`;
 
       strip.innerHTML = `
         <div class="like-bubble-wrap" onclick="switchTab('likes')">
