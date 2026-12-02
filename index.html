@@ -390,7 +390,7 @@
     }
     .lightbox-bottom { text-align: center; font-size: 14px; color: #d1d5db; }
 
-    /* VIDEODAGI BADOO CHATLAR EKRANI */
+    /* BADOO CHATLAR RO'YXATI */
     .badoo-chat-header {
       display: flex;
       justify-content: space-between;
@@ -608,39 +608,170 @@
       color: #4b6b66;
       padding: 4px;
     }
-    .chat-thread-top {
+
+    /* BADOO USLUBIDAGI CHAT ICHKI OYNASI (THREAD) */
+    .badoo-thread-card {
+      padding: 0;
+      overflow: hidden;
+      border-radius: 24px;
+    }
+    .badoo-thread-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #f5fcf9;
+      border-bottom: 1px solid var(--border);
+    }
+    .badoo-thread-user {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      min-width: 0;
+    }
+    .badoo-thread-avatar-wrap {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .badoo-thread-avatar-wrap img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+    .badoo-thread-name {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .badoo-thread-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary-dark);
     }
     .back-btn {
       padding: 8px 12px;
-      border-radius: 11px;
+      border-radius: 999px;
       border: 1px solid var(--border);
       background: #e6f7f4;
       color: var(--primary-dark);
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 800;
       cursor: pointer;
+      flex-shrink: 0;
     }
-    .chat-bubble-item {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 13px;
-      margin-bottom: 8px;
+    .badoo-messages-stream {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 14px 14px 8px;
       background: #f9fefc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .badoo-msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 80%;
+    }
+    .badoo-msg-row.mine {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+    .badoo-msg-row.theirs {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+    .badoo-bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
       font-size: 15px;
+      line-height: 1.4;
+      word-break: break-word;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.06);
     }
-    .chat-bubble-item img, .chat-bubble-item video {
-      max-width: 220px;
-      border-radius: 10px;
+    .badoo-msg-row.theirs .badoo-bubble {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+    }
+    .badoo-msg-row.mine .badoo-bubble {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+    }
+    .badoo-bubble img, .badoo-bubble video {
+      max-width: 210px;
+      border-radius: 12px;
       display: block;
-      margin-top: 6px;
+      margin-top: 4px;
     }
-    .chat-bubble-item audio { width: 100%; max-width: 260px; margin-top: 6px; }
+    .badoo-bubble audio {
+      width: 220px;
+      max-width: 100%;
+      margin-top: 4px;
+    }
+    .badoo-msg-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      padding: 0 4px;
+    }
+    .badoo-composer-wrap {
+      padding: 10px 12px 12px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+    }
+    .badoo-composer-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badoo-plus-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: #effaf5;
+      color: var(--primary-dark);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .badoo-input-pill {
+      flex: 1;
+      border-radius: 999px !important;
+      padding: 10px 16px !important;
+      font-size: 15px !important;
+      background: #f4fbf8 !important;
+      border: 1.5px solid #bfe0d6 !important;
+    }
+    .badoo-send-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+    }
     .media-toolbar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -648,12 +779,12 @@
       margin-top: 10px;
     }
     .tool-btn {
-      padding: 10px 6px;
+      padding: 9px 6px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: #f2fbf7;
       color: var(--text);
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -992,7 +1123,7 @@
       </div>
     </div>
 
-    <!-- 3. CHATLAR (VIDEODAGI BADOO KO'RINISHIDA) -->
+    <!-- 3. CHATLAR (BADOO RO'YXAT + BADOO ICHKI YOZISH OYNASI) -->
     <div id="view-chat" style="display:none;">
       <div class="card" id="chat-list-panel">
         <div class="badoo-chat-header">
@@ -1022,31 +1153,45 @@
         <div id="dialogs-list"></div>
       </div>
 
-      <div class="card" id="chat-thread-panel" style="display:none;">
-        <div class="chat-thread-top">
+      <div class="card badoo-thread-card" id="chat-thread-panel" style="display:none;">
+        <div class="badoo-thread-header">
+          <div class="badoo-thread-user">
+            <div class="badoo-thread-avatar-wrap">
+              <img id="thread-partner-avatar" src="" alt="Partner" />
+              <span class="online-dot" id="thread-partner-online"></span>
+            </div>
+            <div>
+              <div class="badoo-thread-name" id="chat-partner-label"></div>
+              <div class="badoo-thread-sub" id="thread-partner-status"></div>
+            </div>
+          </div>
           <button type="button" class="back-btn" id="btn-back-dialogs" onclick="closeChatThread()"></button>
-          <strong id="chat-partner-label" style="font-size:16.5px;"></strong>
         </div>
 
-        <div id="chat-messages"></div>
+        <div class="badoo-messages-stream" id="chat-messages"></div>
 
-        <div class="media-toolbar">
-          <button type="button" class="tool-btn" id="btn-send-photo" onclick="triggerChatPhoto()"></button>
-          <button type="button" class="tool-btn" id="btn-send-video" onclick="triggerChatVideo()"></button>
-          <button type="button" class="tool-btn" id="btn-send-voice" onclick="toggleVoiceRecord()"></button>
-          <button type="button" class="tool-btn" id="btn-toggle-emoji" onclick="toggleEmojiBar()"></button>
+        <div class="badoo-composer-wrap">
+          <div class="badoo-composer-row">
+            <button type="button" class="badoo-plus-btn" onclick="toggleMediaDrawer()" aria-label="Media">+</button>
+            <input id="chat-input" class="badoo-input-pill" onkeydown="onChatInputKey(event)" />
+            <button type="button" class="badoo-send-circle" id="btn-send-msg" onclick="sendDemoMessage()" aria-label="Send">➤</button>
+          </div>
+
+          <div id="media-drawer">
+            <div class="media-toolbar">
+              <button type="button" class="tool-btn" id="btn-send-photo" onclick="triggerChatPhoto()"></button>
+              <button type="button" class="tool-btn" id="btn-send-video" onclick="triggerChatVideo()"></button>
+              <button type="button" class="tool-btn" id="btn-send-voice" onclick="toggleVoiceRecord()"></button>
+              <button type="button" class="tool-btn" id="btn-toggle-emoji" onclick="toggleEmojiBar()"></button>
+            </div>
+          </div>
+
+          <input type="file" id="chat-photo-input" accept="image/*" style="display:none;" onchange="handleChatPhoto(event)" />
+          <input type="file" id="chat-video-input" accept="video/*" style="display:none;" onchange="handleChatVideo(event)" />
+
+          <div class="emoji-bar" id="emoji-bar"></div>
+          <div id="chat-media-note" style="font-size:13px; color:var(--primary-dark); font-weight:700; margin-top:6px;"></div>
         </div>
-
-        <input type="file" id="chat-photo-input" accept="image/*" style="display:none;" onchange="handleChatPhoto(event)" />
-        <input type="file" id="chat-video-input" accept="video/*" style="display:none;" onchange="handleChatVideo(event)" />
-
-        <div class="emoji-bar" id="emoji-bar"></div>
-        <div id="chat-media-note" style="font-size:13.5px; color:var(--primary-dark); font-weight:700; margin-top:6px;"></div>
-
-        <div class="field" style="margin-top:10px;">
-          <input id="chat-input" />
-        </div>
-        <button type="button" class="btn btn-primary" id="btn-send-msg" onclick="sendDemoMessage()"></button>
       </div>
     </div>
 
@@ -1362,6 +1507,8 @@
         messagesHead: "Xabarlar",
         teaserText: "Sizga 2 ta foydalanuvchi yoqdi. Ko'ring!",
         backDialogs: "← Ortga",
+        onlineStatus: "Onlayn",
+        offlineStatus: "Yaqinda faol edi",
         sendPhoto: "🖼️ Rasm",
         sendVideo: "🎬 10s Video",
         sendVoice: "🎙️ Ovoz",
@@ -1373,7 +1520,6 @@
         photoSent: "🖼️ Rasm",
         videoSent: "🎬 Video (10s)",
         chatPlaceholder: "Xabar yozing...",
-        btnSendMsg: "Yuborish",
         profileTitle: "Profil anketasi (TZ)",
         editProfile: "Anketani tahrirlash",
         settingsTitle: "Sozlamalar va obuna",
@@ -1472,6 +1618,8 @@
         messagesHead: "Сообщения",
         teaserText: "Ты нравишься 2 девушкам. Взгляни!",
         backDialogs: "← Назад",
+        onlineStatus: "В сети",
+        offlineStatus: "Была недавно",
         sendPhoto: "🖼️ Фото",
         sendVideo: "🎬 Видео 10с",
         sendVoice: "🎙️ Голос",
@@ -1483,7 +1631,6 @@
         photoSent: "🖼️ Фото",
         videoSent: "🎬 Видео (10с)",
         chatPlaceholder: "Введите сообщение...",
-        btnSendMsg: "Отправить",
         profileTitle: "Анкета профиля (ТЗ)",
         editProfile: "Редактировать анкету",
         settingsTitle: "Настройки и подписка",
@@ -1496,6 +1643,11 @@
         atabUsers: "Пользователи"
       }
     };
+
+    function formatNowTime() {
+      const now = new Date();
+      return now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
 
     let currentLang = "uz";
     let currentTab = "home";
@@ -1519,14 +1671,15 @@
     let activeChatPartner = null;
     let matchPartner = null;
     let threadOpen = false;
+    let mediaDrawerOpen = false;
     let mediaRecorder = null;
     let voiceChunks = [];
     let likesLog = [];
     let chatLog = [
-      { partnerId: "demo-1", toName: "Safia", type: "text", text: "Ok" },
-      { partnerId: "demo-2", toName: "Алина", type: "text", text: "Как делишки" },
-      { partnerId: "demo-3", toName: "Gulchehra", type: "text", text: "Salom!" },
-      { partnerId: "demo-4", toName: "Irosh", type: "text", text: "Qalaysiz?" }
+      { partnerId: "demo-1", sender: "theirs", toName: "Safia", type: "text", text: "Ok", time: "18:40" },
+      { partnerId: "demo-2", sender: "theirs", toName: "Алина", type: "text", text: "Как делишки", time: "18:52" },
+      { partnerId: "demo-3", sender: "theirs", toName: "Gulchehra", type: "text", text: "Salom!", time: "19:05" },
+      { partnerId: "demo-4", sender: "theirs", toName: "Irosh", type: "text", text: "Qalaysiz?", time: "19:18" }
     ];
 
     let adminReports = [
@@ -1731,7 +1884,6 @@
       document.getElementById("btn-send-voice").textContent = mediaRecorder && mediaRecorder.state === "recording" ? t.stopVoice : t.sendVoice;
       document.getElementById("btn-toggle-emoji").textContent = t.sendEmoji;
       document.getElementById("chat-input").placeholder = t.chatPlaceholder;
-      document.getElementById("btn-send-msg").textContent = t.btnSendMsg;
       document.getElementById("btn-edit-profile").textContent = t.editProfile;
       document.getElementById("settings-title").textContent = t.settingsTitle;
       document.getElementById("settings-info").textContent = t.settingsInfo;
@@ -1776,6 +1928,7 @@
       currentTab = tab;
       if (tab === "chat") {
         threadOpen = false;
+        mediaDrawerOpen = false;
       }
       document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
       document.getElementById("nav-" + tab)?.classList.add("active");
@@ -2285,6 +2438,7 @@
         }
         activeChatPartner = d;
         threadOpen = true;
+        mediaDrawerOpen = false;
         document.getElementById("chat-media-note").textContent = "";
         renderChat();
       }
@@ -2292,7 +2446,16 @@
 
     function closeChatThread() {
       threadOpen = false;
+      mediaDrawerOpen = false;
       renderChat();
+    }
+
+    function toggleMediaDrawer() {
+      mediaDrawerOpen = !mediaDrawerOpen;
+      document.getElementById("media-drawer").style.display = mediaDrawerOpen ? "block" : "none";
+      if (!mediaDrawerOpen) {
+        document.getElementById("emoji-bar").classList.remove("open");
+      }
     }
 
     function buildEmojiBar() {
@@ -2324,12 +2487,23 @@
     function appendChatItem(item) {
       const partner = activeChatPartner || dialogs[0];
       activeChatPartner = partner;
-      chatLog.push({ partnerId: partner.id, toName: partner.first_name, ...item });
+      const nowTime = formatNowTime();
+      chatLog.push({
+        partnerId: partner.id,
+        sender: "mine",
+        toName: partner.first_name,
+        time: nowTime,
+        ...item
+      });
       const dlg = dialogs.find((d) => d.id === partner.id);
       if (dlg) {
         dlg.lastMessage = item.previewText || item.text || "Media";
       }
       renderChat();
+      const stream = document.getElementById("chat-messages");
+      if (stream) {
+        stream.scrollTop = stream.scrollHeight;
+      }
     }
 
     function handleChatPhoto(event) {
@@ -2415,18 +2589,28 @@
       const t = I18N[currentLang];
       const listPanel = document.getElementById("chat-list-panel");
       const threadPanel = document.getElementById("chat-thread-panel");
+      const firstPhoto = DEMO_PROFILES[0].photos[0];
 
       if (threadOpen && activeChatPartner) {
         listPanel.style.display = "none";
         threadPanel.style.display = "block";
+        document.getElementById("media-drawer").style.display = mediaDrawerOpen ? "block" : "none";
+
+        const partnerAv = (activeChatPartner.photos && activeChatPartner.photos[0]) || firstPhoto;
+        document.getElementById("thread-partner-avatar").src = partnerAv;
+        document.getElementById("thread-partner-online").style.display = activeChatPartner.online ? "block" : "none";
         document.getElementById("chat-partner-label").textContent = `${activeChatPartner.first_name}, ${activeChatPartner.age}`;
+        document.getElementById("thread-partner-status").textContent = activeChatPartner.online
+          ? `● ${t.onlineStatus}`
+          : (activeChatPartner.live_region || t.offlineStatus);
 
         const msgBox = document.getElementById("chat-messages");
         const filteredMsgs = chatLog.filter((m) => m.partnerId === activeChatPartner.id);
         if (!filteredMsgs.length) {
-          msgBox.innerHTML = `<p>...</p>`;
+          msgBox.innerHTML = `<p style="text-align:center; margin:16px 0;">...</p>`;
         } else {
           msgBox.innerHTML = filteredMsgs.map((m) => {
+            const rowClass = m.sender === "mine" ? "mine" : "theirs";
             let bodyHtml = "";
             if (m.type === "image") {
               bodyHtml = `<img src="${m.mediaUrl}" alt="photo" />`;
@@ -2437,8 +2621,15 @@
             } else {
               bodyHtml = `<span>${m.text}</span>`;
             }
-            return `<div class="chat-bubble-item"><strong>${m.toName}:</strong> ${bodyHtml}</div>`;
+            const tickHtml = m.sender === "mine" ? ` · ✓✓` : "";
+            return `
+              <div class="badoo-msg-row ${rowClass}">
+                <div class="badoo-bubble">${bodyHtml}</div>
+                <div class="badoo-msg-meta">${m.time || ""}${tickHtml}</div>
+              </div>
+            `;
           }).join("");
+          msgBox.scrollTop = msgBox.scrollHeight;
         }
         return;
       }
@@ -2447,7 +2638,6 @@
       threadPanel.style.display = "none";
 
       const strip = document.getElementById("likes-sympathies-strip");
-      const firstPhoto = DEMO_PROFILES[0].photos[0];
       const countVal = Math.max(2, likesLog.length);
 
       document.getElementById("teaser-row-img").src = firstPhoto;
@@ -2489,6 +2679,13 @@
           </div>
         `;
       }).join("");
+    }
+
+    function onChatInputKey(event) {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendDemoMessage();
+      }
     }
 
     function sendDemoMessage() {
