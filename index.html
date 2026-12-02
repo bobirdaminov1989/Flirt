@@ -17,6 +17,7 @@
       --border: #e6e0ec;
       --success: #0ea5e9;
       --gold: #f59e0b;
+      --online: #22c55e;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -24,14 +25,14 @@
       background: var(--bg);
       color: var(--text);
       font-size: 15.5px;
-      padding: 14px 12px 98px;
+      padding: 12px 12px 100px;
     }
     .container { max-width: 540px; margin: 0 auto; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 18px;
+      padding: 16px;
       margin-bottom: 14px;
       box-shadow: 0 8px 24px rgba(27, 27, 36, 0.05);
     }
@@ -43,7 +44,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       gap: 8px;
       font-size: 19px;
     }
@@ -94,7 +95,7 @@
       cursor: pointer;
     }
     .goal-chip.selected { background: #fff0f4; border-color: var(--primary); color: var(--primary); }
-    .cat-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 6px; }
+    .cat-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 4px; }
     .cat-btn {
       padding: 12px 10px;
       border-radius: 13px;
@@ -105,58 +106,93 @@
       cursor: pointer;
     }
     .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .swipe-card {
+
+    /* BADOO USLUBIDAGI SWIPE KARTOSHKA */
+    .badoo-card {
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 24px;
+      border-radius: 26px;
       overflow: hidden;
-      box-shadow: 0 12px 30px rgba(27, 27, 36, 0.08);
+      box-shadow: 0 14px 34px rgba(27, 27, 36, 0.11);
       margin-bottom: 14px;
     }
-    .media-stage {
+    .badoo-photo-wrap {
       position: relative;
-      height: 370px;
+      height: 430px;
       background: #14141c;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       overflow: hidden;
     }
-    .media-stage img, .media-stage video {
+    .badoo-photo-wrap img, .badoo-photo-wrap video {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
+    }
+    .badoo-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(16, 16, 24, 0.88) 0%, rgba(16, 16, 24, 0.25) 42%, rgba(16, 16, 24, 0.08) 100%);
+      pointer-events: none;
     }
     .match-badge {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      background: rgba(255, 46, 99, 0.94);
+      top: 14px;
+      left: 14px;
+      background: rgba(255, 46, 99, 0.95);
       color: #fff;
-      padding: 7px 13px;
+      padding: 7px 14px;
       border-radius: 999px;
       font-size: 13.5px;
       font-weight: 800;
+      z-index: 2;
     }
     .media-switch {
       position: absolute;
-      bottom: 12px;
-      right: 12px;
+      top: 14px;
+      right: 14px;
       display: flex;
-      gap: 8px;
+      gap: 7px;
+      z-index: 2;
     }
     .mini-btn {
       border: none;
       border-radius: 11px;
-      padding: 8px 12px;
+      padding: 8px 11px;
       font-size: 14px;
       font-weight: 800;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.65);
       color: #fff;
       cursor: pointer;
     }
-    .profile-body { padding: 16px; }
-    .profile-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .badoo-overlay-info {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      color: #fff;
+      z-index: 2;
+    }
+    .badoo-overlay-info h2 {
+      color: #fff;
+      margin: 0 0 4px;
+      font-size: 24px;
+    }
+    .badoo-overlay-info p {
+      color: #f3f4f6;
+      margin: 0 0 8px;
+      font-size: 14.5px;
+    }
+    .goal-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+    .goal-tag {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
     .verified-tick {
       background: var(--success);
       color: #fff;
@@ -173,47 +209,160 @@
       padding: 3px 9px;
       border-radius: 999px;
     }
+    .badoo-details-box {
+      padding: 14px 16px;
+      background: #fff;
+    }
     .swipe-actions {
       display: grid;
-      grid-template-columns: 1fr 1.25fr 1fr;
-      gap: 10px;
+      grid-template-columns: 1fr 1.2fr 1fr 0.9fr;
+      gap: 8px;
       padding: 0 14px 12px;
     }
     .act-btn {
-      padding: 14px 10px;
+      padding: 13px 8px;
       border-radius: 14px;
       border: none;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
     }
     .btn-pass { background: #f2eff5; color: #262632; }
     .btn-like { background: var(--primary); color: #fff; }
     .btn-super { background: #e0f2fe; color: #0369a1; }
-    .quick-msg-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      padding: 0 14px 12px;
+    .btn-chat-icon { background: #f3e8ff; color: #6b21a8; font-size: 18px; }
+
+    /* BADOO USLUBIDAGI CHATLAR EKRANI */
+    .badoo-chat-header {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
+      margin-bottom: 14px;
     }
-    .quick-msg-input {
-      padding: 12px 14px;
-      border-radius: 13px;
-      border: 1.5px solid #d7d0df;
-      font-size: 15px;
+    .badoo-chat-header h1 {
+      margin: 0;
+      font-size: 26px;
     }
-    .quick-msg-btn {
-      padding: 12px 16px;
-      border-radius: 13px;
-      border: none;
-      background: #1b1b24;
-      color: #fff;
-      font-size: 14.5px;
-      font-weight: 700;
+    .section-subhead {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .likes-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .like-bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 74px;
       cursor: pointer;
-      white-space: nowrap;
     }
+    .like-bubble {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2.5px solid var(--primary);
+      overflow: hidden;
+      background: #f2eff5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .like-bubble.empty {
+      border: 1.5px dashed #d4cedc;
+      background: #fafafa;
+    }
+    .like-bubble img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(4px);
+      transform: scale(1.08);
+    }
+    .like-count-pill {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+    .like-bubble-label {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .msg-list-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 6px;
+      border-bottom: 1px solid #f0ecf4;
+      cursor: pointer;
+    }
+    .msg-avatar-box {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #f2eff5;
+      overflow: visible;
+    }
+    .msg-avatar-box img {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+    .online-dot {
+      position: absolute;
+      top: 4px;
+      right: 2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--online);
+      border: 2px solid #fff;
+    }
+    .msg-text-col {
+      flex: 1;
+      min-width: 0;
+    }
+    .msg-name-line {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .msg-preview-line {
+      font-size: 14.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .star-btn {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #6b7280;
+      padding: 4px;
+    }
+
     .btn {
       width: 100%;
       padding: 14px 16px;
@@ -439,7 +588,7 @@
       </form>
     </div>
 
-    <!-- 1. UY (4 KATEGORIYA + SWIPE) -->
+    <!-- 1. TANISHUV (4 KATEGORIYA + BADOO SWIPE) -->
     <div id="view-home" style="display:none;">
       <div class="card">
         <h3 id="home-title"></h3>
@@ -461,11 +610,22 @@
       </div>
     </div>
 
-    <!-- 3. CHATLAR -->
+    <!-- 3. CHATLAR (BADOO USLUBIDA) -->
     <div id="view-chat" style="display:none;">
       <div class="card">
-        <h3 id="chat-title"></h3>
-        <p id="chat-sub"></p>
+        <div class="badoo-chat-header">
+          <h1 id="chat-title"></h1>
+          <button type="button" class="lang-pill" id="btn-sort-chats" onclick="toggleChatSort()"></button>
+        </div>
+
+        <div class="section-subhead" id="lbl-likes-sympathies"></div>
+        <div class="likes-strip" id="likes-sympathies-strip"></div>
+
+        <div class="section-subhead" id="lbl-messages-head"></div>
+        <div id="dialogs-list"></div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+        <p id="chat-partner-label" style="font-weight:700; color:var(--text);"></p>
         <div id="chat-messages"></div>
         <div class="field" style="margin-top:10px;">
           <input id="chat-input" />
@@ -495,7 +655,7 @@
   <!-- 5 TALI PASTKI MENYU -->
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" id="nav-home" onclick="switchTab('home')">
-      <span class="nav-icon">🏠</span><span id="nav-lbl-home">Uy</span>
+      <span class="nav-icon">🃏</span><span id="nav-lbl-home">Tanishuv</span>
     </button>
     <button type="button" class="nav-item" id="nav-likes" onclick="switchTab('likes')">
       <span class="nav-icon">❤️</span><span id="nav-lbl-likes">Layklar</span>
@@ -560,7 +720,7 @@
     const DEMO_PROFILES = [
       {
         id: "demo-1",
-        first_name: "Madina",
+        first_name: "Safia",
         last_name: "Karimova",
         age: 24,
         gender: "female",
@@ -573,41 +733,50 @@
         profile_video_url: null,
         is_verified: true,
         is_premium: true,
-        is_closed: false
+        is_closed: false,
+        online: true,
+        starred: false,
+        lastMessage: "Ok"
       },
       {
         id: "demo-2",
-        first_name: "Azizbek",
-        last_name: "Toshmatov",
-        age: 27,
-        gender: "male",
+        first_name: "Alina",
+        last_name: "Toshmatova",
+        age: 25,
+        gender: "female",
         live_region: "Toshkent shahri",
         live_district: "Chilonzor",
         goals: ["friends", "language"],
-        interests: "Sport, avtomobillar, ingliz tili",
-        bio: "Yangi do'stlar va til amaliyoti uchun ochiqman.",
-        photos: ["https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=800"],
+        interests: "Sport, kino, til o'rganish",
+        bio: "Yangi tanishuvlar va suhbat uchun ochiqman.",
+        photos: ["https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800"],
         profile_video_url: null,
         is_verified: true,
         is_premium: false,
-        is_closed: false
+        is_closed: false,
+        online: false,
+        starred: false,
+        lastMessage: "Qalaysiz?"
       },
       {
         id: "demo-3",
-        first_name: "Nilufar",
+        first_name: "Gulchehra",
         last_name: "Rustamova",
         age: 23,
         gender: "female",
         live_region: "Samarqand viloyati",
         live_district: "Samarqand shahri",
-        goals: ["love", "friends"],
-        interests: "Foto, musiqa, tabiat",
+        goals: ["love", "family"],
+        interests: "Foto, musiqa, sayohat",
         bio: "Yopiq profil — faqat o'zaro yoqtirishdan keyin ko'rinadi.",
-        photos: ["https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800"],
+        photos: ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800"],
         profile_video_url: null,
         is_verified: false,
         is_premium: false,
-        is_closed: true
+        is_closed: true,
+        online: false,
+        starred: true,
+        lastMessage: "Salom!"
       }
     ];
 
@@ -640,6 +809,7 @@
         weight: "Vazni (kg)",
         weightPh: "70",
         goals: "Saytga kirish maqsadi (4 tadan 2 tasini tanlang)",
+        goalPrefix: "Maqsadi:",
         goalLabels: {
           family: "Oila qurish",
           love: "Sevgisini topish",
@@ -671,7 +841,7 @@
         saving: "Saqlanmoqda...",
         savedOk: "Anketa muvaffaqiyatli saqlandi!",
         errPrefix: "Xatolik: ",
-        nav: { home: "Uy", likes: "Layklar", chat: "Chat", profile: "Profil", settings: "Sozlamalar" },
+        nav: { home: "Tanishuv", likes: "Layklar", chat: "Chat", profile: "Profil", settings: "Sozlamalar" },
         homeTitle: "Yo'nalishni tanlang",
         noMoreCards: "Bu yo'nalishda hozircha boshqa anketalar tugadi.",
         matchText: "Moslik",
@@ -680,14 +850,16 @@
         btnPass: "O'tkazish",
         btnLike: "❤️ Layk",
         btnSuper: "⭐ Super",
-        quickMsgPh: "Xabar yozing...",
-        quickMsgSend: "Yuborish",
-        quickMsgSent: "Xabar yuborildi:",
         btnReport: "🚩 Shikoyat / Blok",
         likesTitle: "Layklar va tanlovlar",
         noLikes: "Hozircha layklar tarixi bo'sh.",
-        chatTitle: "Muloqot",
-        chatSub: "Tanishuv uchun qisqa xabar yuboring.",
+        chatTitle: "Chatlar",
+        sortBtn: "⇅ Saralash",
+        likesSympathies: "Layklar va simpatiyalar",
+        likesBubbleLabel: "Layklar",
+        messagesHead: "Xabarlar",
+        chatPartnerPrefix: "Suhbatdosh:",
+        chatNoPartner: "Suhbatni boshlash uchun pastdagi ro'yxatdan foydalanuvchini tanlang.",
         chatPlaceholder: "Xabar yozing...",
         btnSendMsg: "Yuborish",
         editProfile: "Anketani tahrirlash",
@@ -724,6 +896,7 @@
         weight: "Вес (кг)",
         weightPh: "70",
         goals: "Цель регистрации (выберите 2 из 4)",
+        goalPrefix: "Цель:",
         goalLabels: {
           family: "Создание семьи",
           love: "Поиск любви",
@@ -755,7 +928,7 @@
         saving: "Сохранение...",
         savedOk: "Анкета успешно сохранена!",
         errPrefix: "Ошибка: ",
-        nav: { home: "Главная", likes: "Лайки", chat: "Чат", profile: "Профиль", settings: "Настройки" },
+        nav: { home: "Знакомства", likes: "Лайки", chat: "Чаты", profile: "Профиль", settings: "Настройки" },
         homeTitle: "Выберите цель",
         noMoreCards: "В этой категории пока нет других анкет.",
         matchText: "Совпадение",
@@ -764,14 +937,16 @@
         btnPass: "Пропуск",
         btnLike: "❤️ Лайк",
         btnSuper: "⭐ Супер",
-        quickMsgPh: "Напишите сообщение...",
-        quickMsgSend: "Отправить",
-        quickMsgSent: "Сообщение отправлено:",
         btnReport: "🚩 Жалоба / Блок",
         likesTitle: "Лайки и оценки",
         noLikes: "История лайков пока пуста.",
-        chatTitle: "Сообщения",
-        chatSub: "Отправьте короткое сообщение для знакомства.",
+        chatTitle: "Чаты",
+        sortBtn: "⇅ Сортировать",
+        likesSympathies: "Лайки и симпатии",
+        likesBubbleLabel: "Лайки",
+        messagesHead: "Сообщения",
+        chatPartnerPrefix: "Собеседник:",
+        chatNoPartner: "Выберите собеседника в списке ниже.",
         chatPlaceholder: "Введите сообщение...",
         btnSendMsg: "Отправить",
         editProfile: "Редактировать анкету",
@@ -785,7 +960,9 @@
     let currentLang = "uz";
     let currentTab = "home";
     let currentCategory = "family";
+    let sortStarredFirst = false;
     let candidates = [];
+    let dialogs = [...DEMO_PROFILES];
     let cardIndex = 0;
     let photoSlideIndex = 0;
     let selectedGoals = [];
@@ -795,8 +972,12 @@
     let selfieBlob = null;
     let isVerifiedSelfie = false;
     let myUser = null;
+    let activeChatPartner = DEMO_PROFILES[0];
     let likesLog = [];
-    let chatLog = [];
+    let chatLog = [
+      { partnerId: "demo-1", toName: "Safia", text: "Ok" },
+      { partnerId: "demo-2", toName: "Alina", text: "Qalaysiz?" }
+    ];
 
     function refillSelect(selectEl, options, prevValue) {
       selectEl.innerHTML = "";
@@ -902,7 +1083,9 @@
 
       document.getElementById("likes-title").textContent = t.likesTitle;
       document.getElementById("chat-title").textContent = t.chatTitle;
-      document.getElementById("chat-sub").textContent = t.chatSub;
+      document.getElementById("btn-sort-chats").textContent = t.sortBtn;
+      document.getElementById("lbl-likes-sympathies").textContent = t.likesSympathies;
+      document.getElementById("lbl-messages-head").textContent = t.messagesHead;
       document.getElementById("chat-input").placeholder = t.chatPlaceholder;
       document.getElementById("btn-send-msg").textContent = t.btnSendMsg;
       document.getElementById("btn-edit-profile").textContent = t.editProfile;
@@ -1140,6 +1323,16 @@
       renderSwipeCard();
     }
 
+    function formatGoalBadges(goals) {
+      const t = I18N[currentLang];
+      const list = (goals && goals.length) ? goals : [currentCategory];
+      const tags = list.map((g) => `<span class="goal-tag">${t.goalLabels[g] || g}</span>`).join("");
+      return `
+        <div style="font-size:13.5px; font-weight:700; color:#fff; margin-bottom:2px;">🎯 ${t.goalPrefix}</div>
+        <div class="goal-pill-row">${tags}</div>
+      `;
+    }
+
     function renderSwipeCard() {
       const t = I18N[currentLang];
       const area = document.getElementById("swipe-area");
@@ -1157,7 +1350,7 @@
       let mediaHtml = "";
       if (isClosedProtected) {
         mediaHtml = `
-          <div style="padding:24px; text-align:center; color:#fff;">
+          <div style="padding:28px; text-align:center; color:#fff;">
             <h3>${t.closedTitle}</h3>
             <p style="color:#e5e7eb;">${t.closedDesc}</p>
           </div>
@@ -1178,32 +1371,34 @@
       ` : "";
 
       area.innerHTML = `
-        <div class="swipe-card">
-          <div class="media-stage">
+        <div class="badoo-card">
+          <div class="badoo-photo-wrap">
             <span class="match-badge">${t.matchText}: ${matchPct}%</span>
             ${mediaHtml}
+            <div class="badoo-gradient"></div>
             ${switchButtons}
-          </div>
-          <div class="profile-body">
-            <div class="profile-name-row">
-              <h3>${p.first_name}, ${p.age}</h3>
-              ${p.is_verified ? `<span class="verified-tick">✓</span>` : ""}
-              ${p.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
+            <div class="badoo-overlay-info">
+              <div class="profile-name-row">
+                <h2>${p.first_name}, ${p.age}</h2>
+                ${p.is_verified ? `<span class="verified-tick">✓</span>` : ""}
+                ${p.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
+              </div>
+              <p>📍 ${p.live_region || ""} ${p.live_district ? "• " + p.live_district : ""}</p>
+              ${formatGoalBadges(p.goals)}
             </div>
-            <p>📍 ${p.live_region || ""} ${p.live_district ? "• " + p.live_district : ""}</p>
+          </div>
+
+          <div class="badoo-details-box">
             ${!isClosedProtected && p.interests ? `<p>✨ ${p.interests}</p>` : ""}
             ${!isClosedProtected && p.bio ? `<p>${p.bio}</p>` : ""}
           </div>
+
           <div class="swipe-actions">
             <button type="button" class="act-btn btn-pass" onclick="handleSwipe('pass')">${t.btnPass}</button>
             <button type="button" class="act-btn btn-like" onclick="handleSwipe('like')">${t.btnLike}</button>
             <button type="button" class="act-btn btn-super" onclick="handleSwipe('superlike')">${t.btnSuper}</button>
+            <button type="button" class="act-btn btn-chat-icon" onclick="openChatWithCurrent()" aria-label="Chat">💬</button>
           </div>
-          <div class="quick-msg-row">
-            <input type="text" id="quick-msg-input" class="quick-msg-input" placeholder="${t.quickMsgPh}" />
-            <button type="button" class="quick-msg-btn" onclick="sendQuickMessage()">${t.quickMsgSend}</button>
-          </div>
-          <div id="quick-msg-feedback" style="padding:0 14px 10px; font-size:14px; color:#0369a1; font-weight:700;"></div>
           <div style="padding:0 14px 14px;">
             <button type="button" class="btn btn-danger" onclick="reportTarget()">${t.btnReport}</button>
           </div>
@@ -1211,18 +1406,22 @@
       `;
     }
 
-    function sendQuickMessage() {
-      const t = I18N[currentLang];
+    function openChatWithCurrent() {
       const p = candidates[cardIndex];
-      const inp = document.getElementById("quick-msg-input");
-      const fb = document.getElementById("quick-msg-feedback");
-      if (!p || !inp) return;
-      const text = inp.value.trim();
-      if (!text) return;
-      chatLog.push(`${p.first_name}: ${text}`);
-      inp.value = "";
-      if (fb) {
-        fb.textContent = `${t.quickMsgSent} "${text}"`;
+      if (!p) return;
+      ensureDialogExists(p);
+      activeChatPartner = p;
+      switchTab("chat");
+    }
+
+    function ensureDialogExists(profile) {
+      if (!dialogs.some((d) => d.id === profile.id)) {
+        dialogs.unshift({
+          ...profile,
+          online: true,
+          starred: false,
+          lastMessage: profile.bio || "..."
+        });
       }
     }
 
@@ -1245,6 +1444,9 @@
       const p = candidates[cardIndex];
       if (!p) return;
       likesLog.unshift({ targetId: p.id, name: `${p.first_name}, ${p.age}`, action });
+      if (action === "like" || action === "superlike") {
+        ensureDialogExists(p);
+      }
 
       if (myUser?.id && !String(p.id).startsWith("demo-")) {
         try {
@@ -1293,20 +1495,98 @@
       `).join("");
     }
 
+    function toggleChatSort() {
+      sortStarredFirst = !sortStarredFirst;
+      renderChat();
+    }
+
+    function toggleDialogStar(id, ev) {
+      ev.stopPropagation();
+      const d = dialogs.find((x) => x.id === id);
+      if (d) {
+        d.starred = !d.starred;
+        renderChat();
+      }
+    }
+
+    function selectDialogPartner(id) {
+      const d = dialogs.find((x) => x.id === id);
+      if (d) {
+        activeChatPartner = d;
+        renderChat();
+      }
+    }
+
     function renderChat() {
-      const box = document.getElementById("chat-messages");
-      if (!chatLog.length) {
-        box.innerHTML = `<p>...</p>`;
+      const t = I18N[currentLang];
+      const strip = document.getElementById("likes-sympathies-strip");
+      const firstPhoto = DEMO_PROFILES[0].photos[0];
+      const countVal = Math.max(2, likesLog.length);
+
+      strip.innerHTML = `
+        <div class="like-bubble-wrap" onclick="switchTab('likes')">
+          <div class="like-bubble">
+            <img src="${firstPhoto}" alt="Likes" />
+            <span class="like-count-pill">❤️ ${countVal}</span>
+          </div>
+          <span class="like-bubble-label">${t.likesBubbleLabel}</span>
+        </div>
+        <div class="like-bubble-wrap" onclick="switchTab('home')"><div class="like-bubble empty"></div></div>
+        <div class="like-bubble-wrap" onclick="switchTab('home')"><div class="like-bubble empty"></div></div>
+        <div class="like-bubble-wrap" onclick="switchTab('home')"><div class="like-bubble empty"></div></div>
+      `;
+
+      const ordered = [...dialogs];
+      if (sortStarredFirst) {
+        ordered.sort((a, b) => Number(Boolean(b.starred)) - Number(Boolean(a.starred)));
+      }
+
+      const dlgBox = document.getElementById("dialogs-list");
+      dlgBox.innerHTML = ordered.map((d) => {
+        const av = (d.photos && d.photos[0]) || firstPhoto;
+        return `
+          <div class="msg-list-row" onclick="selectDialogPartner('${d.id}')">
+            <div class="msg-avatar-box">
+              <img src="${av}" alt="${d.first_name}" />
+              ${d.online ? `<span class="online-dot"></span>` : ""}
+            </div>
+            <div class="msg-text-col">
+              <div class="msg-name-line">${d.first_name}</div>
+              <div class="msg-preview-line">${d.lastMessage || "..."}</div>
+            </div>
+            <button type="button" class="star-btn" onclick="toggleDialogStar('${d.id}', event)">${d.starred ? "★" : "☆"}</button>
+          </div>
+        `;
+      }).join("");
+
+      const partnerEl = document.getElementById("chat-partner-label");
+      const msgBox = document.getElementById("chat-messages");
+      partnerEl.textContent = activeChatPartner
+        ? `${t.chatPartnerPrefix} ${activeChatPartner.first_name}, ${activeChatPartner.age}`
+        : t.chatNoPartner;
+
+      const filteredMsgs = activeChatPartner
+        ? chatLog.filter((m) => m.partnerId === activeChatPartner.id)
+        : [];
+
+      if (!filteredMsgs.length) {
+        msgBox.innerHTML = `<p>...</p>`;
         return;
       }
-      box.innerHTML = chatLog.map((m) => `<div class="list-item">${m}</div>`).join("");
+      msgBox.innerHTML = filteredMsgs.map((m) => `
+        <div class="list-item"><strong>${m.toName}:</strong> ${m.text}</div>
+      `).join("");
     }
 
     function sendDemoMessage() {
       const inp = document.getElementById("chat-input");
       const text = inp.value.trim();
       if (!text) return;
-      chatLog.push(text);
+      const partner = activeChatPartner || dialogs[0];
+      activeChatPartner = partner;
+      chatLog.push({ partnerId: partner.id, toName: partner.first_name, text });
+      const dlg = dialogs.find((d) => d.id === partner.id);
+      if (dlg) dlg.lastMessage = text;
       inp.value = "";
       renderChat();
     }
