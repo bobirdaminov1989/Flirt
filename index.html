@@ -587,12 +587,28 @@
     .profile-kv { padding: 9px 0; border-bottom: 1px solid #e6f4ef; font-size: 14.5px; line-height: 1.45; }
     .profile-kv:last-child { border-bottom: none; }
 
-    .admin-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .admin-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .admin-tab-btn {
       padding: 10px 8px; border-radius: 12px; border: 1px solid var(--border);
       background: #f8fdfb; color: var(--text); font-size: 13.5px; font-weight: 800; cursor: pointer;
     }
     .admin-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .admin-toolbar { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .admin-filter-input, .admin-filter-select {
+      padding: 9px 11px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #f8fdfb; font-size: 13.5px;
+    }
+    .admin-stats-strip {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; font-size: 12px; font-weight: 800;
+    }
+    .admin-stat-chip {
+      background: #f0fdfa; border: 1px solid var(--border); color: var(--primary-dark);
+      padding: 4px 9px; border-radius: 999px;
+    }
+    .risk-badge-warn {
+      display: inline-block; background: #fef3c7; color: #92400e;
+      padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; margin-left: 4px;
+    }
     .mini-action-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
     .sm-btn {
       padding: 8px 11px; border-radius: 10px; border: none; font-size: 12.5px; font-weight: 700; cursor: pointer;
@@ -617,7 +633,7 @@
     }
     .status-msg {
       margin-top: 10px; padding: 12px 14px; border-radius: 12px;
-      font-size: 14.5px; display: none; line-height: 1.45;
+      font-size: 14.5px; display: none; line-height: 1.45; white-space: pre-line;
     }
     .status-ok { display: block; background: #dcfce7; color: #166534; }
     .status-err { display: block; background: #fee2e2; color: #991b1b; }
@@ -948,6 +964,16 @@
           <button type="button" class="admin-tab-btn" id="atab-payments" onclick="setAdminTab('payments')"></button>
           <button type="button" class="admin-tab-btn" id="atab-users" onclick="setAdminTab('users')"></button>
         </div>
+        <div class="admin-toolbar">
+          <input id="admin-search-input" class="admin-filter-input" oninput="renderAdminPanel()" />
+          <select id="admin-status-filter" class="admin-filter-select" onchange="renderAdminPanel()">
+            <option value="all">Barchasi</option>
+            <option value="pending">Kutilmoqda</option>
+            <option value="approved">Tasdiqlangan</option>
+            <option value="blocked">Bloklangan</option>
+          </select>
+        </div>
+        <div class="admin-stats-strip" id="admin-stats-strip"></div>
         <div id="admin-list-body"></div>
       </div>
     </div>
@@ -1101,6 +1127,7 @@
     function isUserApprovedForApp() {
       if (isCurrentUserAdmin()) return true;
       if (!myUser) return true;
+      if (myUser.is_blocked) return false;
       if (myUser.is_approved === false || myUser.approval_status === "pending") {
         return false;
       }
@@ -1195,6 +1222,7 @@
         is_premium: true,
         is_closed: false,
         is_approved: true,
+        approval_status: "approved",
         mutualMatch: true,
         online: true,
         lastSeen: "Bugun, 20:54",
@@ -1234,6 +1262,7 @@
         is_premium: false,
         is_closed: false,
         is_approved: true,
+        approval_status: "approved",
         mutualMatch: false,
         online: false,
         lastSeen: "Bugun, 19:40",
@@ -1270,6 +1299,7 @@
         is_premium: false,
         is_closed: true,
         is_approved: true,
+        approval_status: "approved",
         mutualMatch: false,
         online: true,
         lastSeen: "Bugun, 21:01",
@@ -1306,6 +1336,7 @@
         is_premium: false,
         is_closed: false,
         is_approved: true,
+        approval_status: "approved",
         mutualMatch: false,
         online: false,
         lastSeen: "Kecha, 22:15",
@@ -1389,6 +1420,10 @@
         savedOk: "Anketa Supabase bazasiga saqlandi! Admin tasdiqlagach saytdan to'liq foydalanasiz.",
         savedLocalFallback: "Bazada ruxsat cheklovi borligi sababli anketa qurilmaga saqlandi (admin tasdiqlashi kutilmoqda).",
         errPrefix: "Xatolik: ",
+        spamInvalidAge: "Yosh 18 dan 99 gacha bo'lishi kerak.",
+        spamInvalidName: "Ism va familiyani kamida 2 harfdan iborat haqiqiy ko'rinishda kiriting.",
+        spamDetectedText: "Matnda spam/havola yoki takrorlanuvchi belgilar aniqlandi. Iltimos, to'g'ri ma'lumot kiriting.",
+        spamNeedPhotoOrSelfie: "Soxta anketalarning oldini olish uchun kamida 1 ta rasm yoki yuz verifikatsiyasi (selfie) qo'shing.",
         pendingBannerText: "⏳ Arizangiz yuborildi. Admin tasdiqlagach sayt va tanishuv funksiyalaridan foydalana olasiz.",
         pendingActionAlert: "Arizangiz hali admin tomonidan tasdiqlanmagan. Tasdiqlangach foydalana olasiz!",
         approvalBadgePending: "⏳ Tasdiqlash kutilmoqda",
@@ -1499,12 +1534,14 @@
         atabReports: "Shikoyatlar",
         atabPayments: "To'lovlar",
         atabUsers: "Foydalanuvchilar",
+        adminSearchPh: "Ism, viloyat yoki ID bo'yicha qidirish...",
         adminApproveUserBtn: "✓ Tasdiqlash (Saytga kirish)",
         adminBlockBtn: "Bloklash",
         adminCloseBtn: "Yopish",
         adminUnblockBtn: "Blokdan chiqarish",
         adminApproveBtn: "Tasdiqlash",
         adminRejectBtn: "Rad etish",
+        adminRiskFlag: "⚠️ Tekshiruv",
         notifTitle: "🔔 Bildirishnomalar",
         noNotifs: "Hozircha bildirishnomalar yo'q.",
         notifMsgText: (name, txt) => `💬 ${name}: ${txt}`,
@@ -1585,6 +1622,10 @@
         savedOk: "Анкета сохранена в базу Supabase! После подтверждения админом откроется доступ к сайту.",
         savedLocalFallback: "Из-за ограничения прав в базе анкета сохранена локально (ожидает подтверждения админа).",
         errPrefix: "Ошибка: ",
+        spamInvalidAge: "Возраст должен быть от 18 до 99 лет.",
+        spamInvalidName: "Введите корректные имя и фамилию (не менее 2 букв).",
+        spamDetectedText: "Обнаружены признаки спама, ссылки или повторяющиеся символы. Укажите корректные данные.",
+        spamNeedPhotoOrSelfie: "Для защиты от фейков добавьте хотя бы 1 фото или пройдите проверку лица (селфи).",
         pendingBannerText: "⏳ Ваша заявка отправлена. После подтверждения админом вы сможете пользоваться сайтом.",
         pendingActionAlert: "Ваша заявка ещё не подтверждена администратором. Дождитесь одобрения!",
         approvalBadgePending: "⏳ Ожидает одобрения",
@@ -1695,12 +1736,14 @@
         atabReports: "Жалобы",
         atabPayments: "Платежи",
         atabUsers: "Пользователи",
+        adminSearchPh: "Поиск по имени, области или ID...",
         adminApproveUserBtn: "✓ Одобрить (Доступ к сайту)",
         adminBlockBtn: "Заблокировать",
         adminCloseBtn: "Закрыть",
         adminUnblockBtn: "Разблокировать",
         adminApproveBtn: "Подтвердить",
         adminRejectBtn: "Отклонить",
+        adminRiskFlag: "⚠️ Проверка",
         notifTitle: "🔔 Уведомления",
         noNotifs: "Уведомлений пока нет.",
         notifMsgText: (name, txt) => `💬 ${name}: ${txt}`,
@@ -1708,6 +1751,38 @@
         notifOpenChatBtn: "💬 Написать"
       }
     };
+
+    function hasSpamOrSuspiciousPattern(text) {
+      if (!text) return false;
+      const clean = String(text).trim();
+      if (!clean) return false;
+      if (/(https?:\/\/|t\.me\/|telegram\.me\/|www\.|@bot\b)/i.test(clean)) return true;
+      if (/(.)\1{5,}/.test(clean)) return true;
+      if (/\b(kazino|casino|stavka|kredit|pul yutish|18\+|eskort|escort)\b/i.test(clean)) return true;
+      return false;
+    }
+
+    function evaluateProfileAntiSpam({ firstName, lastName, age, bio, interests, hasPhoto, hasSelfie }) {
+      const t = I18N[currentLang];
+      const f = (firstName || "").trim();
+      const l = (lastName || "").trim();
+      const numAge = Number(age);
+
+      if (!Number.isFinite(numAge) || numAge < 18 || numAge > 99) {
+        return { ok: false, message: t.spamInvalidAge, risk: true };
+      }
+      if (f.length < 2 || l.length < 2 || /(.)\1{3,}/.test(f) || /(.)\1{3,}/.test(l)) {
+        return { ok: false, message: t.spamInvalidName, risk: true };
+      }
+      if (hasSpamOrSuspiciousPattern(f) || hasSpamOrSuspiciousPattern(l) || hasSpamOrSuspiciousPattern(bio) || hasSpamOrSuspiciousPattern(interests)) {
+        return { ok: false, message: t.spamDetectedText, risk: true };
+      }
+      if (!hasPhoto && !hasSelfie) {
+        return { ok: false, message: t.spamNeedPhotoOrSelfie, risk: true };
+      }
+      const hasRiskFlag = !(hasPhoto && hasSelfie);
+      return { ok: true, risk: hasRiskFlag };
+    }
 
     function formatNowTime() {
       const now = new Date();
@@ -1848,9 +1923,6 @@
     ];
     let adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false, is_approved: true }));
 
-    // =========================================================================
-    // REALTIME OBUNA: YANGI XABARLAR VA MATCHLARNI JONLI QABUL QILISH
-    // =========================================================================
     function subscribeRealtimeEvents() {
       if (realtimeChannel) {
         try { sb.removeChannel(realtimeChannel); } catch (_) {}
@@ -1943,23 +2015,20 @@
         .subscribe();
     }
 
-    // =========================================================================
-    // SUPABASE BAZADAN MA'LUMOTLARNI YUKLASH VA SINXRONLASH
-    // =========================================================================
     async function fetchAllProfilesFromDb() {
       try {
-        const { data, error } = await sb
-          .from("profiles")
-          .select("*")
-          .eq("is_blocked", false)
-          .limit(100);
+        const query = isCurrentUserAdmin()
+          ? sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(200)
+          : sb.from("profiles").select("*").eq("is_blocked", false).limit(100);
+
+        const { data, error } = await query;
         if (error) return [];
         const list = (data || []).map(normalizeDbProfile).filter(Boolean);
-        allDbProfiles = list;
+        allDbProfiles = list.filter((u) => !u.is_blocked);
         if (isCurrentUserAdmin()) {
           adminUsers = list.map((u) => ({ ...u, blocked: Boolean(u.is_blocked) }));
         }
-        return list;
+        return allDbProfiles;
       } catch (_) {
         return [];
       }
@@ -2000,7 +2069,6 @@
             });
           } else if (m.status === "pending") {
             if (!isUserOne) {
-              // Boshqa foydalanuvchi sizga layk bosgan
               nextIncoming.push({
                 id: partnerProfile.id,
                 matchId: m.id,
@@ -2010,7 +2078,6 @@
                 time: timeLabel
               });
             } else {
-              // Siz yuborgan layk/so'rov
               nextSentLikes.push({
                 targetId: partnerProfile.id,
                 matchId: m.id,
@@ -2172,9 +2239,6 @@
       return matchMapByPartnerId[partnerId] || null;
     }
 
-    // =========================================================================
-    // 1-BAND: PREMIUM 1 OYDA 5 MARTAGACHA VIDEO O'CHIRISH / YANGISINI QO'YISH
-    // =========================================================================
     function getNormalizedVideoQuota(userObj, now = Date.now()) {
       const u = userObj || {};
       let count = Number(u.video_replacements_count || 0);
@@ -2302,9 +2366,6 @@
       `;
     }
 
-    // =========================================================================
-    // 2-BAND: PREMIUM ANKETALARNI TEPADA KETMA-KETLIK BILAN SARALASH
-    // =========================================================================
     function sortProfilesByPremiumQueue(list) {
       return [...list].sort((a, b) => {
         const premA = a.is_premium ? 1 : 0;
@@ -3161,6 +3222,8 @@
       document.getElementById("atab-reports").textContent = t.atabReports;
       document.getElementById("atab-payments").textContent = t.atabPayments;
       document.getElementById("atab-users").textContent = t.atabUsers;
+      const admSearch = document.getElementById("admin-search-input");
+      if (admSearch) admSearch.placeholder = t.adminSearchPh;
 
       refillSelect(document.getElementById("gender"), t.genderOpts, document.getElementById("gender").value);
       refillSelect(document.getElementById("marital_status"), t.maritalOpts, document.getElementById("marital_status").value);
@@ -3400,7 +3463,7 @@
       const existingIdx = adminUsers.findIndex((u) => u.id === userObj.id || (userObj.telegram_id && u.telegram_id === userObj.telegram_id));
       const entry = {
         ...userObj,
-        blocked: false,
+        blocked: Boolean(userObj.is_blocked),
         is_approved: Boolean(userObj.is_approved)
       };
       if (existingIdx !== -1) {
@@ -3413,6 +3476,31 @@
     async function submitRegistration(e) {
       e.preventDefault();
       const t = I18N[currentLang];
+
+      const firstNameVal = document.getElementById("first_name").value.trim();
+      const lastNameVal = document.getElementById("last_name").value.trim();
+      const ageVal = Number(document.getElementById("age").value);
+      const bioVal = document.getElementById("bio").value.trim();
+      const interestsVal = document.getElementById("interests").value.trim();
+
+      const hasAnyPhoto = photoFiles.length > 0 || uploadedPhotoUrls.length > 0 || Boolean(myUser?.photos?.length);
+      const hasAnySelfie = isVerifiedSelfie || Boolean(selfieBlob) || Boolean(myUser?.is_verified);
+
+      const antiSpam = evaluateProfileAntiSpam({
+        firstName: firstNameVal,
+        lastName: lastNameVal,
+        age: ageVal,
+        bio: bioVal,
+        interests: interestsVal,
+        hasPhoto: hasAnyPhoto,
+        hasSelfie: hasAnySelfie
+      });
+
+      if (!antiSpam.ok) {
+        showStatus(antiSpam.message, false);
+        return;
+      }
+
       try {
         showStatus(t.saving, true);
         const tgUserId = tg?.initDataUnsafe?.user?.id || Number(localStorage.getItem("flirt_demo_tg_id") || (700000000 + Math.floor(Math.random() * 999999)));
@@ -3482,9 +3570,9 @@
         const payload = {
           telegram_id: tgUserId,
           lang: currentLang,
-          first_name: document.getElementById("first_name").value.trim(),
-          last_name: document.getElementById("last_name").value.trim(),
-          age: Number(document.getElementById("age").value),
+          first_name: firstNameVal,
+          last_name: lastNameVal,
+          age: ageVal,
           gender: document.getElementById("gender").value,
           marital_status: document.getElementById("marital_status").value,
           was_married: document.getElementById("was_married").value,
@@ -3498,8 +3586,8 @@
           height_cm: Number(document.getElementById("height_cm").value) || null,
           weight_kg: Number(document.getElementById("weight_kg").value) || null,
           goals: selectedGoals.length ? selectedGoals : ["love"],
-          interests: document.getElementById("interests").value.trim(),
-          bio: document.getElementById("bio").value.trim(),
+          interests: interestsVal,
+          bio: bioVal,
           photos: finalPhotos,
           profile_video_url: videoUrl,
           video_replacements_count: nextVideoReplacementsCount,
@@ -3522,7 +3610,7 @@
           .single();
 
         if (error) {
-          myUser = { ...(myUser || {}), ...payload, id: myUser?.id || `local-${tgUserId}` };
+          myUser = { ...(myUser || {}), ...payload, id: myUser?.id || `local-${tgUserId}`, needs_review: antiSpam.risk };
           localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
           registerUserInAdminQueue(myUser);
           syncApprovalBanner();
@@ -3533,6 +3621,7 @@
 
         myUser = {
           ...normalizeDbProfile(data),
+          needs_review: antiSpam.risk,
           video_replacements_count: data.video_replacements_count ?? nextVideoReplacementsCount,
           video_quota_reset_at: data.video_quota_reset_at ?? nextVideoQuotaResetAt,
           premium_priority_order: data.premium_priority_order ?? payload.premium_priority_order,
@@ -3583,7 +3672,7 @@
       const selDist = document.getElementById("search-district")?.value || "__ALL__";
 
       const merged = [...filteredDb, ...DEMO_PROFILES].filter((u) => {
-        const notBlocked = !blockedUsersList.some((b) => b.id === u.id);
+        const notBlocked = !blockedUsersList.some((b) => b.id === u.id) && !u.is_blocked;
         const regOk = selReg === "__ALL__" || !u.live_region || u.live_region === selReg;
         const distOk = selDist === "__ALL__" || !u.live_district || u.live_district === selDist;
         return notBlocked && regOk && distOk;
@@ -3914,14 +4003,6 @@
         : `<p>${t.noLikes}</p>`;
 
       box.innerHTML = `${incomingHtml}<h3 style="margin-top:14px;">${t.likesTitle}</h3>${sentHtml}`;
-    }
-
-    function markMessagesReadForPartner(partnerId) {
-      chatLog.forEach((m) => {
-        if (m.partnerId === partnerId && m.sender === "mine") {
-          m.readByPartner = true;
-        }
-      });
     }
 
     function toggleChatSort() {
@@ -4623,13 +4704,6 @@
       if (!isCurrentUserAdmin()) return;
       const pay = adminPayments.find((p) => p.id === id);
       if (pay) pay.status = status;
-      if (status === "paid" && myUser) {
-        myUser.is_premium = true;
-        myUser.premium_activated_at = myUser.premium_activated_at || Date.now();
-        syncUserVideoQuotaState(myUser);
-        renderLimitBar();
-        renderSubscriptionComparison();
-      }
       renderAdminPanel();
     }
 
@@ -4639,142 +4713,233 @@
       if (u) {
         u.is_approved = true;
         u.approval_status = "approved";
+        u.blocked = false;
+        u.is_blocked = false;
       }
-      if (myUser && (myUser.id === id || (u?.telegram_id && myUser.telegram_id === u.telegram_id))) {
+      if (myUser && myUser.id === id) {
         myUser.is_approved = true;
         myUser.approval_status = "approved";
+        myUser.is_blocked = false;
         localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
-        syncApprovalBanner();
       }
-      if (u && isUuid(u.id)) {
+      if (isUuid(id)) {
         try {
-          await sb.from("profiles").update({ is_approved: true, approval_status: "approved" }).eq("id", u.id);
+          await sb.from("profiles").update({
+            is_approved: true,
+            approval_status: "approved",
+            is_blocked: false
+          }).eq("id", id);
         } catch (_) {}
       }
+      syncApprovalBanner();
       renderAdminPanel();
     }
 
-    async function toggleUserBlock(id) {
+    async function toggleUserBlock(id, shouldBlock) {
       if (!isCurrentUserAdmin()) return;
       const u = adminUsers.find((x) => x.id === id);
       if (u) {
-        const nextBlocked = !Boolean(u.blocked);
-        u.blocked = nextBlocked;
-        if (isUuid(u.id)) {
-          try {
-            await sb.from("profiles").update({ is_blocked: nextBlocked }).eq("id", u.id);
-          } catch (_) {}
-        }
+        u.blocked = shouldBlock;
+        u.is_blocked = shouldBlock;
+      }
+      if (myUser && myUser.id === id) {
+        myUser.is_blocked = shouldBlock;
+        localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
+      }
+      if (isUuid(id)) {
+        try {
+          await sb.from("profiles").update({ is_blocked: shouldBlock }).eq("id", id);
+        } catch (_) {}
       }
       renderAdminPanel();
     }
 
     function renderAdminPanel() {
-      const adminCard = document.getElementById("admin-panel-card");
+      const card = document.getElementById("admin-panel-card");
       if (!isCurrentUserAdmin()) {
-        if (adminCard) adminCard.style.display = "none";
+        if (card) card.style.display = "none";
         return;
       }
-      if (adminCard) adminCard.style.display = "block";
+      if (card) card.style.display = "block";
+
       const t = I18N[currentLang];
       const box = document.getElementById("admin-list-body");
-      if (!box) return;
+      const statsEl = document.getElementById("admin-stats-strip");
+      const query = (document.getElementById("admin-search-input")?.value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById("admin-status-filter")?.value || "all";
+
+      const pendingCount = adminUsers.filter((u) => !u.blocked && u.is_approved === false).length;
+      const blockedCount = adminUsers.filter((u) => Boolean(u.blocked || u.is_blocked)).length;
+      const approvedCount = adminUsers.filter((u) => !(u.blocked || u.is_blocked) && u.is_approved !== false).length;
+
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <span class="admin-stat-chip">Jami: ${adminUsers.length}</span>
+          <span class="admin-stat-chip">Kutilmoqda: ${pendingCount}</span>
+          <span class="admin-stat-chip">Tasdiqlangan: ${approvedCount}</span>
+          <span class="admin-stat-chip">Bloklangan: ${blockedCount}</span>
+        `;
+      }
 
       if (adminTab === "reports") {
-        box.innerHTML = adminReports.map((r) => `
+        const filteredReps = adminReports.filter((r) => {
+          const matchesQuery = !query || `${r.targetName} ${r.reason}`.toLowerCase().includes(query);
+          const matchesStatus = statusFilter === "all"
+            || (statusFilter === "pending" && r.status === "open")
+            || (statusFilter === "approved" && r.status === "approved")
+            || (statusFilter === "blocked" && r.status === "rejected");
+          return matchesQuery && matchesStatus;
+        });
+
+        box.innerHTML = filteredReps.map((r) => `
           <div class="list-item">
-            <strong>${r.targetName}</strong> — ${r.reason} (<em>${r.status}</em>)
+            <div><strong>${r.targetName}</strong> — ${r.reason}</div>
+            <small style="color:var(--muted);">Status: ${r.status}</small>
             <div class="mini-action-row">
-              <button type="button" class="sm-btn btn-danger" onclick="resolveReport('${r.id}', 'blocked')">${t.adminBlockBtn}</button>
-              <button type="button" class="sm-btn" style="background:#e6f7f4; color:var(--primary-dark);" onclick="resolveReport('${r.id}', 'dismissed')">${t.adminCloseBtn}</button>
+              <button type="button" class="sm-btn btn-primary" onclick="resolveReport('${r.id}', 'approved')">${t.adminApproveBtn}</button>
+              <button type="button" class="sm-btn btn-danger" onclick="resolveReport('${r.id}', 'rejected')">${t.adminRejectBtn}</button>
             </div>
           </div>
-        `).join("");
-      } else if (adminTab === "payments") {
-        box.innerHTML = adminPayments.map((p) => `
+        `).join("") || `<p>${t.noMoreCards}</p>`;
+        return;
+      }
+
+      if (adminTab === "payments") {
+        const filteredPays = adminPayments.filter((p) => {
+          const matchesQuery = !query || `${p.userName} ${p.plan} ${p.amount}`.toLowerCase().includes(query);
+          const matchesStatus = statusFilter === "all"
+            || (statusFilter === "approved" && String(p.status).includes("paid"))
+            || (statusFilter === "blocked" && p.status === "rejected");
+          return matchesQuery && matchesStatus;
+        });
+
+        box.innerHTML = filteredPays.map((p) => `
           <div class="list-item">
-            <strong>${p.userName}</strong> — ${p.plan.toUpperCase()} (${p.amount.toLocaleString()}) — <em>${p.status}</em>
+            <div><strong>${p.userName}</strong> — ${p.plan} (${p.amount} UZS)</div>
+            <small style="color:var(--muted);">Status: ${p.status}</small>
             <div class="mini-action-row">
-              <button type="button" class="sm-btn" style="background:#dcfce7; color:#166534;" onclick="resolvePayment('${p.id}', 'paid')">${t.adminApproveBtn}</button>
+              <button type="button" class="sm-btn btn-primary" onclick="resolvePayment('${p.id}', 'paid')">${t.adminApproveBtn}</button>
               <button type="button" class="sm-btn btn-danger" onclick="resolvePayment('${p.id}', 'rejected')">${t.adminRejectBtn}</button>
             </div>
           </div>
-        `).join("");
-      } else {
-        box.innerHTML = adminUsers.map((u) => {
-          const isApp = u.is_approved !== false;
-          return `
-            <div class="list-item">
-              <strong>${u.first_name}, ${u.age}</strong> — ${u.live_region || ""} (${isApp ? t.approvalBadgeApproved : t.approvalBadgePending}${u.blocked ? " · BLOCKED" : ""})
-              <div class="mini-action-row">
-                ${!isApp ? `<button type="button" class="sm-btn" style="background:#dcfce7; color:#166534;" onclick="approveUserAccess('${u.id}')">${t.adminApproveUserBtn}</button>` : ""}
-                <button type="button" class="sm-btn btn-danger" onclick="toggleUserBlock('${u.id}')">${u.blocked ? t.adminUnblockBtn : t.adminBlockBtn}</button>
+        `).join("") || `<p>${t.noMoreCards}</p>`;
+        return;
+      }
+
+      const filteredUsers = adminUsers.filter((u) => {
+        const isBlocked = Boolean(u.blocked || u.is_blocked);
+        const isPending = !isBlocked && u.is_approved === false;
+        const isApproved = !isBlocked && !isPending;
+
+        const matchesStatus = statusFilter === "all"
+          || (statusFilter === "pending" && isPending)
+          || (statusFilter === "approved" && isApproved)
+          || (statusFilter === "blocked" && isBlocked);
+
+        const hay = `${u.first_name || ""} ${u.last_name || ""} ${u.live_region || ""} ${u.id || ""} ${u.telegram_id || ""}`.toLowerCase();
+        const matchesQuery = !query || hay.includes(query);
+        return matchesStatus && matchesQuery;
+      });
+
+      box.innerHTML = filteredUsers.map((u) => {
+        const isBlocked = Boolean(u.blocked || u.is_blocked);
+        const isPending = !isBlocked && u.is_approved === false;
+        const av = u.photos?.[0] || DEMO_PROFILES[0].photos[0];
+        const safeName = `${u.first_name || ""}, ${u.age || ""}`.replace(/'/g, "\\'");
+        const riskCheck = evaluateProfileAntiSpam({
+          firstName: u.first_name,
+          lastName: u.last_name,
+          age: u.age,
+          bio: u.bio,
+          interests: u.interests,
+          hasPhoto: Boolean(u.photos?.length),
+          hasSelfie: Boolean(u.is_verified)
+        });
+
+        const statusBadge = isBlocked
+          ? `<span class="closed-pill">${t.adminBlockBtn}</span>`
+          : (isPending
+            ? `<span class="closed-pill">${t.approvalBadgePending}</span>`
+            : `<span class="goal-tag-dark">${t.approvalBadgeApproved}</span>`);
+
+        const riskBadge = !riskCheck.ok || riskCheck.risk
+          ? `<span class="risk-badge-warn">${t.adminRiskFlag}</span>`
+          : "";
+
+        return `
+          <div class="like-card-row">
+            <div class="like-card-left">
+              <img src="${av}" alt="${u.first_name}" class="like-person-avatar clickable" onclick="openLightbox(['${av}'], 0)" />
+              <div>
+                <div><strong>${u.first_name} ${u.last_name || ""}, ${u.age}</strong> ${statusBadge} ${riskBadge}</div>
+                <small style="color:var(--muted);">${u.live_region || "-"}, ${u.live_district || "-"}</small>
+                <div class="mini-action-row">
+                  <button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${u.id}', '${safeName}', '${av}', 'settings')">${t.profileBtnLabel}</button>
+                  ${isPending || isBlocked
+                    ? `<button type="button" class="sm-btn btn-primary" onclick="approveUserAccess('${u.id}')">${t.adminApproveUserBtn}</button>`
+                    : ""}
+                  ${isBlocked
+                    ? `<button type="button" class="sm-btn btn-secondary" onclick="toggleUserBlock('${u.id}', false)">${t.adminUnblockBtn}</button>`
+                    : `<button type="button" class="sm-btn btn-danger" onclick="toggleUserBlock('${u.id}', true)">${t.adminBlockBtn}</button>`}
+                </div>
               </div>
             </div>
-          `;
-        }).join("");
-      }
+          </div>
+        `;
+      }).join("") || `<p>${t.noMoreCards}</p>`;
     }
 
-    async function bootstrapUser() {
-      const localSaved = localStorage.getItem("flirt_saved_user");
-      if (localSaved) {
-        try {
-          const parsed = JSON.parse(localSaved);
-          if (parsed && isUuid(parsed.id)) {
-            myUser = normalizeDbProfile(parsed);
-            if (myUser?.is_premium) {
-              syncUserVideoQuotaState(myUser);
-            }
-            if (myUser?.photos?.length) uploadedPhotoUrls = [...myUser.photos];
-            registerUserInAdminQueue(myUser);
+    async function initApp() {
+      try {
+        const savedRaw = localStorage.getItem("flirt_saved_user");
+        if (savedRaw) {
+          myUser = JSON.parse(savedRaw);
+          if (myUser?.is_premium) {
+            syncUserVideoQuotaState(myUser);
           }
-        } catch (_) {}
-      }
+          if (myUser?.photos?.length) {
+            uploadedPhotoUrls = [...myUser.photos];
+          }
+          registerUserInAdminQueue(myUser);
+        }
+      } catch (_) {}
 
-      get24hUsage();
-      initRegions(false);
-      initSearchFilters();
-      setLang(myUser?.lang === "ru" ? "ru" : "uz");
-      switchTab("home");
-
-      const tgUserId = getActiveTelegramId();
-      if (tgUserId) {
+      const activeTgId = getActiveTelegramId();
+      if (activeTgId) {
         try {
-          const { data } = await sb
+          const { data: dbMe } = await sb
             .from("profiles")
             .select("*")
-            .eq("telegram_id", tgUserId)
+            .eq("telegram_id", activeTgId)
             .maybeSingle();
 
-          if (data) {
-            myUser = normalizeDbProfile(data);
-            if (myUser?.is_premium) {
+          if (dbMe) {
+            const normalizedMe = normalizeDbProfile(dbMe);
+            myUser = {
+              ...normalizedMe,
+              is_approved: dbMe.is_approved ?? myUser?.is_approved ?? true
+            };
+            if (myUser.is_premium) {
               syncUserVideoQuotaState(myUser);
             }
-            if (data.photos?.length) uploadedPhotoUrls = [...data.photos];
-            if (data.lang === "ru" || data.lang === "uz") {
-              setLang(data.lang);
+            if (myUser.photos?.length) {
+              uploadedPhotoUrls = [...myUser.photos];
             }
             localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
             registerUserInAdminQueue(myUser);
-            syncApprovalBanner();
-            syncBottomSettingsNav();
-            renderRegisterVideoQuotaBox();
-            renderLimitBar();
-            renderSubscriptionComparison();
           }
         } catch (_) {}
       }
 
-      subscribeRealtimeEvents();
+      setLang("uz");
       await fetchAllProfilesFromDb();
       await syncMatchesAndLikesFromDb();
       await loadProfileViewersFromDb();
-      if (currentTab === "home") await loadCandidates();
+      subscribeRealtimeEvents();
+      switchTab("home");
     }
 
-    bootstrapUser();
+    initApp();
   </script>
 </body>
 </html>
