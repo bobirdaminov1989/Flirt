@@ -19,7 +19,7 @@
       --accent-amber: #f59e0b;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 112px; font-size: 16px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 118px; font-size: 16px; }
     .container { max-width: 520px; margin: 0 auto; padding: 12px; }
 
     .topbar {
@@ -126,10 +126,37 @@
     .cat-sub-label { font-size: 10.5px; font-weight: 700; line-height: 1.15; text-align: center; }
 
     .limit-bar {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       background: #f0fdfa; border: 1px solid var(--border); border-radius: 12px;
       padding: 8px 12px; font-size: 12.5px; font-weight: 700; color: var(--primary-dark);
     }
+    .plan-mode-pill-free {
+      background: #e2e8f0; color: #334155; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    }
+    .plan-mode-pill-premium {
+      background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    }
+
+    .tier-comparison-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 12px 0; }
+    .tier-box {
+      border-radius: 16px; padding: 13px; border: 1.5px solid var(--border); background: #f8fdfb;
+    }
+    .tier-box.free-box { border-color: #cbd5e1; background: #f8fafc; }
+    .tier-box.premium-box { border-color: #f59e0b; background: #fffbeb; }
+    .tier-header-line {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-weight: 800; font-size: 15px; margin-bottom: 8px;
+    }
+    .tier-item-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 13.5px; padding: 5px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
+    }
+    .tier-item-row:last-child { border-bottom: none; }
+    .limit-chip {
+      font-weight: 800; font-size: 12.5px; padding: 3px 8px; border-radius: 8px;
+      background: #e2e8f0; color: #1e293b; white-space: nowrap;
+    }
+    .limit-chip.gold { background: #fde68a; color: #78350f; }
 
     .badoo-card {
       position: relative; border-radius: 24px; overflow: hidden;
@@ -330,7 +357,7 @@
       margin: auto; text-align: center; color: #64748b; font-size: 14px;
       background: #fff; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 14px 16px;
     }
-    .badoo-msg-row { display: flex; flex-direction: column; max-width: 78%; }
+    .badoo-msg-row { display: flex; flex-direction: column; max-width: 82%; }
     .badoo-msg-row.mine { align-self: flex-end; align-items: flex-end; }
     .badoo-msg-row.theirs { align-self: flex-start; align-items: flex-start; }
     .badoo-bubble {
@@ -351,9 +378,20 @@
       background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer;
     }
     .badoo-bubble audio { max-width: 210px; height: 36px; }
-    .badoo-msg-meta { font-size: 11px; color: #94a3b8; margin-top: 3px; padding: 0 4px; }
+    .badoo-msg-meta {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 11px; color: #64748b; margin-top: 3px; padding: 0 4px;
+    }
+    .tick-single { color: #64748b; font-weight: 700; }
+    .tick-read-blue { color: #0284c7; font-weight: 800; }
+    .msg-actions-inline { display: flex; gap: 6px; margin-top: 3px; padding: 0 4px; }
+    .msg-mini-act {
+      border: none; background: transparent; color: #64748b; font-size: 11.5px;
+      font-weight: 700; cursor: pointer; padding: 1px 4px;
+    }
+    .msg-mini-act:hover { color: var(--primary-dark); }
+    .msg-mini-act.del:hover { color: #dc2626; }
 
-    /* Pastki 5 ta menyu znachoklariga tegmasligi uchun yuqoriroq joylashtirildi */
     .badoo-dock-composer {
       position: fixed; left: 8px; right: 8px; bottom: 78px;
       background: #ffffff; border: 1.5px solid var(--border); border-radius: 18px;
@@ -362,6 +400,12 @@
     }
     .badoo-dock-composer.active { display: block; }
     .badoo-dock-inner { max-width: 504px; margin: 0 auto; }
+    .edit-banner-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      background: #f0fdfa; border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 10px; margin-bottom: 6px; font-size: 12.5px; font-weight: 700; color: var(--primary-dark);
+    }
+    .edit-banner-bar.show { display: flex; }
     .badoo-composer-row { display: flex; align-items: center; gap: 8px; }
     .badoo-plus-btn {
       width: 36px; height: 36px; border-radius: 999px; border: none;
@@ -761,7 +805,6 @@
         <button type="button" class="btn btn-secondary" id="btn-profile-back" onclick="switchTab('home')"></button>
       </div>
 
-      <!-- Boshqa foydalanuvchining to'liq profil bo'limi -->
       <div class="card" id="other-user-profile-card" style="display:none;">
         <div class="screen-header-bar">
           <h3 id="other-profile-heading" style="margin:0;"></h3>
@@ -786,7 +829,7 @@
           <h3 id="settings-title" style="margin:0;"></h3>
           <button type="button" class="screen-back-btn" id="btn-settings-back" onclick="switchTab('home')"></button>
         </div>
-        <p id="settings-info"></p>
+        <div id="subscription-comparison-box"></div>
         <button type="button" class="btn btn-secondary" id="btn-toggle-closed" onclick="toggleClosedMode()"></button>
         <button type="button" class="btn btn-primary" style="margin-top:8px;" id="btn-buy-premium" onclick="requestPremium()"></button>
         <div id="settings-status" class="status-msg"></div>
@@ -807,6 +850,10 @@
   <!-- YOZISH PANELI -->
   <div class="badoo-dock-composer" id="badoo-dock-composer">
     <div class="badoo-dock-inner">
+      <div class="edit-banner-bar" id="edit-banner-bar">
+        <span id="edit-banner-text"></span>
+        <button type="button" class="screen-back-btn" onclick="cancelEditMessage()">✕</button>
+      </div>
       <div class="badoo-composer-row">
         <button type="button" class="badoo-plus-btn" onclick="toggleMediaDrawer()" aria-label="Media">+</button>
         <input id="chat-input" class="badoo-input-pill" onkeydown="onChatInputKey(event)" />
@@ -1113,7 +1160,7 @@
         heightPh: "175",
         weight: "Vazni (kg)",
         weightPh: "70",
-        goals: "Saytga kirish maqsadi (4 tadan 2 tasini tanlang)",
+        goals: "Saytga kirish maqsadi (xohlasangiz 1 ta yoki 2 tagacha tanlang)",
         goalPrefix: "Maqsadi:",
         goalLabels: {
           family: "Oila qurish",
@@ -1143,13 +1190,13 @@
         btnCamSnap: "Tasdiqlash uchun rasmga olish",
         badgeOk: "✓ Tasdiqlangan profil (Ko'k galochka)",
         btnSubmit: "Saqlash va davom etish",
-        maxGoals: "4 ta maqsaddan faqat 2 tasini tanlash mumkin!",
+        maxGoals: "Eng ko'pi bilan 2 ta maqsad tanlash mumkin (1 ta yoki 2 ta tanlang).",
         maxPhotos: "Eng ko'pi bilan 6 ta rasm tanlash mumkin.",
         camDenied: "Kameraga ruxsat berilmadi: ",
         camNeedStart: "Avval kamerani yoqing!",
         saving: "Saqlanmoqda...",
         savedOk: "Anketa muvaffaqiyatli saqlandi!",
-        savedLocalFallback: "Bazada ruxsat cheklovi (permission denied) borligi sababli anketa qurilmaga vaqtincha saqlandi. Supabase SQL Editor'da users jadvaliga GRANT berilsa, bazaga ham yoziladi.",
+        savedLocalFallback: "Bazada ruxsat cheklovi (permission denied) borligi sababli anketa qurilmaga vaqtincha saqlandi.",
         errPrefix: "Xatolik: ",
         nav: { home: "Tanishuv", likes: "Layklar", chat: "Chat", profile: "Profil", settings: "Sozlamalar" },
         noMoreCards: "Bu tanlov bo'yicha hozircha boshqa anketalar topilmadi.",
@@ -1162,7 +1209,7 @@
         btnLike: "❤️ Layk",
         btnSuper: "⭐ Super",
         btnReport: "🚩 Shikoyat / Blok",
-        limitReached: "Bugungi bepul 10 ta layk limiti tugadi! Premium orqali davom eting.",
+        limitReached: "Bugungi bepul limit tugadi! Premium orqali davom eting.",
         matchTitle: "🎉 O'zaro Match!",
         matchSub: "Siz va bu foydalanuvchi bir-biringizni yoqtirdingiz!",
         matchGoChat: "💬 Chatni boshlash",
@@ -1197,6 +1244,10 @@
         photoSent: "🖼️ Rasm",
         videoSent: "🎬 Video (10s)",
         chatPlaceholder: "Xabar yozing...",
+        editMsgBtn: "✏️ Tahrirlash",
+        deleteMsgBtn: "🗑️ O'chirish",
+        editedTag: "(tahrirlandi)",
+        editingBanner: "Xabar tahrirlanmoqda...",
         profileTitle: "Profil anketasi",
         editProfile: "✏️ Tahrirlash",
         menuViewers: "👁️ Kim anketani ko'rgani",
@@ -1212,7 +1263,21 @@
         feedbackSendBtn: "Yuborish",
         feedbackSentMsg: "✓ Fikr va taklifingiz qabul qilindi!",
         settingsTitle: "Sozlamalar va obuna",
-        settingsInfo: "Bepul 10 layk/kun, Yopiq profil (50 000 so'm / oy) va Premium (75 000 so'm / oy).",
+        currentPlanFree: "BEPUL TARIF",
+        currentPlanPremium: "PREMIUM FAOL",
+        freePlanTitle: "🆓 Bepul foydalanuvchi (Limitli xizmatlar)",
+        premiumPlanTitle: "👑 Premium obuna (75 000 so'm / oy — Cheksiz)",
+        srvLikes: "Layk bosish",
+        srvSuper: "Superlayk yuborish",
+        srvLikerPhotos: "Layk bosganlar rasmi",
+        srvClosedProfile: "Yopiq profil (50 000 so'm / oy)",
+        freeLimLikes: (used, max) => `Kuniga ${max} ta (qoldi: ${Math.max(0, max - used)})`,
+        freeLimSuper: (used, max) => `Kuniga ${max} ta (qoldi: ${Math.max(0, max - used)})`,
+        freeLimPhotos: "Xira (ochilmaydi)",
+        freeLimClosed: "Pullik (50 000 so'm/oy)",
+        premLimUnlimited: "Cheksiz (∞)",
+        premLimClearPhoto: "Tiniq va ochiladi",
+        premLimIncluded: "Faollashtirish mumkin",
         toggleClosed: "Yopiq profil rejimini almashtirish",
         buyPremium: "Premium obunasini sotib olish",
         premiumActivatedMsg: "✓ Premium obuna (75 000 so'm / oy) muvaffaqiyatli faollashtirildi!",
@@ -1220,10 +1285,13 @@
         atabReports: "Shikoyatlar",
         atabPayments: "To'lovlar",
         atabUsers: "Foydalanuvchilar",
+        adminBlockBtn: "Bloklash",
+        adminCloseBtn: "Yopish",
+        adminUnblockBtn: "Blokdan chiqarish",
+        adminApproveBtn: "Tasdiqlash",
+        adminRejectBtn: "Rad etish",
         notifTitle: "🔔 Bildirishnomalar",
         noNotifs: "Hozircha bildirishnomalar yo'q.",
-        notifLikeText: (name) => `❤️ ${name} sizga layk bosdi`,
-        notifViewText: (name) => `👁️ ${name} anketangizni ko'rdi`,
         notifMsgText: (name, txt) => `💬 ${name}: ${txt}`,
         notifOpenProfileBtn: "👤 Profil",
         notifOpenChatBtn: "💬 Xabar yozish"
@@ -1259,7 +1327,7 @@
         heightPh: "175",
         weight: "Вес (кг)",
         weightPh: "70",
-        goals: "Цель регистрации (выберите 2 из 4)",
+        goals: "Цель регистрации (по желанию 1 или до 2 целей)",
         goalPrefix: "Цель:",
         goalLabels: {
           family: "Создание семьи",
@@ -1289,13 +1357,13 @@
         btnCamSnap: "Сделать фото для подтверждения",
         badgeOk: "✓ Подтверждённый профиль (Синяя галочка)",
         btnSubmit: "Сохранить и продолжить",
-        maxGoals: "Можно выбрать только 2 цели из 4!",
+        maxGoals: "Можно выбрать не более 2 целей (1 или до 2).",
         maxPhotos: "Максимум 6 фотографий.",
         camDenied: "Доступ к камере не разрешён: ",
         camNeedStart: "Сначала включите камеру!",
         saving: "Сохранение...",
         savedOk: "Анкета успешно сохранена!",
-        savedLocalFallback: "Из-за ограничения прав в базе (permission denied) анкета временно сохранена локально.",
+        savedLocalFallback: "Из-за ограничения прав в базе анкета временно сохранена локально.",
         errPrefix: "Ошибка: ",
         nav: { home: "Знакомства", likes: "Лайки", chat: "Чаты", profile: "Профиль", settings: "Настройки" },
         noMoreCards: "По выбранным параметрам пока нет других анкет.",
@@ -1303,12 +1371,12 @@
         onlineNow: "В сети",
         lastSeenPrefix: "Был(а) в сети:",
         closedBadge: "🔒 Закрытая анкета",
-        closedChatAlert: "Это закрытая анкета! Сначала отправьте лайк/запрос или дождитесь взаимности — без запроса писать нельзя.",
+        closedChatAlert: "Это закрытая анкета! Сначала отправьте лайк/запрос или дождитесь взаимности.",
         btnPass: "Пропуск",
         btnLike: "❤️ Лайк",
         btnSuper: "⭐ Супер",
         btnReport: "🚩 Жалоба / Блок",
-        limitReached: "Дневной бесплатный лимит 10 лайков исчерпан! Оформите Premium.",
+        limitReached: "Дневной бесплатный лимит исчерпан! Оформите Premium.",
         matchTitle: "🎉 Взаимный Match!",
         matchSub: "Вы понравились друг другу!",
         matchGoChat: "💬 Открыть чат",
@@ -1343,6 +1411,10 @@
         photoSent: "🖼️ Фото",
         videoSent: "🎬 Видео (10с)",
         chatPlaceholder: "Введите сообщение...",
+        editMsgBtn: "✏️ Изменить",
+        deleteMsgBtn: "🗑️ Удалить",
+        editedTag: "(изменено)",
+        editingBanner: "Редактирование сообщения...",
         profileTitle: "Анкета профиля",
         editProfile: "✏️ Редактировать",
         menuViewers: "👁️ Кто смотрел анкету",
@@ -1358,7 +1430,21 @@
         feedbackSendBtn: "Отправить",
         feedbackSentMsg: "✓ Отзыв / предложение отправлено!",
         settingsTitle: "Настройки и подписка",
-        settingsInfo: "Бесплатно 10 лайков/день, Закрытый профиль (50 000 сум / мес.) и Premium (75 000 сум / мес.).",
+        currentPlanFree: "БЕСПЛАТНЫЙ ТАРИФ",
+        currentPlanPremium: "PREMIUM АКТИВЕН",
+        freePlanTitle: "🆓 Бесплатный пользователь (Лимиты)",
+        premiumPlanTitle: "👑 Premium подписка (75 000 сум / мес. — Безлимит)",
+        srvLikes: "Лайки",
+        srvSuper: "Суперлайки",
+        srvLikerPhotos: "Фото лайкнувших",
+        srvClosedProfile: "Закрытый профиль (50 000 сум / мес.)",
+        freeLimLikes: (used, max) => `${max} в день (осталось: ${Math.max(0, max - used)})`,
+        freeLimSuper: (used, max) => `${max} в день (осталось: ${Math.max(0, max - used)})`,
+        freeLimPhotos: "Размыты (не открываются)",
+        freeLimClosed: "Платно (50 000 сум/мес.)",
+        premLimUnlimited: "Безлимит (∞)",
+        premLimClearPhoto: "Чёткие и открываются",
+        premLimIncluded: "Доступно переключение",
         toggleClosed: "Переключить закрытый профиль",
         buyPremium: "Premium obunasini sotib olish",
         premiumActivatedMsg: "✓ Premium подписка (75 000 сум / мес.) автоматически активирована!",
@@ -1366,10 +1452,13 @@
         atabReports: "Жалобы",
         atabPayments: "Платежи",
         atabUsers: "Пользователи",
+        adminBlockBtn: "Заблокировать",
+        adminCloseBtn: "Закрыть",
+        adminUnblockBtn: "Разблокировать",
+        adminApproveBtn: "Подтвердить",
+        adminRejectBtn: "Отклонить",
         notifTitle: "🔔 Уведомления",
         noNotifs: "Уведомлений пока нет.",
-        notifLikeText: (name) => `❤️ ${name} поставил(а) вам лайк`,
-        notifViewText: (name) => `👁️ ${name} посмотрел(а) вашу анкету`,
         notifMsgText: (name, txt) => `💬 ${name}: ${txt}`,
         notifOpenProfileBtn: "👤 Профиль",
         notifOpenChatBtn: "💬 Написать"
@@ -1379,6 +1468,25 @@
     function formatNowTime() {
       const now = new Date();
       return now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function playNotificationSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.17);
+      } catch (_) {}
     }
 
     let currentLang = "uz";
@@ -1411,6 +1519,7 @@
     let voiceChunks = [];
     let toastTimeout = null;
     let lastToastTarget = null;
+    let editingMessageId = null;
 
     let incomingLikes = [
       {
@@ -1473,10 +1582,10 @@
     ];
 
     let chatLog = [
-      { partnerId: "demo-1", sender: "theirs", toName: "Safia", type: "text", text: "Ok", time: "18:40" },
-      { partnerId: "demo-2", sender: "theirs", toName: "Алина", type: "text", text: "Как делишки", time: "18:52" },
-      { partnerId: "demo-3", sender: "theirs", toName: "Gulchehra", type: "text", text: "Salom!", time: "19:05" },
-      { partnerId: "demo-4", sender: "theirs", toName: "Irosh", type: "text", text: "Qalaysiz?", time: "19:18" }
+      { id: "m-1", partnerId: "demo-1", sender: "theirs", toName: "Safia", type: "text", text: "Ok", time: "18:40", readByPartner: true, edited: false },
+      { id: "m-2", partnerId: "demo-2", sender: "theirs", toName: "Алина", type: "text", text: "Как делишки", time: "18:52", readByPartner: true, edited: false },
+      { id: "m-3", partnerId: "demo-3", sender: "theirs", toName: "Gulchehra", type: "text", text: "Salom!", time: "19:05", readByPartner: true, edited: false },
+      { id: "m-4", partnerId: "demo-4", sender: "theirs", toName: "Irosh", type: "text", text: "Qalaysiz?", time: "19:18", readByPartner: true, edited: false }
     ];
 
     let adminReports = [
@@ -1486,6 +1595,62 @@
       { id: "pay-1", userName: "Safia", plan: "premium", amount: 75000, status: "paid" }
     ];
     let adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false }));
+
+    function renderSubscriptionComparison() {
+      const t = I18N[currentLang];
+      const box = document.getElementById("subscription-comparison-box");
+      if (!box) return;
+      const u = getDailyUsage();
+      const isPrem = Boolean(myUser?.is_premium);
+      const badgeHtml = isPrem
+        ? `<span class="plan-mode-pill-premium">👑 ${t.currentPlanPremium}</span>`
+        : `<span class="plan-mode-pill-free">🆓 ${t.currentPlanFree}</span>`;
+
+      box.innerHTML = `
+        <div style="margin-bottom:8px;">${badgeHtml}</div>
+        <div class="tier-comparison-grid">
+          <div class="tier-box free-box">
+            <div class="tier-header-line"><span>${t.freePlanTitle}</span></div>
+            <div class="tier-item-row">
+              <span>${t.srvLikes}</span>
+              <span class="limit-chip">${t.freeLimLikes(u.likes || 0, FREE_DAILY_LIKES)}</span>
+            </div>
+            <div class="tier-item-row">
+              <span>${t.srvSuper}</span>
+              <span class="limit-chip">${t.freeLimSuper(u.superlikes || 0, FREE_DAILY_SUPERLIKES)}</span>
+            </div>
+            <div class="tier-item-row">
+              <span>${t.srvLikerPhotos}</span>
+              <span class="limit-chip">${t.freeLimPhotos}</span>
+            </div>
+            <div class="tier-item-row">
+              <span>${t.srvClosedProfile}</span>
+              <span class="limit-chip">${t.freeLimClosed}</span>
+            </div>
+          </div>
+
+          <div class="tier-box premium-box">
+            <div class="tier-header-line"><span>${t.premiumPlanTitle}</span></div>
+            <div class="tier-item-row">
+              <span>${t.srvLikes}</span>
+              <span class="limit-chip gold">${t.premLimUnlimited}</span>
+            </div>
+            <div class="tier-item-row">
+              <span>${t.srvSuper}</span>
+              <span class="limit-chip gold">${t.premLimUnlimited}</span>
+            </div>
+            <div class="tier-item-row">
+              <span>${t.srvLikerPhotos}</span>
+              <span class="limit-chip gold">${t.premLimClearPhoto}</span>
+            </div>
+            <div class="tier-item-row">
+              <span>${t.srvClosedProfile}</span>
+              <span class="limit-chip gold">${t.premLimIncluded}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
     function findFullUserProfile(id, fallbackName = "", fallbackPhoto = "") {
       const found = candidates.find((c) => c.id === id)
@@ -1525,6 +1690,8 @@
     }
 
     function openUserProfileSection(id, fallbackName = "", fallbackPhoto = "", fromTab = null) {
+      closeLightbox();
+      closeNotificationsModal();
       const t = I18N[currentLang];
       const profile = findFullUserProfile(id, fallbackName, fallbackPhoto);
       returnTabFromOtherProfile = fromTab || currentTab;
@@ -1569,7 +1736,7 @@
         <div class="profile-kv">${formatGoalBadges(profile.goals, false)}</div>
         <div class="profile-kv"><strong>${t.interests}:</strong> ${profile.interests || "-"}</div>
         <div class="profile-kv"><strong>${t.bio}:</strong> ${profile.bio || "-"}</div>
-        <div class="mini-action-row" style="margin-top:12px;">
+        <div style="margin-top:14px; margin-bottom:22px;">
           <button type="button" class="btn btn-primary" onclick="openChatByPartnerId('${profile.id}')">${t.notifOpenChatBtn}</button>
         </div>
       `;
@@ -1598,7 +1765,7 @@
       }
     }
 
-    function pushNotification(kind, text, targetTab = "home", partner = null) {
+    function pushNotification(kind, text, targetTab = "home", partner = null, withSound = true) {
       const partnerObj = typeof partner === "string"
         ? (DEMO_PROFILES.find((d) => d.id === partner) || null)
         : partner;
@@ -1615,6 +1782,9 @@
         targetTab
       });
       syncNotificationBadge();
+      if (withSound) {
+        playNotificationSound();
+      }
 
       const banner = document.getElementById("toast-banner");
       const bannerText = document.getElementById("toast-banner-text");
@@ -1649,6 +1819,7 @@
       }
       ensureDialogExists(found);
       activeChatPartner = found;
+      markMessagesReadForPartner(found.id);
       switchTab("chat");
       threadOpen = true;
       renderChat();
@@ -1809,11 +1980,12 @@
       const dock = document.getElementById("badoo-dock-composer");
       const showDock = currentTab === "chat" && threadOpen && Boolean(activeChatPartner);
       dock.classList.toggle("active", showDock);
-      document.body.style.paddingBottom = showDock ? "175px" : "100px";
+      document.body.style.paddingBottom = showDock ? "185px" : "118px";
       if (!showDock) {
         mediaDrawerOpen = false;
         document.getElementById("media-drawer").style.display = "none";
         document.getElementById("emoji-bar").classList.remove("open");
+        cancelEditMessage();
       }
     }
 
@@ -1842,16 +2014,20 @@
     }
 
     function renderLimitBar() {
+      const t = I18N[currentLang];
       const bar = document.getElementById("limit-status-bar");
       if (!bar) return;
       if (myUser?.is_premium) {
-        bar.innerHTML = `<span>👑 PREMIUM</span><span>∞</span>`;
+        bar.innerHTML = `<span class="plan-mode-pill-premium">👑 ${t.currentPlanPremium}</span><span>∞</span>`;
         return;
       }
       const u = getDailyUsage();
       const leftLikes = Math.max(0, FREE_DAILY_LIKES - (u.likes || 0));
       const leftSuper = Math.max(0, FREE_DAILY_SUPERLIKES - (u.superlikes || 0));
-      bar.innerHTML = `<span>❤️ ${leftLikes}/${FREE_DAILY_LIKES}</span><span>⭐ ${leftSuper}/${FREE_DAILY_SUPERLIKES}</span>`;
+      bar.innerHTML = `
+        <span class="plan-mode-pill-free">🆓 ${t.currentPlanFree}</span>
+        <span>❤️ ${leftLikes}/${FREE_DAILY_LIKES} · ⭐ ${leftSuper}/${FREE_DAILY_SUPERLIKES}</span>
+      `;
     }
 
     function refillSelect(selectEl, options, prevValue) {
@@ -2020,8 +2196,8 @@
       document.getElementById("btn-send-voice").textContent = mediaRecorder && mediaRecorder.state === "recording" ? t.stopVoice : t.sendVoice;
       document.getElementById("btn-toggle-emoji").textContent = t.sendEmoji;
       document.getElementById("chat-input").placeholder = t.chatPlaceholder;
+      document.getElementById("edit-banner-text").textContent = t.editingBanner;
       document.getElementById("settings-title").textContent = t.settingsTitle;
-      document.getElementById("settings-info").textContent = t.settingsInfo;
       document.getElementById("btn-toggle-closed").textContent = t.toggleClosed;
       document.getElementById("btn-buy-premium").textContent = t.buyPremium;
 
@@ -2046,6 +2222,7 @@
 
       renderPhotoSelectionUI();
       renderLimitBar();
+      renderSubscriptionComparison();
       syncNotificationBadge();
       renderCurrentTab();
     }
@@ -2057,6 +2234,7 @@
     }
 
     function openRegister() {
+      closeLightbox();
       if (currentTab !== "register") {
         previousTabBeforeRegister = currentTab;
       }
@@ -2075,6 +2253,8 @@
     }
 
     function switchTab(tab) {
+      closeLightbox();
+      closeNotificationsModal();
       currentTab = tab;
       if (tab === "chat") {
         threadOpen = false;
@@ -2096,7 +2276,10 @@
       if (currentTab === "likes") renderLikes();
       if (currentTab === "chat") renderChat();
       if (currentTab === "profile") renderMyProfile();
-      if (currentTab === "settings") renderAdminPanel();
+      if (currentTab === "settings") {
+        renderSubscriptionComparison();
+        renderAdminPanel();
+      }
     }
 
     function toggleGoal(el) {
@@ -2245,7 +2428,7 @@
           live_district: document.getElementById("live_district").value,
           height_cm: Number(document.getElementById("height_cm").value) || null,
           weight_kg: Number(document.getElementById("weight_kg").value) || null,
-          goals: selectedGoals.length ? selectedGoals : ["love", "friends"],
+          goals: selectedGoals.length ? selectedGoals : ["love"],
           interests: document.getElementById("interests").value.trim(),
           bio: document.getElementById("bio").value.trim(),
           photos: finalPhotos,
@@ -2421,6 +2604,7 @@
       }
       ensureDialogExists(p);
       activeChatPartner = p;
+      markMessagesReadForPartner(p.id);
       threadOpen = true;
       switchTab("chat");
       threadOpen = true;
@@ -2470,6 +2654,7 @@
       if (matchPartner) {
         ensureDialogExists(matchPartner);
         activeChatPartner = matchPartner;
+        markMessagesReadForPartner(matchPartner.id);
         switchTab("chat");
         threadOpen = true;
         renderChat();
@@ -2495,6 +2680,7 @@
         if (action === "superlike") u.superlikes = (u.superlikes || 0) + 1;
         saveDailyUsage(u);
         renderLimitBar();
+        renderSubscriptionComparison();
       }
 
       likesLog.unshift({ targetId: p.id, name: `${p.first_name}, ${p.age}`, action });
@@ -2575,11 +2761,13 @@
         u.likes = (u.likes || 0) + 1;
         saveDailyUsage(u);
         renderLimitBar();
+        renderSubscriptionComparison();
       }
 
       const fullProfile = findFullUserProfile(liker.id, liker.name, liker.photo);
       ensureDialogExists(fullProfile);
       activeChatPartner = fullProfile;
+      markMessagesReadForPartner(fullProfile.id);
       switchTab("chat");
       threadOpen = true;
       renderChat();
@@ -2623,6 +2811,14 @@
       box.innerHTML = `${incomingHtml}<h3 style="margin-top:14px;">${t.likesTitle}</h3>${sentHtml}`;
     }
 
+    function markMessagesReadForPartner(partnerId) {
+      chatLog.forEach((m) => {
+        if (m.partnerId === partnerId && m.sender === "mine") {
+          m.readByPartner = true;
+        }
+      });
+    }
+
     function toggleChatSort() {
       sortStarredFirst = !sortStarredFirst;
       document.getElementById("btn-sort-chats")?.classList.toggle("active", sortStarredFirst);
@@ -2647,8 +2843,10 @@
           return;
         }
         activeChatPartner = d;
+        markMessagesReadForPartner(d.id);
         threadOpen = true;
         mediaDrawerOpen = false;
+        cancelEditMessage();
         document.getElementById("chat-media-note").textContent = "";
         renderChat();
       }
@@ -2657,6 +2855,7 @@
     function closeChatThread() {
       threadOpen = false;
       mediaDrawerOpen = false;
+      cancelEditMessage();
       renderChat();
     }
 
@@ -2694,15 +2893,55 @@
       document.getElementById("chat-video-input").click();
     }
 
+    function startEditMessage(msgId) {
+      const t = I18N[currentLang];
+      const msg = chatLog.find((m) => m.id === msgId && m.sender === "mine" && m.type === "text");
+      if (!msg) return;
+      editingMessageId = msg.id;
+      const inp = document.getElementById("chat-input");
+      inp.value = msg.text;
+      inp.focus();
+      const bar = document.getElementById("edit-banner-bar");
+      document.getElementById("edit-banner-text").textContent = `${t.editingBanner} (${msg.time})`;
+      bar.classList.add("show");
+    }
+
+    function cancelEditMessage() {
+      editingMessageId = null;
+      document.getElementById("edit-banner-bar")?.classList.remove("show");
+    }
+
+    function deleteMyMessage(msgId) {
+      const idx = chatLog.findIndex((m) => m.id === msgId && m.sender === "mine");
+      if (idx === -1) return;
+      const partnerId = chatLog[idx].partnerId;
+      chatLog.splice(idx, 1);
+      if (editingMessageId === msgId) {
+        cancelEditMessage();
+        document.getElementById("chat-input").value = "";
+      }
+      const dlg = dialogs.find((d) => d.id === partnerId);
+      if (dlg) {
+        const lastForPartner = [...chatLog].reverse().find((m) => m.partnerId === partnerId);
+        dlg.lastMessage = lastForPartner ? (lastForPartner.previewText || lastForPartner.text || "...") : "...";
+      }
+      renderChat();
+    }
+
     function appendChatItem(item) {
       const partner = activeChatPartner || dialogs[0];
       activeChatPartner = partner;
       const nowTime = formatNowTime();
+      const newMsgId = "m-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+
       chatLog.push({
+        id: newMsgId,
         partnerId: partner.id,
         sender: "mine",
         toName: partner.first_name,
         time: nowTime,
+        readByPartner: false,
+        edited: false,
         ...item
       });
       const dlg = dialogs.find((d) => d.id === partner.id);
@@ -2710,6 +2949,17 @@
         dlg.lastMessage = item.previewText || item.text || "Media";
       }
       renderChat();
+
+      setTimeout(() => {
+        const targetMsg = chatLog.find((m) => m.id === newMsgId);
+        if (targetMsg) {
+          targetMsg.readByPartner = true;
+          if (currentTab === "chat" && threadOpen && activeChatPartner?.id === partner.id) {
+            renderChat();
+          }
+        }
+      }, 1500);
+
       const stream = document.getElementById("chat-messages");
       if (stream) {
         stream.scrollTop = stream.scrollHeight;
@@ -2833,11 +3083,26 @@
             } else {
               bodyHtml = `<span>${m.text}</span>`;
             }
-            const tickHtml = m.sender === "mine" ? ` · ✓✓` : "";
+
+            const editedHtml = m.edited ? ` <em>${t.editedTag}</em>` : "";
+            const tickHtml = m.sender === "mine"
+              ? (m.readByPartner
+                  ? ` · <span class="tick-read-blue">✓✓</span>`
+                  : ` · <span class="tick-single">✓</span>`)
+              : "";
+
+            const mineActionsHtml = m.sender === "mine" ? `
+              <div class="msg-actions-inline">
+                ${m.type === "text" ? `<button type="button" class="msg-mini-act" onclick="startEditMessage('${m.id}')">${t.editMsgBtn}</button>` : ""}
+                <button type="button" class="msg-mini-act del" onclick="deleteMyMessage('${m.id}')">${t.deleteMsgBtn}</button>
+              </div>
+            ` : "";
+
             return `
               <div class="badoo-msg-row ${rowClass}">
                 <div class="badoo-bubble">${bodyHtml}</div>
-                <div class="badoo-msg-meta">${m.time || ""}${tickHtml}</div>
+                <div class="badoo-msg-meta">${m.time || ""}${editedHtml}${tickHtml}</div>
+                ${mineActionsHtml}
               </div>
             `;
           }).join("");
@@ -2905,6 +3170,27 @@
       const inp = document.getElementById("chat-input");
       const text = inp.value.trim();
       if (!text) return;
+
+      if (editingMessageId) {
+        const target = chatLog.find((m) => m.id === editingMessageId && m.sender === "mine");
+        if (target) {
+          target.text = text;
+          target.previewText = text;
+          target.edited = true;
+          const dlg = dialogs.find((d) => d.id === target.partnerId);
+          if (dlg) {
+            const lastForPartner = [...chatLog].reverse().find((m) => m.partnerId === target.partnerId);
+            if (lastForPartner && lastForPartner.id === target.id) {
+              dlg.lastMessage = text;
+            }
+          }
+        }
+        cancelEditMessage();
+        inp.value = "";
+        renderChat();
+        return;
+      }
+
       const partner = activeChatPartner || dialogs[0];
       appendChatItem({
         type: "text",
@@ -2914,7 +3200,7 @@
       inp.value = "";
       document.getElementById("emoji-bar").classList.remove("open");
       if (partner) {
-        pushNotification("message", t.notifMsgText(partner.first_name, text), "chat", partner);
+        pushNotification("message", t.notifMsgText(partner.first_name, text), "chat", partner, false);
       }
     }
 
@@ -3034,7 +3320,7 @@
         live_district: Object.values(REGIONS[currentLang])[0][0],
         height_cm: "-",
         weight_kg: "-",
-        goals: ["love", "friends"],
+        goals: ["love"],
         interests: currentLang === "ru" ? "Общение, путешествия" : "Muloqot, sayohat",
         bio: currentLang === "ru" ? "Анкета ещё не заполнена. Нажмите «Редактировать»." : "Anketa hali to'ldirilmagan. «Tahrirlash» tugmasini bosing.",
         photos: [],
@@ -3076,9 +3362,9 @@
         <div class="profile-kv"><strong>${t.photos}:</strong> ${pCount > 0 ? t.photosUploadedOk(pCount) : t.noPhotosSelected}</div>
         <div class="profile-kv">
           <strong>Status:</strong>
-          ${u.is_verified ? `<span class="verified-tick">✓</span>` : "Verifikatsiya yo'q"}
-          ${u.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
-          ${u.is_closed ? `<span class="goal-tag-dark">🔒 Yopiq profil</span>` : ""}
+          ${u.is_verified ? `<span class="verified-tick">✓</span>` : "—"}
+          ${u.is_premium ? `<span class="premium-tick">PREMIUM</span>` : `<span class="plan-mode-pill-free">${t.currentPlanFree}</span>`}
+          ${u.is_closed ? `<span class="goal-tag-dark">${t.closedBadge}</span>` : ""}
         </div>
       `;
 
@@ -3100,7 +3386,7 @@
         try { await sb.from("users").update({ is_closed: nextClosed }).eq("id", myUser.id); } catch (_) {}
       }
       const st = document.getElementById("settings-status");
-      st.textContent = nextClosed ? "Yopiq profil: YOQILDI" : "Yopiq profil: O'CHIRILDI";
+      st.textContent = nextClosed ? "🔒 ON" : "🔓 OFF";
       st.className = "status-msg status-ok";
     }
 
@@ -3110,6 +3396,7 @@
       myUser.is_premium = true;
       localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
       renderLimitBar();
+      renderSubscriptionComparison();
 
       adminPayments.unshift({
         id: "pay-" + Date.now(),
@@ -3156,6 +3443,7 @@
       if (status === "paid" && myUser) {
         myUser.is_premium = true;
         renderLimitBar();
+        renderSubscriptionComparison();
       }
       renderAdminPanel();
     }
@@ -3167,6 +3455,7 @@
     }
 
     function renderAdminPanel() {
+      const t = I18N[currentLang];
       const box = document.getElementById("admin-list-body");
       if (!box) return;
 
@@ -3175,18 +3464,18 @@
           <div class="list-item">
             <strong>${r.targetName}</strong> — ${r.reason} (<em>${r.status}</em>)
             <div class="mini-action-row">
-              <button type="button" class="sm-btn btn-danger" onclick="resolveReport('${r.id}', 'blocked')">Bloklash</button>
-              <button type="button" class="sm-btn" style="background:#e6f7f4; color:var(--primary-dark);" onclick="resolveReport('${r.id}', 'dismissed')">Yopish</button>
+              <button type="button" class="sm-btn btn-danger" onclick="resolveReport('${r.id}', 'blocked')">${t.adminBlockBtn}</button>
+              <button type="button" class="sm-btn" style="background:#e6f7f4; color:var(--primary-dark);" onclick="resolveReport('${r.id}', 'dismissed')">${t.adminCloseBtn}</button>
             </div>
           </div>
         `).join("");
       } else if (adminTab === "payments") {
         box.innerHTML = adminPayments.map((p) => `
           <div class="list-item">
-            <strong>${p.userName}</strong> — ${p.plan.toUpperCase()} (${p.amount.toLocaleString()} so'm) — <em>${p.status}</em>
+            <strong>${p.userName}</strong> — ${p.plan.toUpperCase()} (${p.amount.toLocaleString()}) — <em>${p.status}</em>
             <div class="mini-action-row">
-              <button type="button" class="sm-btn" style="background:#dcfce7; color:#166534;" onclick="resolvePayment('${p.id}', 'paid')">Tasdiqlash</button>
-              <button type="button" class="sm-btn btn-danger" onclick="resolvePayment('${p.id}', 'rejected')">Rad etish</button>
+              <button type="button" class="sm-btn" style="background:#dcfce7; color:#166534;" onclick="resolvePayment('${p.id}', 'paid')">${t.adminApproveBtn}</button>
+              <button type="button" class="sm-btn btn-danger" onclick="resolvePayment('${p.id}', 'rejected')">${t.adminRejectBtn}</button>
             </div>
           </div>
         `).join("");
@@ -3195,7 +3484,7 @@
           <div class="list-item">
             <strong>${u.first_name}, ${u.age}</strong> — ${u.live_region || ""} (${u.blocked ? "BLOCKED" : "ACTIVE"})
             <div class="mini-action-row">
-              <button type="button" class="sm-btn btn-danger" onclick="toggleUserBlock('${u.id}')">${u.blocked ? "Blokdan chiqarish" : "Bloklash"}</button>
+              <button type="button" class="sm-btn btn-danger" onclick="toggleUserBlock('${u.id}')">${u.blocked ? t.adminUnblockBtn : t.adminBlockBtn}</button>
             </div>
           </div>
         `).join("");
@@ -3227,6 +3516,7 @@
               setLang(data.lang);
             }
             renderLimitBar();
+            renderSubscriptionComparison();
           }
         } catch (_) {}
       }
