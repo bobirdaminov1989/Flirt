@@ -126,9 +126,14 @@
     .cat-sub-label { font-size: 10.5px; font-weight: 700; line-height: 1.15; text-align: center; }
 
     .limit-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
       background: #f0fdfa; border: 1px solid var(--border); border-radius: 12px;
-      padding: 8px 12px; font-size: 12.5px; font-weight: 700; color: var(--primary-dark);
+      padding: 8px 10px; font-size: 12px; font-weight: 700; color: var(--primary-dark);
+    }
+    .limit-counters-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .limit-pill-badge {
+      background: #ffffff; border: 1px solid var(--border); color: var(--text);
+      padding: 3px 7px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
     }
     .plan-mode-pill-free {
       background: #e2e8f0; color: #334155; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
@@ -283,7 +288,7 @@
       background: #e2e8f0; display: flex; align-items: center; justify-content: center;
       overflow: hidden; border: 2px solid #cbd5e1;
     }
-    .like-bubble img { width: 100%; height: 100%; object-fit: cover; filter: blur(5px) brightness(0.88); }
+    .like-bubble img { width: 100%; height: 100%; object-fit: cover; filter: blur(8px) brightness(0.84); }
     .like-count-pill {
       position: absolute; background: rgba(15, 23, 42, 0.78); color: #fff;
       font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
@@ -304,7 +309,7 @@
     }
     .teaser-avatar-wrap { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
     .teaser-avatar-wrap img {
-      width: 52px; height: 52px; border-radius: 999px; object-fit: cover; filter: blur(5px) brightness(0.9);
+      width: 52px; height: 52px; border-radius: 999px; object-fit: cover; filter: blur(8px) brightness(0.84);
     }
     .teaser-count-badge {
       position: absolute; right: -4px; bottom: -2px; background: var(--accent-pink);
@@ -479,7 +484,7 @@
       width: 58px; height: 58px; border-radius: 14px; object-fit: cover;
       border: 1.5px solid var(--border); flex-shrink: 0;
     }
-    .like-person-avatar.blurred { filter: blur(8px) brightness(0.92); cursor: not-allowed; }
+    .like-person-avatar.blurred { filter: blur(11px) brightness(0.8); cursor: not-allowed; pointer-events: none; }
     .like-person-avatar.clickable { cursor: zoom-in; }
 
     .profile-kv { padding: 9px 0; border-bottom: 1px solid #e6f4ef; font-size: 14.5px; line-height: 1.45; }
@@ -495,6 +500,7 @@
     .sm-btn {
       padding: 8px 11px; border-radius: 10px; border: none; font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
+    .sm-btn.locked-btn { background: #e2e8f0; color: #64748b; }
 
     .btn {
       width: 100%; padding: 14px 16px; border: none; border-radius: 14px;
@@ -956,8 +962,10 @@
     `;
 
     const EMOJIS = ["😊", "😍", "❤️", "🔥", "😂", "😘", "👍", "🌿", "✨", "🥰", "😉", "🎉"];
-    const FREE_DAILY_LIKES = 10;
-    const FREE_DAILY_SUPERLIKES = 3;
+    const FREE_24H_LIKES = 10;
+    const FREE_24H_SUPERLIKES = 1;
+    const FREE_24H_MESSAGES = 3;
+    const LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
     const REGIONS = {
       uz: {
@@ -1209,7 +1217,9 @@
         btnLike: "❤️ Layk",
         btnSuper: "⭐ Super",
         btnReport: "🚩 Shikoyat / Blok",
-        limitReached: "Bugungi bepul limit tugadi! Premium orqali davom eting.",
+        limitReached: "24 soatlik bepul limit tugadi! 24 soatdan keyin yangilanadi yoki Premium oling.",
+        msgLimitReached: "24 soatlik bepul xabar yozish limiti (3/3 xabar) tugadi! 24 soatdan keyin yangilanadi yoki Premium oling.",
+        freeProfileLockedMsg: "Bepul tarifda layk bosganlarning profili yopiq. Ko'rish uchun Premium tarifga o'ting!",
         matchTitle: "🎉 O'zaro Match!",
         matchSub: "Siz va bu foydalanuvchi bir-biringizni yoqtirdingiz!",
         matchGoChat: "💬 Chatni boshlash",
@@ -1218,10 +1228,11 @@
         openFullVideo: "🎬 To'liq ekranda ochish",
         likesTitle: "Layklar va tanlovlar",
         noLikes: "Hozircha layklar tarixi bo'sh.",
-        paidSubTag: "👑 Pullik obunachi",
-        freeSubTag: "Oddiy obunachi (rasm xira)",
+        paidSubTag: "👑 Layk bosgan foydalanuvchi",
+        freeSubTag: "Oddiy obunachi (rasm xira, profil yopiq)",
         chatBtnLabel: "💬 Xabar",
         profileBtnLabel: "👤 Profil",
+        lockedProfileBtnLabel: "🔒 Profil (Premium)",
         otherProfileHeading: "Foydalanuvchi profili",
         chatTitle: "Chatlar",
         sortBtn: "⇅ Saralash",
@@ -1265,18 +1276,20 @@
         settingsTitle: "Sozlamalar va obuna",
         currentPlanFree: "BEPUL TARIF",
         currentPlanPremium: "PREMIUM FAOL",
-        freePlanTitle: "🆓 Bepul foydalanuvchi (Limitli xizmatlar)",
+        freePlanTitle: "🆓 Bepul foydalanuvchi (24 soatlik limitlar)",
         premiumPlanTitle: "👑 Premium obuna (75 000 so'm / oy — Cheksiz)",
         srvLikes: "Layk bosish",
         srvSuper: "Superlayk yuborish",
-        srvLikerPhotos: "Layk bosganlar rasmi",
+        srvMessages: "Xabar yozish",
+        srvLikerPhotos: "Layk bosganlar rasmi va profili",
         srvClosedProfile: "Yopiq profil (50 000 so'm / oy)",
-        freeLimLikes: (used, max) => `Kuniga ${max} ta (qoldi: ${Math.max(0, max - used)})`,
-        freeLimSuper: (used, max) => `Kuniga ${max} ta (qoldi: ${Math.max(0, max - used)})`,
-        freeLimPhotos: "Xira (ochilmaydi)",
+        freeLimLikes: (left, max) => `${left}/${max} layk (24 soat)`,
+        freeLimSuper: (left, max) => `${left}/${max} superlayk (24 soat)`,
+        freeLimMessages: (left, max) => `${left}/${max} xabar (24 soat)`,
+        freeLimPhotos: "Xira, profil yopiq",
         freeLimClosed: "Pullik (50 000 so'm/oy)",
         premLimUnlimited: "Cheksiz (∞)",
-        premLimClearPhoto: "Tiniq va ochiladi",
+        premLimClearPhoto: "Tiniq va profil ochiq",
         premLimIncluded: "Faollashtirish mumkin",
         toggleClosed: "Yopiq profil rejimini almashtirish",
         buyPremium: "Premium obunasini sotib olish",
@@ -1376,7 +1389,9 @@
         btnLike: "❤️ Лайк",
         btnSuper: "⭐ Супер",
         btnReport: "🚩 Жалоба / Блок",
-        limitReached: "Дневной бесплатный лимит исчерпан! Оформите Premium.",
+        limitReached: "24-часовой бесплатный лимит исчерпан! Обновится через 24 часа или оформите Premium.",
+        msgLimitReached: "24-часовой бесплатный лимит сообщений (3/3 xabar) исчерпан! Обновится через 24 часа или оформите Premium.",
+        freeProfileLockedMsg: "На бесплатном тарифе профиль лайкнувших закрыт. Оформите Premium для просмотра!",
         matchTitle: "🎉 Взаимный Match!",
         matchSub: "Вы понравились друг другу!",
         matchGoChat: "💬 Открыть чат",
@@ -1385,10 +1400,11 @@
         openFullVideo: "🎬 Открыть во весь экран",
         likesTitle: "Лайки и оценки",
         noLikes: "История лайков пока пуста.",
-        paidSubTag: "👑 Платный подписчик",
-        freeSubTag: "Обычный подписчик (фото размыто)",
+        paidSubTag: "👑 Пользователь поставил лайк",
+        freeSubTag: "Обычный подписчик (фото размыто, профиль закрыт)",
         chatBtnLabel: "💬 Написать",
         profileBtnLabel: "👤 Профиль",
+        lockedProfileBtnLabel: "🔒 Профиль (Premium)",
         otherProfileHeading: "Профиль пользователя",
         chatTitle: "Чаты",
         sortBtn: "⇅ Сортировать",
@@ -1432,18 +1448,20 @@
         settingsTitle: "Настройки и подписка",
         currentPlanFree: "БЕСПЛАТНЫЙ ТАРИФ",
         currentPlanPremium: "PREMIUM АКТИВЕН",
-        freePlanTitle: "🆓 Бесплатный пользователь (Лимиты)",
+        freePlanTitle: "🆓 Бесплатный пользователь (Лимиты на 24 часа)",
         premiumPlanTitle: "👑 Premium подписка (75 000 сум / мес. — Безлимит)",
         srvLikes: "Лайки",
         srvSuper: "Суперлайки",
-        srvLikerPhotos: "Фото лайкнувших",
+        srvMessages: "Сообщения",
+        srvLikerPhotos: "Фото и профиль лайкнувших",
         srvClosedProfile: "Закрытый профиль (50 000 сум / мес.)",
-        freeLimLikes: (used, max) => `${max} в день (осталось: ${Math.max(0, max - used)})`,
-        freeLimSuper: (used, max) => `${max} в день (осталось: ${Math.max(0, max - used)})`,
-        freeLimPhotos: "Размыты (не открываются)",
+        freeLimLikes: (left, max) => `${left}/${max} лайк (24 ч)`,
+        freeLimSuper: (left, max) => `${left}/${max} superlayk (24 ч)`,
+        freeLimMessages: (left, max) => `${left}/${max} xabar (24 ч)`,
+        freeLimPhotos: "Размыты, профиль закрыт",
         freeLimClosed: "Платно (50 000 сум/мес.)",
         premLimUnlimited: "Безлимит (∞)",
-        premLimClearPhoto: "Чёткие и открываются",
+        premLimClearPhoto: "Чёткие и профиль открыт",
         premLimIncluded: "Доступно переключение",
         toggleClosed: "Переключить закрытый профиль",
         buyPremium: "Premium obunasini sotib olish",
@@ -1596,11 +1614,95 @@
     ];
     let adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false }));
 
+    function get24hUsage() {
+      const now = Date.now();
+      let state = {};
+      try {
+        state = JSON.parse(localStorage.getItem("flirt_24h_usage_v1") || "{}") || {};
+      } catch (_) {}
+
+      const buckets = ["likes", "superlikes", "messages"];
+      let changed = false;
+
+      buckets.forEach((key) => {
+        const entry = state[key];
+        if (!entry || !entry.startedAt || (now - Number(entry.startedAt)) >= LIMIT_WINDOW_MS) {
+          state[key] = { count: 0, startedAt: null };
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        localStorage.setItem("flirt_24h_usage_v1", JSON.stringify(state));
+      }
+
+      return {
+        likes: Number(state.likes?.count || 0),
+        superlikes: Number(state.superlikes?.count || 0),
+        messages: Number(state.messages?.count || 0),
+        raw: state
+      };
+    }
+
+    function consume24hQuota(key, maxLimit) {
+      if (myUser?.is_premium) return true;
+      const now = Date.now();
+      const usage = get24hUsage();
+      const currentCount = usage[key] || 0;
+      if (currentCount >= maxLimit) return false;
+
+      const entry = usage.raw[key] || { count: 0, startedAt: null };
+      const startedAt = entry.startedAt ? Number(entry.startedAt) : now;
+      usage.raw[key] = {
+        count: currentCount + 1,
+        startedAt
+      };
+      localStorage.setItem("flirt_24h_usage_v1", JSON.stringify(usage.raw));
+      return true;
+    }
+
+    function getRemaining24hCounts() {
+      const u = get24hUsage();
+      return {
+        likesLeft: Math.max(0, FREE_24H_LIKES - u.likes),
+        superlikesLeft: Math.max(0, FREE_24H_SUPERLIKES - u.superlikes),
+        messagesLeft: Math.max(0, FREE_24H_MESSAGES - u.messages)
+      };
+    }
+
+    function renderLimitBar() {
+      const t = I18N[currentLang];
+      const bar = document.getElementById("limit-status-bar");
+      if (!bar) return;
+
+      if (myUser?.is_premium) {
+        bar.innerHTML = `
+          <span class="plan-mode-pill-premium">👑 ${t.currentPlanPremium}</span>
+          <div class="limit-counters-group">
+            <span class="limit-pill-badge">❤️ ∞ layk</span>
+            <span class="limit-pill-badge">⭐ ∞ superlayk</span>
+            <span class="limit-pill-badge">💬 ∞ xabar</span>
+          </div>
+        `;
+        return;
+      }
+
+      const rem = getRemaining24hCounts();
+      bar.innerHTML = `
+        <span class="plan-mode-pill-free">🆓 ${t.currentPlanFree}</span>
+        <div class="limit-counters-group">
+          <span class="limit-pill-badge">❤️ ${rem.likesLeft}/${FREE_24H_LIKES} layk</span>
+          <span class="limit-pill-badge">⭐ ${rem.superlikesLeft}/${FREE_24H_SUPERLIKES} superlayk</span>
+          <span class="limit-pill-badge">💬 ${rem.messagesLeft}/${FREE_24H_MESSAGES} xabar</span>
+        </div>
+      `;
+    }
+
     function renderSubscriptionComparison() {
       const t = I18N[currentLang];
       const box = document.getElementById("subscription-comparison-box");
       if (!box) return;
-      const u = getDailyUsage();
+      const rem = getRemaining24hCounts();
       const isPrem = Boolean(myUser?.is_premium);
       const badgeHtml = isPrem
         ? `<span class="plan-mode-pill-premium">👑 ${t.currentPlanPremium}</span>`
@@ -1613,11 +1715,15 @@
             <div class="tier-header-line"><span>${t.freePlanTitle}</span></div>
             <div class="tier-item-row">
               <span>${t.srvLikes}</span>
-              <span class="limit-chip">${t.freeLimLikes(u.likes || 0, FREE_DAILY_LIKES)}</span>
+              <span class="limit-chip">${t.freeLimLikes(rem.likesLeft, FREE_24H_LIKES)}</span>
             </div>
             <div class="tier-item-row">
               <span>${t.srvSuper}</span>
-              <span class="limit-chip">${t.freeLimSuper(u.superlikes || 0, FREE_DAILY_SUPERLIKES)}</span>
+              <span class="limit-chip">${t.freeLimSuper(rem.superlikesLeft, FREE_24H_SUPERLIKES)}</span>
+            </div>
+            <div class="tier-item-row">
+              <span>${t.srvMessages}</span>
+              <span class="limit-chip">${t.freeLimMessages(rem.messagesLeft, FREE_24H_MESSAGES)}</span>
             </div>
             <div class="tier-item-row">
               <span>${t.srvLikerPhotos}</span>
@@ -1637,6 +1743,10 @@
             </div>
             <div class="tier-item-row">
               <span>${t.srvSuper}</span>
+              <span class="limit-chip gold">${t.premLimUnlimited}</span>
+            </div>
+            <div class="tier-item-row">
+              <span>${t.srvMessages}</span>
               <span class="limit-chip gold">${t.premLimUnlimited}</span>
             </div>
             <div class="tier-item-row">
@@ -1687,6 +1797,15 @@
         online: true,
         lastSeen: "Bugun"
       };
+    }
+
+    function openLikerProfileWithPlanCheck(id, fallbackName = "", fallbackPhoto = "", fromTab = "likes") {
+      const t = I18N[currentLang];
+      if (!myUser?.is_premium) {
+        alert(t.freeProfileLockedMsg);
+        return;
+      }
+      openUserProfileSection(id, fallbackName, fallbackPhoto, fromTab);
     }
 
     function openUserProfileSection(id, fallbackName = "", fallbackPhoto = "", fromTab = null) {
@@ -1994,40 +2113,6 @@
       if (!profile.is_closed) return true;
       const sentRequest = likesLog.some((x) => x.targetId === profile.id && (x.action === "like" || x.action === "superlike"));
       return Boolean(profile.mutualMatch || sentRequest);
-    }
-
-    function getTodayKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-    }
-
-    function getDailyUsage() {
-      const saved = JSON.parse(localStorage.getItem("flirt_daily_usage") || "{}");
-      if (saved.date !== getTodayKey()) {
-        return { date: getTodayKey(), likes: 0, superlikes: 0 };
-      }
-      return saved;
-    }
-
-    function saveDailyUsage(u) {
-      localStorage.setItem("flirt_daily_usage", JSON.stringify(u));
-    }
-
-    function renderLimitBar() {
-      const t = I18N[currentLang];
-      const bar = document.getElementById("limit-status-bar");
-      if (!bar) return;
-      if (myUser?.is_premium) {
-        bar.innerHTML = `<span class="plan-mode-pill-premium">👑 ${t.currentPlanPremium}</span><span>∞</span>`;
-        return;
-      }
-      const u = getDailyUsage();
-      const leftLikes = Math.max(0, FREE_DAILY_LIKES - (u.likes || 0));
-      const leftSuper = Math.max(0, FREE_DAILY_SUPERLIKES - (u.superlikes || 0));
-      bar.innerHTML = `
-        <span class="plan-mode-pill-free">🆓 ${t.currentPlanFree}</span>
-        <span>❤️ ${leftLikes}/${FREE_DAILY_LIKES} · ⭐ ${leftSuper}/${FREE_DAILY_SUPERLIKES}</span>
-      `;
     }
 
     function refillSelect(selectEl, options, prevValue) {
@@ -2666,19 +2751,18 @@
       const p = candidates[cardIndex];
       if (!p) return;
 
-      if ((action === "like" || action === "superlike") && !myUser?.is_premium) {
-        const u = getDailyUsage();
-        if (action === "like" && (u.likes || 0) >= FREE_DAILY_LIKES) {
+      if (action === "like") {
+        if (!consume24hQuota("likes", FREE_24H_LIKES)) {
           alert(t.limitReached);
           return;
         }
-        if (action === "superlike" && (u.superlikes || 0) >= FREE_DAILY_SUPERLIKES) {
+        renderLimitBar();
+        renderSubscriptionComparison();
+      } else if (action === "superlike") {
+        if (!consume24hQuota("superlikes", FREE_24H_SUPERLIKES)) {
           alert(t.limitReached);
           return;
         }
-        if (action === "like") u.likes = (u.likes || 0) + 1;
-        if (action === "superlike") u.superlikes = (u.superlikes || 0) + 1;
-        saveDailyUsage(u);
         renderLimitBar();
         renderSubscriptionComparison();
       }
@@ -2752,17 +2836,12 @@
       const liker = incomingLikes.find((x) => x.id === itemId);
       if (!liker) return;
 
-      if (!liker.isPaid && !myUser?.is_premium) {
-        const u = getDailyUsage();
-        if ((u.likes || 0) >= FREE_DAILY_LIKES) {
-          alert(t.limitReached);
-          return;
-        }
-        u.likes = (u.likes || 0) + 1;
-        saveDailyUsage(u);
-        renderLimitBar();
-        renderSubscriptionComparison();
+      if (!consume24hQuota("likes", FREE_24H_LIKES)) {
+        alert(t.limitReached);
+        return;
       }
+      renderLimitBar();
+      renderSubscriptionComparison();
 
       const fullProfile = findFullUserProfile(liker.id, liker.name, liker.photo);
       ensureDialogExists(fullProfile);
@@ -2776,13 +2855,17 @@
     function renderLikes() {
       const t = I18N[currentLang];
       const box = document.getElementById("likes-list");
+      const isPrem = Boolean(myUser?.is_premium);
 
       const incomingHtml = incomingLikes.map((item) => {
-        const canClearPhoto = Boolean(item.isPaid || myUser?.is_premium);
-        const imgClass = canClearPhoto ? "like-person-avatar clickable" : "like-person-avatar blurred";
-        const imgClick = canClearPhoto ? `onclick="openLightbox(['${item.photo}'], 0)"` : "";
-        const subLabel = item.isPaid ? t.paidSubTag : t.freeSubTag;
+        const imgClass = isPrem ? "like-person-avatar clickable" : "like-person-avatar blurred";
+        const imgClick = isPrem ? `onclick="openLightbox(['${item.photo}'], 0)"` : "";
+        const subLabel = isPrem ? t.paidSubTag : t.freeSubTag;
         const safeName = (item.name || "").replace(/'/g, "\\'");
+        const profileBtnHtml = isPrem
+          ? `<button type="button" class="sm-btn btn-secondary" onclick="openLikerProfileWithPlanCheck('${item.id}', '${safeName}', '${item.photo}', 'likes')">${t.profileBtnLabel}</button>`
+          : `<button type="button" class="sm-btn locked-btn" onclick="openLikerProfileWithPlanCheck('${item.id}', '${safeName}', '${item.photo}', 'likes')">${t.lockedProfileBtnLabel}</button>`;
+
         return `
           <div class="like-card-row">
             <div class="like-card-left">
@@ -2791,7 +2874,7 @@
                 <div><strong>${item.name}</strong> — <span style="color:var(--primary-dark); font-weight:700;">LIKE</span></div>
                 <div style="font-size:12.5px; color:var(--muted);">${subLabel} · ${item.time}</div>
                 <div class="mini-action-row">
-                  <button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${item.id}', '${safeName}', '${item.photo}', 'likes')">${t.profileBtnLabel}</button>
+                  ${profileBtnHtml}
                   <button type="button" class="sm-btn btn-primary" onclick="openLikedUserChat('${item.id}')">${t.chatBtnLabel}</button>
                 </div>
               </div>
@@ -2970,6 +3053,13 @@
       const t = I18N[currentLang];
       const file = event.target.files?.[0];
       if (!file) return;
+      if (!consume24hQuota("messages", FREE_24H_MESSAGES)) {
+        alert(t.msgLimitReached);
+        event.target.value = "";
+        return;
+      }
+      renderLimitBar();
+      renderSubscriptionComparison();
       const url = URL.createObjectURL(file);
       appendChatItem({
         type: "image",
@@ -2993,6 +3083,13 @@
           event.target.value = "";
           note.textContent = t.chatVideoLimit;
         } else {
+          if (!consume24hQuota("messages", FREE_24H_MESSAGES)) {
+            alert(t.msgLimitReached);
+            event.target.value = "";
+            return;
+          }
+          renderLimitBar();
+          renderSubscriptionComparison();
           note.textContent = "";
           appendChatItem({
             type: "video",
@@ -3018,6 +3115,11 @@
         return;
       }
 
+      if (!myUser?.is_premium && getRemaining24hCounts().messagesLeft <= 0) {
+        alert(t.msgLimitReached);
+        return;
+      }
+
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         voiceChunks = [];
@@ -3027,6 +3129,12 @@
         };
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach((tr) => tr.stop());
+          if (!consume24hQuota("messages", FREE_24H_MESSAGES)) {
+            alert(t.msgLimitReached);
+            return;
+          }
+          renderLimitBar();
+          renderSubscriptionComparison();
           const blob = new Blob(voiceChunks, { type: "audio/webm" });
           const audioUrl = URL.createObjectURL(blob);
           appendChatItem({
@@ -3190,6 +3298,13 @@
         renderChat();
         return;
       }
+
+      if (!consume24hQuota("messages", FREE_24H_MESSAGES)) {
+        alert(t.msgLimitReached);
+        return;
+      }
+      renderLimitBar();
+      renderSubscriptionComparison();
 
       const partner = activeChatPartner || dialogs[0];
       appendChatItem({
@@ -3500,6 +3615,7 @@
         } catch (_) {}
       }
 
+      get24hUsage();
       initRegions(false);
       initSearchFilters();
       setLang(myUser?.lang === "ru" ? "ru" : "uz");
