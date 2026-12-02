@@ -13,8 +13,8 @@
       --primary: #ff2e63;
       --primary-dark: #d81b4d;
       --text: #1b1b24;
-      --muted: #6e6e80;
-      --border: #ece8ef;
+      --muted: #5c5c70;
+      --border: #e6e0ec;
       --success: #0ea5e9;
       --gold: #f59e0b;
     }
@@ -23,80 +23,84 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding: 14px 12px 84px;
+      font-size: 15.5px;
+      padding: 14px 12px 98px;
     }
-    .container { max-width: 520px; margin: 0 auto; }
+    .container { max-width: 540px; margin: 0 auto; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
       box-shadow: 0 8px 24px rgba(27, 27, 36, 0.05);
     }
-    h1, h2, h3 { margin: 0 0 8px; }
-    p { margin: 0 0 8px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    h1 { font-size: 23px; margin: 0 0 10px; }
+    h2 { font-size: 20px; margin: 0 0 10px; }
+    h3 { font-size: 18px; margin: 0 0 8px; }
+    p { margin: 0 0 10px; color: var(--muted); font-size: 15px; line-height: 1.5; }
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       gap: 8px;
+      font-size: 19px;
     }
-    .lang-mini { display: flex; gap: 6px; }
+    .lang-mini { display: flex; gap: 8px; }
     .lang-pill {
-      padding: 6px 10px;
+      padding: 8px 13px;
       border-radius: 999px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       background: #fff;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 800;
       cursor: pointer;
     }
     .lang-pill.active { background: #fff0f4; border-color: var(--primary); color: var(--primary); }
     .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .lang-btn {
-      padding: 14px;
+      padding: 15px;
       border-radius: 14px;
       border: 2px solid var(--border);
       background: #fff;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
     }
     .lang-btn.active { border-color: var(--primary); background: #fff0f4; color: var(--primary); }
-    .field { margin-bottom: 11px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 14.5px; font-weight: 700; margin-bottom: 6px; }
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid #dcd6e2;
-      font-size: 14px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px solid #d7d0df;
+      font-size: 15.5px;
       background: #fff;
       color: var(--text);
     }
-    textarea { min-height: 70px; resize: vertical; }
+    textarea { min-height: 78px; resize: vertical; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .goals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .goals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .goal-chip {
-      padding: 10px;
-      border-radius: 12px;
-      border: 1.5px solid #dcd6e2;
+      padding: 12px 10px;
+      border-radius: 13px;
+      border: 1.5px solid #d7d0df;
       background: #fff;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 14.5px;
+      font-weight: 700;
       text-align: center;
       cursor: pointer;
     }
     .goal-chip.selected { background: #fff0f4; border-color: var(--primary); color: var(--primary); }
-    .cat-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .cat-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 6px; }
     .cat-btn {
-      padding: 10px;
-      border-radius: 12px;
+      padding: 12px 10px;
+      border-radius: 13px;
       border: 1.5px solid var(--border);
       background: #fff;
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -107,11 +111,11 @@
       border-radius: 24px;
       overflow: hidden;
       box-shadow: 0 12px 30px rgba(27, 27, 36, 0.08);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .media-stage {
       position: relative;
-      height: 360px;
+      height: 370px;
       background: #14141c;
       display: flex;
       align-items: center;
@@ -127,82 +131,106 @@
       position: absolute;
       top: 12px;
       left: 12px;
-      background: rgba(255, 46, 99, 0.92);
+      background: rgba(255, 46, 99, 0.94);
       color: #fff;
-      padding: 6px 11px;
+      padding: 7px 13px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 800;
     }
     .media-switch {
       position: absolute;
-      bottom: 10px;
-      right: 10px;
+      bottom: 12px;
+      right: 12px;
       display: flex;
-      gap: 6px;
+      gap: 8px;
     }
     .mini-btn {
       border: none;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(0, 0, 0, 0.65);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.72);
       color: #fff;
       cursor: pointer;
     }
-    .profile-body { padding: 14px; }
-    .profile-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .profile-body { padding: 16px; }
+    .profile-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
     .verified-tick {
       background: var(--success);
       color: #fff;
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 3px 9px;
       border-radius: 999px;
     }
     .premium-tick {
       background: var(--gold);
       color: #fff;
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 3px 9px;
       border-radius: 999px;
     }
     .swipe-actions {
       display: grid;
-      grid-template-columns: 1fr 1.3fr 1fr;
+      grid-template-columns: 1fr 1.25fr 1fr;
       gap: 10px;
-      padding: 0 14px 14px;
+      padding: 0 14px 12px;
     }
     .act-btn {
-      padding: 12px;
+      padding: 14px 10px;
       border-radius: 14px;
       border: none;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-pass { background: #f2eff5; color: #333; }
+    .btn-pass { background: #f2eff5; color: #262632; }
     .btn-like { background: var(--primary); color: #fff; }
     .btn-super { background: #e0f2fe; color: #0369a1; }
+    .quick-msg-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 0 14px 12px;
+      align-items: center;
+    }
+    .quick-msg-input {
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px solid #d7d0df;
+      font-size: 15px;
+    }
+    .quick-msg-btn {
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: none;
+      background: #1b1b24;
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .btn {
       width: 100%;
-      padding: 12px 14px;
+      padding: 14px 16px;
       border: none;
       border-radius: 14px;
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 700;
       cursor: pointer;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-secondary { background: #f2eff5; color: var(--text); margin-top: 8px; }
-    .btn-danger { background: #fee2e2; color: #991b1b; margin-top: 8px; }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
     .verify-box {
       border: 1.5px dashed var(--success);
       background: #f0f9ff;
       border-radius: 16px;
-      padding: 12px;
+      padding: 14px;
       margin-top: 8px;
     }
     video.cam { width: 100%; border-radius: 12px; background: #000; max-height: 220px; }
@@ -210,17 +238,17 @@
       display: inline-block;
       background: #e0f2fe;
       color: #0369a1;
-      padding: 5px 10px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 700;
       margin-top: 6px;
     }
     .status-msg {
       margin-top: 10px;
-      padding: 10px 12px;
+      padding: 12px 14px;
       border-radius: 12px;
-      font-size: 13px;
+      font-size: 14.5px;
       display: none;
     }
     .status-ok { display: block; background: #dcfce7; color: #166534; }
@@ -231,11 +259,12 @@
       right: 0;
       bottom: 0;
       background: #ffffff;
-      border-top: 1px solid var(--border);
+      border-top: 1.5px solid var(--border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px 10px;
+      padding: 8px 4px 12px;
       z-index: 50;
+      box-shadow: 0 -6px 20px rgba(27, 27, 36, 0.06);
     }
     .nav-item {
       border: none;
@@ -243,19 +272,25 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      font-size: 11px;
-      font-weight: 700;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 800;
       color: var(--muted);
       cursor: pointer;
+      padding: 4px 2px;
+    }
+    .nav-icon {
+      font-size: 25px;
+      line-height: 1.05;
     }
     .nav-item.active { color: var(--primary); }
     .list-item {
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 8px;
+      padding: 13px;
+      margin-bottom: 9px;
       background: #fff;
+      font-size: 15px;
     }
   </style>
 </head>
@@ -460,19 +495,19 @@
   <!-- 5 TALI PASTKI MENYU -->
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" id="nav-home" onclick="switchTab('home')">
-      <span>🏠</span><span id="nav-lbl-home">Uy</span>
+      <span class="nav-icon">🏠</span><span id="nav-lbl-home">Uy</span>
     </button>
     <button type="button" class="nav-item" id="nav-likes" onclick="switchTab('likes')">
-      <span>❤️</span><span id="nav-lbl-likes">Layklar</span>
+      <span class="nav-icon">❤️</span><span id="nav-lbl-likes">Layklar</span>
     </button>
     <button type="button" class="nav-item" id="nav-chat" onclick="switchTab('chat')">
-      <span>💬</span><span id="nav-lbl-chat">Chat</span>
+      <span class="nav-icon">💬</span><span id="nav-lbl-chat">Chat</span>
     </button>
     <button type="button" class="nav-item" id="nav-profile" onclick="switchTab('profile')">
-      <span>👤</span><span id="nav-lbl-profile">Profil</span>
+      <span class="nav-icon">👤</span><span id="nav-lbl-profile">Profil</span>
     </button>
     <button type="button" class="nav-item" id="nav-settings" onclick="switchTab('settings')">
-      <span>⚙️</span><span id="nav-lbl-settings">Sozlamalar</span>
+      <span class="nav-icon">⚙️</span><span id="nav-lbl-settings">Sozlamalar</span>
     </button>
   </nav>
 
@@ -645,6 +680,9 @@
         btnPass: "O'tkazish",
         btnLike: "❤️ Layk",
         btnSuper: "⭐ Super",
+        quickMsgPh: "Xabar yozing...",
+        quickMsgSend: "Yuborish",
+        quickMsgSent: "Xabar yuborildi:",
         btnReport: "🚩 Shikoyat / Blok",
         likesTitle: "Layklar va tanlovlar",
         noLikes: "Hozircha layklar tarixi bo'sh.",
@@ -726,6 +764,9 @@
         btnPass: "Пропуск",
         btnLike: "❤️ Лайк",
         btnSuper: "⭐ Супер",
+        quickMsgPh: "Напишите сообщение...",
+        quickMsgSend: "Отправить",
+        quickMsgSent: "Сообщение отправлено:",
         btnReport: "🚩 Жалоба / Блок",
         likesTitle: "Лайки и оценки",
         noLikes: "История лайков пока пуста.",
@@ -1158,11 +1199,31 @@
             <button type="button" class="act-btn btn-like" onclick="handleSwipe('like')">${t.btnLike}</button>
             <button type="button" class="act-btn btn-super" onclick="handleSwipe('superlike')">${t.btnSuper}</button>
           </div>
+          <div class="quick-msg-row">
+            <input type="text" id="quick-msg-input" class="quick-msg-input" placeholder="${t.quickMsgPh}" />
+            <button type="button" class="quick-msg-btn" onclick="sendQuickMessage()">${t.quickMsgSend}</button>
+          </div>
+          <div id="quick-msg-feedback" style="padding:0 14px 10px; font-size:14px; color:#0369a1; font-weight:700;"></div>
           <div style="padding:0 14px 14px;">
             <button type="button" class="btn btn-danger" onclick="reportTarget()">${t.btnReport}</button>
           </div>
         </div>
       `;
+    }
+
+    function sendQuickMessage() {
+      const t = I18N[currentLang];
+      const p = candidates[cardIndex];
+      const inp = document.getElementById("quick-msg-input");
+      const fb = document.getElementById("quick-msg-feedback");
+      if (!p || !inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      chatLog.push(`${p.first_name}: ${text}`);
+      inp.value = "";
+      if (fb) {
+        fb.textContent = `${t.quickMsgSent} "${text}"`;
+      }
     }
 
     function nextMedia(total) {
