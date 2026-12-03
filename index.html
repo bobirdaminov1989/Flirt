@@ -189,13 +189,6 @@
       display: inline-block; background: #00cccc; color: #0f172a; font-weight: 900;
       font-size: 12px; padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
     }
-    .payme-order-box {
-      margin-top: 8px; padding: 10px; border-radius: 12px;
-      background: #ffffff; border: 1px dashed #00cccc; font-size: 13px;
-    }
-    .payme-order-box code {
-      font-weight: 800; color: var(--primary-dark);
-    }
 
     .badoo-card {
       position: relative; border-radius: 24px; overflow: hidden;
@@ -611,19 +604,6 @@
     .admin-stat-chip {
       background: #f0fdfa; border: 1px solid var(--border); color: var(--primary-dark);
       padding: 4px 9px; border-radius: 999px;
-    }
-    .admin-quick-card {
-      border: 1.5px solid var(--border);
-      background: #f8fdfb;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .admin-quick-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
     }
     .risk-badge-warn {
       display: inline-block; background: #fef3c7; color: #92400e;
@@ -1057,11 +1037,11 @@
     </div>
   </div>
 
-  <!-- MATCH MODAL -->
+  <!-- O'ZARO MOSLIK MODALI -->
   <div class="match-modal" id="match-modal">
     <div class="match-box">
       <h2 style="color:var(--primary-dark);" id="match-modal-title"></h2>
-      <img id="match-modal-img" class="match-avatar" src="" alt="Match" />
+      <img id="match-modal-img" class="match-avatar" src="" alt="O'zaro moslik" />
       <h3 id="match-modal-name"></h3>
       <p id="match-modal-sub"></p>
       <button type="button" class="btn btn-primary" id="match-go-chat-btn" onclick="goChatFromMatch()"></button>
@@ -1108,8 +1088,6 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const PAYME_CHECKOUT_URL = "";
-    const PAYME_MERCHANT_ID = "";
-    const PAYME_TEST_MODE = true;
 
     const ADMIN_TELEGRAM = "@bobirdaminov1989";
     const ADMIN_PHONE = "+998 90 000 00 00";
@@ -1452,7 +1430,7 @@
         approvalBadgeApproved: "✓ Tasdiqlangan",
         nav: { home: "Tanishuv", likes: "Layklar", chat: "Chat", profile: "Profil", settingsUser: "Obuna", settingsAdmin: "Admin" },
         noMoreCards: "Bu tanlov bo'yicha hozircha boshqa anketalar topilmadi.",
-        matchText: "Moslik",
+        matchText: "O'zaro moslik",
         onlineNow: "Onlayn",
         lastSeenPrefix: "Oxirgi kirish:",
         closedBadge: "🔒 Yopiq anketa",
@@ -1465,14 +1443,13 @@
         limitReached: "24 soatlik bepul limit tugadi! 24 soatdan keyin yangilanadi yoki Payme orqali Premium oling.",
         msgLimitReached: "24 soatlik bepul xabar yozish limiti (3/3 xabar) tugadi! 24 soatdan keyin yangilanadi yoki Payme orqali Premium oling.",
         freeProfileLockedMsg: "Bepul tarifda layk bosganlarning profili yopiq. Ko'rish uchun Payme orqali Premium tarifga o'ting!",
-        matchTitle: "🎉 O'zaro Match!",
-        matchSub: "Siz va bu foydalanuvchi bir-biringizni yoqtirdingiz!",
+        matchTitle: "🎉 O'zaro moslik!",
+        matchSub: "Siz va bu foydalanuvchi bir-biringizga yoqdingiz!",
         matchGoChat: "💬 Chatni boshlash",
         matchClose: "Davom etish",
         lightboxHint: "To'liq ekran — yopish uchun ✕ bosing",
         openFullVideo: "🎬 To'liq ekranda ochish",
-        likesTitle: "Layklar",
-        sentLikesTitle: "Yuborilgan layklar",
+        likesTitle: "Layklar va tanlovlar",
         noLikes: "Hozircha layklar tarixi bo'sh.",
         paidSubTag: "👑 Layk bosgan foydalanuvchi",
         freeSubTag: "Oddiy obunachi (rasm xira, profil yopiq)",
@@ -1548,7 +1525,7 @@
         paymeModalTitle: "Payme orqali to‘lov",
         paymePremiumDesc: `👑 Premium obuna — ${PREMIUM_PRICE_UZS} (Avtomatik faollashadi)`,
         paymeClosedDesc: `🔒 Yopiq profil xizmati — ${CLOSED_PROFILE_PRICE_UZS} (Avtomatik faollashadi)`,
-        paymeIntegrateNote: "Payme to‘lov tugmasi/bo‘limi tayyor. To‘lov o‘tgach obuna qo‘lda tasdiqlash kutilmasdan avtomatik yoqiladi (keyin PAYME_CHECKOUT_URL yoki PAYME_MERCHANT_ID ga haqiqiy qiymat ulanadi).",
+        paymeIntegrateNote: "Payme to‘lov tugmasi/bo‘limi tayyor. To‘lov o‘tgach obuna qo‘lda tasdiqlash kutilmasdan avtomatik yoqiladi (keyin PAYME_CHECKOUT_URL ga haqiqiy havola ulanadi).",
         paymeProceedBtn: "Payme orqali to‘lash va faollashtirish",
         paymeCancelBtn: "Bekor qilish",
         paymePremiumAutoOk: "✓ Payme orqali to‘lov o‘tdi! Premium obuna, oyiga 5 ta video almashtirish va tepa navbat faollashtirildi.",
@@ -1655,7 +1632,7 @@
         approvalBadgeApproved: "✓ Одобрен",
         nav: { home: "Знакомства", likes: "Лайки", chat: "Чаты", profile: "Профиль", settingsUser: "Подписка", settingsAdmin: "Админ" },
         noMoreCards: "По выбранным параметрам пока нет других анкет.",
-        matchText: "Совпадение",
+        matchText: "Взаимное совпадение",
         onlineNow: "В сети",
         lastSeenPrefix: "Был(а) в сети:",
         closedBadge: "🔒 Закрытая анкета",
@@ -1668,14 +1645,13 @@
         limitReached: "24-часовой бесплатный лимит исчерпан! Обновится через 24 часа или оформите Premium через Payme.",
         msgLimitReached: "24-часовой бесплатный лимит сообщений (3/3) исчерпан! Обновится через 24 часа или оформите Premium через Payme.",
         freeProfileLockedMsg: "На бесплатном тарифе профиль лайкнувших закрыт. Оформите Premium через Payme для просмотра!",
-        matchTitle: "🎉 Взаимный Match!",
+        matchTitle: "🎉 Взаимное совпадение!",
         matchSub: "Вы понравились друг другу!",
         matchGoChat: "💬 Открыть чат",
         matchClose: "Продолжить",
         lightboxHint: "Полный экран — нажмите ✕ чтобы закрыть",
         openFullVideo: "🎬 Открыть во весь экран",
-        likesTitle: "Лайки",
-        sentLikesTitle: "Отправленные лайки",
+        likesTitle: "Лайки и оценки",
         noLikes: "История лайков пока пуста.",
         paidSubTag: "👑 Пользователь поставил лайк",
         freeSubTag: "Обычный подписчик (фото размыто, профиль закрыт)",
@@ -1751,7 +1727,7 @@
         paymeModalTitle: "Оплата через Payme",
         paymePremiumDesc: `👑 Premium подписка — ${PREMIUM_PRICE_UZS} (Активируется автоматически)`,
         paymeClosedDesc: `🔒 Закрытый профиль — ${CLOSED_PROFILE_PRICE_UZS} (Активируется автоматически)`,
-        paymeIntegrateNote: "Кнопка/раздел Payme готов. После оплаты подписка активируется автоматически без ручного подтверждения (позже подключится реальная ссылка PAYME_CHECKOUT_URL или PAYME_MERCHANT_ID).",
+        paymeIntegrateNote: "Кнопка/раздел Payme готов. После оплаты подписка активируется автоматически без ручного подтверждения (позже подключится реальная ссылка PAYME_CHECKOUT_URL).",
         paymeProceedBtn: "Оплатить через Payme и активировать",
         paymeCancelBtn: "Отмена",
         paymePremiumAutoOk: "✓ Оплата через Payme прошла! Premium подписка, замена видео (5/5 в мес.) и очередь вверху активированы.",
@@ -2618,25 +2594,6 @@
       `;
     }
 
-    function buildPaymeCheckoutUrl(serviceType, orderId) {
-      if (PAYME_CHECKOUT_URL) {
-        const sep = PAYME_CHECKOUT_URL.includes("?") ? "&" : "?";
-        return `${PAYME_CHECKOUT_URL}${sep}order_id=${encodeURIComponent(orderId)}`;
-      }
-      if (!PAYME_MERCHANT_ID) return "";
-
-      const amountUzs = serviceType === "closed" ? 50000 : 75000;
-      const amountTiyin = amountUzs * 100;
-      const returnUrl = encodeURIComponent(window.location.href);
-      const paramsStr = `m=${PAYME_MERCHANT_ID};ac.order_id=${orderId};ac.plan=${serviceType};a=${amountTiyin};c=${returnUrl}`;
-      const base64Params = btoa(unescape(encodeURIComponent(paramsStr)));
-      const baseUrl = PAYME_TEST_MODE
-        ? "https://test.paycom.uz"
-        : "https://checkout.paycom.uz";
-
-      return `${baseUrl}/${base64Params}`;
-    }
-
     function openPaymeModal(serviceType = "premium") {
       const t = I18N[currentLang];
       pendingPaymeService = serviceType;
@@ -2645,32 +2602,6 @@
       document.getElementById("payme-integrate-note").textContent = t.paymeIntegrateNote;
       document.getElementById("btn-payme-proceed").textContent = t.paymeProceedBtn;
       document.getElementById("btn-payme-cancel").textContent = t.paymeCancelBtn;
-
-      const modalBox = document.querySelector("#payme-modal .payme-box");
-      if (modalBox) {
-        const orderId = `FLIRT_${serviceType.toUpperCase()}_${Date.now()}`;
-        modalBox.dataset.orderId = orderId;
-        modalBox.dataset.serviceType = serviceType;
-
-        const checkoutUrl = buildPaymeCheckoutUrl(serviceType, orderId);
-        let infoEl = document.getElementById("payme-order-info");
-        if (!infoEl) {
-          infoEl = document.createElement("div");
-          infoEl.id = "payme-order-info";
-          infoEl.className = "payme-order-box";
-          modalBox.appendChild(infoEl);
-        }
-
-        infoEl.innerHTML = `
-          <div>Order ID: <code>${orderId}</code></div>
-          <div style="margin-top:4px; color:var(--muted);">
-            ${checkoutUrl
-              ? `Checkout URL tayyor (<a href="${checkoutUrl}" target="_blank" rel="noopener">Payme sahifasini ochish</a>)`
-              : `<code>PAYME_MERCHANT_ID</code> yoki <code>PAYME_CHECKOUT_URL</code> ulansa, to'g'ridan-to'g'ri Payme sahifasiga yo'naltiradi.`}
-          </div>
-        `;
-      }
-
       document.getElementById("payme-modal").classList.add("open");
     }
 
@@ -2680,16 +2611,8 @@
 
     async function executePaymePayment() {
       const t = I18N[currentLang];
-      const modalBox = document.querySelector("#payme-modal .payme-box");
-      const serviceType = modalBox?.dataset?.serviceType || pendingPaymeService || "premium";
-      const orderId = modalBox?.dataset?.orderId || `FLIRT_${serviceType.toUpperCase()}_${Date.now()}`;
-      const amount = serviceType === "closed" ? 50000 : 75000;
-
-      const checkoutUrl = buildPaymeCheckoutUrl(serviceType, orderId);
-      if (checkoutUrl && PAYME_MERCHANT_ID) {
-        window.open(checkoutUrl, "_blank", "noopener");
-      } else if (PAYME_CHECKOUT_URL) {
-        window.open(PAYME_CHECKOUT_URL, "_blank", "noopener");
+      if (PAYME_CHECKOUT_URL) {
+        window.open(PAYME_CHECKOUT_URL, "_blank");
       }
 
       if (!myUser) {
@@ -2703,17 +2626,15 @@
 
       const st = document.getElementById("settings-status");
 
-      if (serviceType === "closed") {
+      if (pendingPaymeService === "closed") {
         const nextClosed = !Boolean(myUser.is_closed);
         myUser.is_closed = nextClosed;
         localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
         adminPayments.unshift({
           id: "pay-" + Date.now(),
-          order_id: orderId,
           userName: myUser.first_name || "User",
           plan: "closed_profile (Payme)",
-          amount,
-          provider: "payme",
+          amount: 50000,
           status: "paid_auto"
         });
         if (myUser?.id && isUuid(myUser.id)) {
@@ -2735,11 +2656,9 @@
         registerUserInAdminQueue(myUser);
         adminPayments.unshift({
           id: "pay-" + Date.now(),
-          order_id: orderId,
           userName: myUser.first_name || "User",
           plan: "premium (Payme)",
-          amount,
-          provider: "payme",
+          amount: 75000,
           status: "paid_auto"
         });
         if (myUser?.id && isUuid(myUser.id)) {
@@ -2756,20 +2675,6 @@
         st.textContent = t.paymePremiumAutoOk;
         st.className = "status-msg status-ok";
       }
-
-      try {
-        await sb.from("payments").insert({
-          order_id: orderId,
-          user_id: isUuid(myUser?.id) ? myUser.id : null,
-          telegram_id: myUser?.telegram_id || getActiveTelegramId() || null,
-          user_name: `${myUser?.first_name || "Foydalanuvchi"} ${myUser?.last_name || ""}`.trim(),
-          plan: serviceType,
-          amount,
-          provider: "payme",
-          status: "paid_auto",
-          created_at: new Date().toISOString()
-        });
-      } catch (_) {}
 
       closePaymeModal();
       renderLimitBar();
@@ -4097,7 +4002,7 @@
           `).join("")
         : `<p>${t.noLikes}</p>`;
 
-      box.innerHTML = `${incomingHtml}<h3 style="margin-top:14px;">${t.sentLikesTitle}</h3>${sentHtml}`;
+      box.innerHTML = `${incomingHtml}<h3 style="margin-top:14px;">${t.likesTitle}</h3>${sentHtml}`;
     }
 
     function toggleChatSort() {
@@ -4759,260 +4664,233 @@
         <div class="profile-kv">${formatGoalBadges(u.goals, false)}</div>
         <div class="profile-kv"><strong>${t.interests}:</strong> ${u.interests || "-"}</div>
         <div class="profile-kv"><strong>${t.bio}:</strong> ${u.bio || "-"}</div>
-        <div class="profile-kv"><strong>${t.photos}:</strong> ${pCount} / 6</div>
+        <div class="profile-kv"><strong>${t.photos}:</strong> ${pCount > 0 ? t.photosUploadedOk(pCount) : t.noPhotosSelected}</div>
         <div class="profile-kv"><strong>${t.video}:</strong> ${videoBlockHtml}</div>
         <div class="profile-kv">
           <strong>Status:</strong>
-          ${approvedNow ? `<span class="badge-ok">${t.approvalBadgeApproved}</span>` : `<span class="risk-badge-warn">${t.approvalBadgePending}</span>`}
-          ${u.is_verified ? `<span class="verified-tick" style="margin-left:6px;">✓</span>` : ""}
-          ${u.is_premium ? `<span class="premium-tick" style="margin-left:6px;">PREMIUM</span>` : ""}
-          ${u.is_closed ? `<span class="closed-pill" style="margin-left:6px;">${t.closedBadge}</span>` : ""}
+          ${approvedNow ? `<span class="goal-tag-dark">${t.approvalBadgeApproved}</span>` : `<span class="closed-pill">${t.approvalBadgePending}</span>`}
+          ${u.is_verified ? `<span class="verified-tick">✓</span>` : ""}
+          ${u.is_premium ? `<span class="premium-tick">PREMIUM</span>` : `<span class="plan-mode-pill-free">${t.currentPlanFree}</span>`}
+          ${u.is_closed ? `<span class="goal-tag-dark">${t.closedBadge}</span>` : ""}
         </div>
       `;
 
-      document.getElementById("btn-profile-back").textContent = t.backBtn;
-
       document.getElementById("profile-extra-menu").innerHTML = `
-        <button type="button" class="profile-menu-item" onclick="openProfileSubView('viewers')">
-          <span>${t.menuViewers}</span><span>›</span>
-        </button>
-        <button type="button" class="profile-menu-item" onclick="openProfileSubView('blocked')">
-          <span>${t.menuBlocked}</span><span>›</span>
-        </button>
-        <button type="button" class="profile-menu-item" onclick="openProfileSubView('admin')">
-          <span>${t.menuAdmin}</span><span>›</span>
-        </button>
-        <button type="button" class="profile-menu-item" onclick="openProfileSubView('notifications')">
-          <span>${t.menuNotifs}</span><span>›</span>
-        </button>
-        <button type="button" class="profile-menu-item" onclick="openProfileSubView('feedback')">
-          <span>${t.menuFeedback}</span><span>›</span>
-        </button>
+        <button type="button" class="profile-menu-item" onclick="openProfileSubView('viewers')"><span>${t.menuViewers}</span><span>›</span></button>
+        <button type="button" class="profile-menu-item" onclick="openProfileSubView('blocked')"><span>${t.menuBlocked}</span><span>›</span></button>
+        <button type="button" class="profile-menu-item" onclick="openProfileSubView('admin')"><span>${t.menuAdmin}</span><span>›</span></button>
+        <button type="button" class="profile-menu-item" onclick="openProfileSubView('notifications')"><span>${t.menuNotifs}</span><span>›</span></button>
+        <button type="button" class="profile-menu-item" onclick="openProfileSubView('feedback')"><span>${t.menuFeedback}</span><span>›</span></button>
       `;
     }
 
     function setAdminTab(tab) {
+      if (!isCurrentUserAdmin()) return;
       adminTab = tab;
       ["reports", "payments", "users"].forEach((k) => {
-        document.getElementById("atab-" + k)?.classList.toggle("active", k === tab);
+        document.getElementById("atab-" + k).classList.toggle("active", k === tab);
       });
       renderAdminPanel();
     }
 
-    function renderAdminPanel() {
+    function resolveReport(id, action) {
       if (!isCurrentUserAdmin()) return;
+      const rep = adminReports.find((r) => r.id === id);
+      if (rep) rep.status = action;
+      renderAdminPanel();
+    }
+
+    function resolvePayment(id, status) {
+      if (!isCurrentUserAdmin()) return;
+      const pay = adminPayments.find((p) => p.id === id);
+      if (pay) pay.status = status;
+      renderAdminPanel();
+    }
+
+    async function approveUserAccess(id) {
+      if (!isCurrentUserAdmin()) return;
+      const u = adminUsers.find((x) => x.id === id);
+      if (u) {
+        u.is_approved = true;
+        u.approval_status = "approved";
+        u.blocked = false;
+        u.is_blocked = false;
+      }
+      if (myUser && myUser.id === id) {
+        myUser.is_approved = true;
+        myUser.approval_status = "approved";
+        myUser.is_blocked = false;
+        localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
+      }
+      if (isUuid(id)) {
+        try {
+          await sb.from("profiles").update({
+            is_approved: true,
+            approval_status: "approved",
+            is_blocked: false
+          }).eq("id", id);
+        } catch (_) {}
+      }
+      syncApprovalBanner();
+      renderAdminPanel();
+    }
+
+    async function toggleUserBlock(id, shouldBlock) {
+      if (!isCurrentUserAdmin()) return;
+      const u = adminUsers.find((x) => x.id === id);
+      if (u) {
+        u.blocked = shouldBlock;
+        u.is_blocked = shouldBlock;
+      }
+      if (isUuid(id)) {
+        try {
+          await sb.from("profiles").update({ is_blocked: shouldBlock }).eq("id", id);
+        } catch (_) {}
+      }
+      renderAdminPanel();
+    }
+
+    async function toggleUserClosedByAdmin(id) {
+      if (!isCurrentUserAdmin()) return;
+      const u = adminUsers.find((x) => x.id === id);
+      if (u) {
+        u.is_closed = !u.is_closed;
+        if (isUuid(id)) {
+          try {
+            await sb.from("profiles").update({ is_closed: u.is_closed }).eq("id", id);
+          } catch (_) {}
+        }
+      }
+      renderAdminPanel();
+    }
+
+    function renderAdminPanel() {
+      if (!isCurrentUserAdmin()) {
+        document.getElementById("admin-panel-card").style.display = "none";
+        return;
+      }
+      document.getElementById("admin-panel-card").style.display = "block";
       const t = I18N[currentLang];
       const box = document.getElementById("admin-list-body");
-      const statsStrip = document.getElementById("admin-stats-strip");
-      if (!box) return;
-
+      const statsEl = document.getElementById("admin-stats-strip");
       const q = (document.getElementById("admin-search-input")?.value || "").trim().toLowerCase();
       const statusFilter = document.getElementById("admin-status-filter")?.value || "all";
 
-      const pendingUsersCount = adminUsers.filter((u) => u.is_approved === false || u.approval_status === "pending").length;
-      const blockedUsersCount = adminUsers.filter((u) => u.blocked || u.is_blocked).length;
-      const openReportsCount = adminReports.filter((r) => r.status === "open").length;
+      const pendingCount = adminUsers.filter((u) => !u.blocked && u.is_approved === false).length;
+      const approvedCount = adminUsers.filter((u) => !u.blocked && u.is_approved !== false).length;
+      const blockedCount = adminUsers.filter((u) => u.blocked).length;
 
-      if (statsStrip) {
-        statsStrip.innerHTML = `
-          <span class="admin-stat-chip">⏳ Kutilayotgan arizalar: ${pendingUsersCount}</span>
-          <span class="admin-stat-chip">🚩 Shikoyatlar: ${openReportsCount}</span>
-          <span class="admin-stat-chip">🚫 Bloklanganlar: ${blockedUsersCount}</span>
-          <span class="admin-stat-chip">👥 Jami: ${adminUsers.length}</span>
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <span class="admin-stat-chip">⏳ ${pendingCount}</span>
+          <span class="admin-stat-chip">✓ ${approvedCount}</span>
+          <span class="admin-stat-chip">🚫 ${blockedCount}</span>
         `;
       }
 
       if (adminTab === "reports") {
-        const list = adminReports.filter((r) => {
-          const matchesQ = !q || String(r.targetName || "").toLowerCase().includes(q) || String(r.reason || "").toLowerCase().includes(q);
-          const matchesS = statusFilter === "all"
-            || (statusFilter === "pending" && r.status === "open")
-            || (statusFilter === "approved" && r.status === "resolved")
-            || (statusFilter === "blocked" && r.status === "blocked");
-          return matchesQ && matchesS;
-        });
-
-        box.innerHTML = list.length
-          ? list.map((r) => `
-              <div class="list-item">
-                <div><strong>${r.targetName}</strong> — ${r.reason} (${r.status})</div>
-                <div class="mini-action-row">
-                  <button type="button" class="sm-btn btn-danger" onclick="adminActReport('${r.id}', 'block')">${t.adminBlockBtn}</button>
-                  <button type="button" class="sm-btn btn-secondary" onclick="adminActReport('${r.id}', 'close')">${t.adminCloseBtn}</button>
-                </div>
-              </div>
-            `).join("")
-          : `<p>Shikoyatlar topilmadi.</p>`;
+        box.innerHTML = adminReports.map((r) => `
+          <div class="list-item">
+            <div><strong>${r.targetName}</strong> — ${r.reason}</div>
+            <small style="color:var(--muted);">Status: ${r.status}</small>
+            <div class="mini-action-row">
+              <button type="button" class="sm-btn btn-danger" onclick="resolveReport('${r.id}', 'blocked')">${t.adminBlockBtn}</button>
+              <button type="button" class="sm-btn btn-secondary" onclick="resolveReport('${r.id}', 'dismissed')">${t.adminCloseBtn}</button>
+            </div>
+          </div>
+        `).join("");
       } else if (adminTab === "payments") {
-        const list = adminPayments.filter((p) => {
-          const matchesQ = !q || String(p.userName || "").toLowerCase().includes(q) || String(p.plan || "").toLowerCase().includes(q);
-          const matchesS = statusFilter === "all"
-            || (statusFilter === "pending" && p.status === "pending")
-            || (statusFilter === "approved" && (p.status === "approved" || p.status === "paid" || p.status === "paid_auto"))
-            || (statusFilter === "blocked" && p.status === "rejected");
-          return matchesQ && matchesS;
-        });
-
-        box.innerHTML = list.length
-          ? list.map((p) => `
-              <div class="list-item">
-                <div><strong>${p.userName}</strong> — ${p.plan} (${p.amount} so'm) [${p.status}]</div>
-                <div class="mini-action-row">
-                  <button type="button" class="sm-btn btn-primary" onclick="adminActPayment('${p.id}', 'approve')">${t.adminApproveBtn}</button>
-                  <button type="button" class="sm-btn btn-danger" onclick="adminActPayment('${p.id}', 'reject')">${t.adminRejectBtn}</button>
-                </div>
-              </div>
-            `).join("")
-          : `<p>To'lovlar topilmadi.</p>`;
+        box.innerHTML = adminPayments.map((p) => `
+          <div class="list-item">
+            <div><strong>${p.userName}</strong> — ${p.plan} (${p.amount} so'm)</div>
+            <small style="color:var(--muted);">Status: ${p.status}</small>
+            <div class="mini-action-row">
+              <button type="button" class="sm-btn btn-primary" onclick="resolvePayment('${p.id}', 'paid')">${t.adminApproveBtn}</button>
+              <button type="button" class="sm-btn btn-danger" onclick="resolvePayment('${p.id}', 'rejected')">${t.adminRejectBtn}</button>
+            </div>
+          </div>
+        `).join("");
       } else {
-        const list = adminUsers.filter((u) => {
-          const isBlocked = Boolean(u.blocked || u.is_blocked);
-          const isPending = u.is_approved === false || u.approval_status === "pending";
-          const matchesQ = !q
-            || `${u.first_name || ""} ${u.last_name || ""}`.toLowerCase().includes(q)
+        const filteredUsers = adminUsers.filter((u) => {
+          const matchesQuery = !q
+            || String(u.first_name || "").toLowerCase().includes(q)
+            || String(u.last_name || "").toLowerCase().includes(q)
             || String(u.live_region || "").toLowerCase().includes(q)
             || String(u.id || "").toLowerCase().includes(q);
-          const matchesS = statusFilter === "all"
-            || (statusFilter === "pending" && isPending && !isBlocked)
-            || (statusFilter === "approved" && !isPending && !isBlocked)
-            || (statusFilter === "blocked" && isBlocked);
-          return matchesQ && matchesS;
+
+          const isPending = !u.blocked && u.is_approved === false;
+          const isApproved = !u.blocked && u.is_approved !== false;
+
+          if (statusFilter === "pending") return matchesQuery && isPending;
+          if (statusFilter === "approved") return matchesQuery && isApproved;
+          if (statusFilter === "blocked") return matchesQuery && Boolean(u.blocked);
+          return matchesQuery;
         });
 
-        box.innerHTML = list.length
-          ? list.map((u) => {
-              const isBlocked = Boolean(u.blocked || u.is_blocked);
-              const isPending = u.is_approved === false || u.approval_status === "pending";
-              const av = u.photos?.[0] || DEMO_PROFILES[0].photos[0];
-              const riskHtml = (u.needs_review || isPending) ? `<span class="risk-badge-warn">${isPending ? t.approvalBadgePending : t.adminRiskFlag}</span>` : "";
-              return `
-                <div class="like-card-row">
-                  <div class="like-card-left">
-                    <img src="${av}" alt="${u.first_name}" class="like-person-avatar clickable" onclick="openLightbox(['${av}'], 0)" />
-                    <div>
-                      <div><strong>${u.first_name} ${u.last_name || ""}</strong>, ${u.age || "-"} ${riskHtml}</div>
-                      <small style="color:var(--muted);">📍 ${u.live_region || "-"} • ${isBlocked ? "Bloklangan" : (isPending ? t.approvalBadgePending : t.approvalBadgeApproved)}</small>
-                      <div class="mini-action-row">
-                        ${isPending && !isBlocked ? `<button type="button" class="sm-btn btn-primary" onclick="adminApproveUser('${u.id}')">${t.adminApproveUserBtn}</button>` : ""}
-                        ${isBlocked
-                          ? `<button type="button" class="sm-btn btn-secondary" onclick="adminToggleUserBlock('${u.id}', false)">${t.adminUnblockBtn}</button>`
-                          : `<button type="button" class="sm-btn btn-danger" onclick="adminToggleUserBlock('${u.id}', true)">${t.adminBlockBtn}</button>`}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join("")
-          : `<p>Foydalanuvchilar topilmadi.</p>`;
+        box.innerHTML = filteredUsers.map((u) => {
+          const isPending = !u.blocked && u.is_approved === false;
+          const statusTag = u.blocked
+            ? "🚫 BLOCKED"
+            : isPending
+              ? `⏳ ${t.approvalBadgePending}`
+              : `✓ ${t.approvalBadgeApproved}`;
+          const riskTag = u.needs_review ? `<span class="risk-badge-warn">${t.adminRiskFlag}</span>` : "";
+
+          return `
+            <div class="list-item">
+              <div><strong>${u.first_name} ${u.last_name || ""}</strong> (${u.live_region || ""}) — ${statusTag} ${riskTag}</div>
+              <div class="mini-action-row">
+                ${isPending ? `<button type="button" class="sm-btn btn-primary" onclick="approveUserAccess('${u.id}')">${t.adminApproveUserBtn}</button>` : ""}
+                <button type="button" class="sm-btn btn-danger" onclick="toggleUserBlock('${u.id}', true)">${t.adminBlockBtn}</button>
+                <button type="button" class="sm-btn btn-secondary" onclick="toggleUserBlock('${u.id}', false)">${t.adminUnblockBtn}</button>
+                <button type="button" class="sm-btn btn-secondary" onclick="toggleUserClosedByAdmin('${u.id}')">${u.is_closed ? "🔓" : "🔒"}</button>
+              </div>
+            </div>
+          `;
+        }).join("");
       }
     }
 
-    function adminActReport(id, act) {
-      const rep = adminReports.find((r) => r.id === id);
-      if (rep) rep.status = act === "block" ? "blocked" : "resolved";
-      renderAdminPanel();
-    }
+    async function bootstrapApp() {
+      setLang("uz");
+      hideAllViews();
+      document.getElementById("view-home").style.display = "block";
+      syncBottomSettingsNav();
 
-    function adminActPayment(id, act) {
-      const pay = adminPayments.find((p) => p.id === id);
-      if (pay) pay.status = act === "approve" ? "approved" : "rejected";
-      renderAdminPanel();
-    }
+      const tgUserId = tg?.initDataUnsafe?.user?.id || getActiveTelegramId();
 
-    async function adminApproveUser(id) {
-      const u = adminUsers.find((x) => x.id === id);
-      if (!u) return;
-      u.is_approved = true;
-      u.approval_status = "approved";
-      u.needs_review = false;
-
-      if (myUser && (myUser.id === id || (u.telegram_id && myUser.telegram_id === u.telegram_id))) {
-        myUser.is_approved = true;
-        myUser.approval_status = "approved";
-        myUser.needs_review = false;
-        localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
-      }
-
-      if (isUuid(id)) {
+      if (tgUserId) {
         try {
-          await sb.from("profiles").update({ is_approved: true, approval_status: "approved" }).eq("id", id);
-        } catch (_) {}
-      }
-
-      syncApprovalBanner();
-      renderAdminPanel();
-      if (currentTab === "profile") renderMyProfile();
-    }
-
-    async function adminToggleUserBlock(id, blocked) {
-      const u = adminUsers.find((x) => x.id === id);
-      if (!u) return;
-      u.blocked = blocked;
-      u.is_blocked = blocked;
-
-      if (isUuid(id)) {
-        try {
-          await sb.from("profiles").update({ is_blocked: blocked }).eq("id", id);
-        } catch (_) {}
-      }
-
-      if (myUser && (myUser.id === id || (u.telegram_id && myUser.telegram_id === u.telegram_id))) {
-        myUser.is_blocked = blocked;
-        localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
-      }
-
-      syncApprovalBanner();
-      renderAdminPanel();
-      loadCandidates();
-    }
-
-    async function initApp() {
-      try {
-        const savedUserRaw = localStorage.getItem("flirt_saved_user");
-        if (savedUserRaw) {
-          myUser = JSON.parse(savedUserRaw);
-          if (myUser?.is_premium) {
-            syncUserVideoQuotaState(myUser);
-            localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
-          }
-          registerUserInAdminQueue(myUser);
-        }
-      } catch (_) {}
-
-      const activeTgId = getActiveTelegramId();
-      if (activeTgId) {
-        try {
-          const { data: existingDbUser } = await sb
-            .from("profiles")
-            .select("*")
-            .eq("telegram_id", activeTgId)
-            .maybeSingle();
-
-          if (existingDbUser) {
-            myUser = {
-              ...(myUser || {}),
-              ...normalizeDbProfile(existingDbUser)
-            };
-            if (myUser.is_premium) {
-              syncUserVideoQuotaState(myUser);
-            }
+          const { data } = await sb.from("profiles").select("*").eq("telegram_id", tgUserId).maybeSingle();
+          if (data) {
+            myUser = normalizeDbProfile(data);
             localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
             registerUserInAdminQueue(myUser);
           }
         } catch (_) {}
       }
 
-      setLang("uz");
-      switchTab("home");
+      if (!myUser) {
+        try {
+          const raw = localStorage.getItem("flirt_saved_user");
+          if (raw) {
+            myUser = JSON.parse(raw);
+            registerUserInAdminQueue(myUser);
+          }
+        } catch (_) {}
+      }
+
+      syncApprovalBanner();
       subscribeRealtimeEvents();
       await fetchAllProfilesFromDb();
       await syncMatchesAndLikesFromDb();
-      if (currentTab === "home") {
-        await loadCandidates();
-      }
+      await loadProfileViewersFromDb();
+      renderLimitBar();
+      renderSubscriptionComparison();
+      loadCandidates();
     }
 
-    initApp();
+    bootstrapApp();
   </script>
 </body>
 </html>
