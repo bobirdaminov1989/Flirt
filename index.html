@@ -1326,7 +1326,7 @@
         matchClose: "Davom etish",
         lightboxHint: "To'liq ekran — yopish uchun ✕ bosing",
         openFullVideo: "🎬 To'liq ekranda ochish",
-        likesTitle: "Layklar va tanlovlar",
+        likesTitle: "Layklar",
         noLikes: "Hozircha layklar bo'sh.",
         paidSubTag: "👑 Layk bosgan foydalanuvchi",
         freeSubTag: "Oddiy obunachi (rasm xira)",
@@ -1528,7 +1528,7 @@
         matchClose: "Продолжить",
         lightboxHint: "Полный экран — нажмите ✕ чтобы закрыть",
         openFullVideo: "🎬 Открыть во весь экран",
-        likesTitle: "Лайки и оценки",
+        likesTitle: "Лайки",
         noLikes: "История лайков пока пуста.",
         paidSubTag: "👑 Пользователь поставил лайк",
         freeSubTag: "Обычный подписчик (фото размыто)",
@@ -3673,7 +3673,8 @@
     async function openLikedUserChat(itemId) {
       if (!guardApprovedAction()) return;
       const t = I18N[currentLang];
-      const liker = incomingLikes.find((x) => x.id === itemId);
+      const liker = incomingLikes.find((x) => x.id === itemId || x.targetId === itemId)
+        || likesLog.find((x) => x.id === itemId || x.targetId === itemId);
       if (!liker) return;
 
       if (!consume24hQuota("likes", FREE_24H_LIKES)) {
@@ -3683,7 +3684,8 @@
       renderLimitBar();
       renderSubscriptionComparison();
 
-      const fullProfile = findFullUserProfile(liker.id, liker.name, liker.photo);
+      const resolvedId = liker.id || liker.targetId;
+      const fullProfile = findFullUserProfile(resolvedId, liker.name, liker.photo);
       await ensureMatchRecordInDb(fullProfile.id, true);
       ensureDialogExists({ ...fullProfile, mutualMatch: true });
       activeChatPartner = { ...fullProfile, mutualMatch: true };
@@ -3698,40 +3700,40 @@
       const box = document.getElementById("likes-list");
       const isPrem = Boolean(myUser?.is_premium);
 
-      const incomingHtml = incomingLikes.length
-        ? incomingLikes.map((item) => {
-            const imgClass = isPrem ? "like-person-avatar clickable" : "like-person-avatar blurred";
-            const imgClick = isPrem ? `onclick="openLightboxByUser('${escapeAttr(item.id)}', 0)"` : "";
-            const subLabel = isPrem ? t.paidSubTag : t.freeSubTag;
-            const profileBtnHtml = isPrem
-              ? `<button type="button" class="sm-btn btn-secondary" onclick="openLikerProfileWithPlanCheck('${escapeAttr(item.id)}', '', '', 'likes')">${t.profileBtnLabel}</button>`
-              : `<button type="button" class="sm-btn locked-btn" onclick="openLikerProfileWithPlanCheck('${escapeAttr(item.id)}', '', '', 'likes')">${t.lockedProfileBtnLabel}</button>`;
+      const items = incomingLikes.length ? incomingLikes : likesLog;
 
-            return `
-              <div class="like-card-row">
-                <div class="like-card-left">
-                  <img src="${escapeAttr(item.photo)}" alt="${escapeAttr(item.name)}" class="${imgClass}" ${imgClick} />
-                  <div>
-                    <div><strong>${item.name}</strong> — <span style="color:var(--primary-dark); font-weight:700;">LIKE</span></div>
-                    <div style="font-size:12.5px; color:var(--muted);">${subLabel} · ${item.time}</div>
-                    <div class="mini-action-row">
-                      ${profileBtnHtml}
-                      <button type="button" class="sm-btn btn-primary" onclick="openLikedUserChat('${escapeAttr(item.id)}')">${t.chatBtnLabel}</button>
-                    </div>
-                  </div>
+      if (!items.length) {
+        box.innerHTML = `<p>${t.noLikes}</p>`;
+        return;
+      }
+
+      box.innerHTML = items.map((item) => {
+        const personId = item.id || item.targetId || "";
+        const photoUrl = item.photo || DEMO_PROFILES[0].photos[0];
+        const imgClass = isPrem ? "like-person-avatar clickable" : "like-person-avatar blurred";
+        const imgClick = isPrem ? `onclick="openLightboxByUser('${escapeAttr(personId)}', 0)"` : "";
+        const subLabel = isPrem ? t.paidSubTag : t.freeSubTag;
+        const actionLabel = (item.action || "like").toUpperCase();
+        const profileBtnHtml = isPrem
+          ? `<button type="button" class="sm-btn btn-secondary" onclick="openLikerProfileWithPlanCheck('${escapeAttr(personId)}', '', '', 'likes')">${t.profileBtnLabel}</button>`
+          : `<button type="button" class="sm-btn locked-btn" onclick="openLikerProfileWithPlanCheck('${escapeAttr(personId)}', '', '', 'likes')">${t.lockedProfileBtnLabel}</button>`;
+
+        return `
+          <div class="like-card-row">
+            <div class="like-card-left">
+              <img src="${escapeAttr(photoUrl)}" alt="${escapeAttr(item.name)}" class="${imgClass}" ${imgClick} />
+              <div>
+                <div><strong>${escapeAttr(item.name)}</strong> — <span style="color:var(--primary-dark); font-weight:700;">${escapeAttr(actionLabel)}</span></div>
+                <div style="font-size:12.5px; color:var(--muted);">${subLabel}${item.time ? ` · ${escapeAttr(item.time)}` : ""}</div>
+                <div class="mini-action-row">
+                  ${profileBtnHtml}
+                  <button type="button" class="sm-btn btn-primary" onclick="openLikedUserChat('${escapeAttr(personId)}')">${t.chatBtnLabel}</button>
                 </div>
               </div>
-            `;
-          }).join("")
-        : `<p>${t.noLikes}</p>`;
-
-      const sentHtml = likesLog.length
-        ? likesLog.map((item) => `
-            <div class="list-item"><strong>${item.name}</strong> — <span>${item.action.toUpperCase()}</span></div>
-          `).join("")
-        : `<p>${t.noLikes}</p>`;
-
-      box.innerHTML = `${incomingHtml}<h3 style="margin-top:14px;">${t.likesTitle}</h3>${sentHtml}`;
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function toggleChatSort() {
@@ -4552,56 +4554,36 @@
       dialogs = [...DEMO_PROFILES];
       adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false, is_approved: true }));
 
-      const savedRaw = localStorage.getItem("flirt_saved_user");
-      if (savedRaw) {
-        try {
-          myUser = JSON.parse(savedRaw);
-          if (myUser?.lang && I18N[myUser.lang]) currentLang = myUser.lang;
-          if (Array.isArray(myUser?.photos)) uploadedPhotoUrls = [...myUser.photos];
-        } catch (_) {}
-      }
+      try {
+        const saved = localStorage.getItem("flirt_saved_user");
+        if (saved) {
+          myUser = JSON.parse(saved);
+          if (myUser?.lang) currentLang = myUser.lang;
+          registerUserInAdminQueue(myUser);
+        }
+      } catch (_) {}
 
       const activeTgId = getActiveTelegramId();
       if (activeTgId) {
         try {
-          const { data: dbMe } = await sb
-            .from("profiles")
-            .select("*")
-            .eq("telegram_id", activeTgId)
-            .maybeSingle();
-
-          if (dbMe) {
-            const normalized = normalizeDbProfile(dbMe);
-            myUser = {
-              ...(myUser || {}),
-              ...normalized,
-              needs_review: Boolean(myUser?.needs_review)
-            };
-            if (Array.isArray(myUser.photos)) uploadedPhotoUrls = [...myUser.photos];
+          const { data } = await sb.from("profiles").select("*").eq("telegram_id", activeTgId).maybeSingle();
+          if (data) {
+            myUser = { ...(myUser || {}), ...normalizeDbProfile(data) };
             localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
+            registerUserInAdminQueue(myUser);
           }
         } catch (_) {}
       }
 
-      if (myUser) {
-        if (isCurrentUserAdmin()) {
-          myUser.is_approved = true;
-          myUser.approval_status = "approved";
-        }
-        syncUserVideoQuotaState(myUser);
-        registerUserInAdminQueue(myUser);
+      if (myUser?.id && isUuid(myUser.id)) {
+        try { await sb.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", myUser.id); } catch (_) {}
       }
 
       applyLanguageTexts();
-      populateRegisterFormFromUser();
-      renderPhotoSelectionUI();
-      renderRegisterVideoQuotaBox();
-      await fetchAllProfilesFromDb();
-      await syncMatchesAndLikesFromDb();
       subscribeRealtimeEvents();
-
-      document.getElementById("view-home").style.display = "block";
-      await loadCandidates();
+      await syncMatchesAndLikesFromDb();
+      await loadProfileViewersFromDb();
+      switchTab("home");
     }
 
     initApp();
