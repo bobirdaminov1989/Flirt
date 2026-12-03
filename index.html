@@ -207,9 +207,13 @@
       background: var(--card); border: 1px solid var(--border);
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
     }
-    .badoo-photo-wrap { position: relative; width: 100%; height: clamp(320px, 50dvh, 420px); background: #0f172a; }
+    .badoo-photo-wrap {
+      position: relative; width: 100%; height: clamp(320px, 50dvh, 420px);
+      background: #0f172a; touch-action: pan-y;
+    }
     .badoo-photo-wrap img, .badoo-photo-wrap video {
       width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in;
+      user-select: none; -webkit-user-select: none;
     }
     .badoo-gradient {
       position: absolute; inset: 0;
@@ -1113,7 +1117,6 @@
     const SUPABASE_ANON_KEY = "sb_publishable_rwzV8nNC-xE4enU4NH_VGw_2zM3K-H8";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Payme Business Merchant ID (kassangiz ochilgach o'z Merchant ID ingizga almashtiring)
     const PAYME_MERCHANT_ID = "660000000000000000000001";
     const PAYME_CHECKOUT_BASE_URL = "https://checkout.paycom.uz";
 
@@ -1454,6 +1457,7 @@
     let lightboxPhotos = [];
     let lightboxIdx = 0;
     let touchStartX = 0;
+    let touchStartY = 0;
     let selectedGoals = [];
     let photoFiles = [];
     let uploadedPhotoUrls = [];
@@ -2941,7 +2945,9 @@
       const reg = document.getElementById("search-region")?.value || "";
       const dist = document.getElementById("search-district")?.value || "";
       const activeTgId = getActiveTelegramId();
-      const pool = (allDbProfiles.length ? allDbProfiles : DEMO_PROFILES).filter((p) => {
+      const sourcePool = allDbProfiles.length ? allDbProfiles : DEMO_PROFILES;
+
+      const pool = sourcePool.filter((p) => {
         if (p.is_blocked) return false;
         if (myUser?.id && p.id === myUser.id) return false;
         if (activeTgId && p.telegram_id && Number(p.telegram_id) === Number(activeTgId)) return false;
@@ -2953,7 +2959,7 @@
       });
 
       const matched = pool.filter((u) => Array.isArray(u.goals) && u.goals.includes(currentCategory));
-      const baseList = matched.length ? matched : pool;
+      const baseList = matched.length ? matched : (pool.length ? pool : DEMO_PROFILES);
       candidates = sortCandidatesWithPremiumQueue(baseList);
       cardIndex = 0;
       photoSlideIndex = 0;
@@ -2983,7 +2989,7 @@
       area.innerHTML = `
         <div class="badoo-card" id="badoo-swipe-card">
           <div class="badoo-photo-wrap" id="badoo-photo-swipe-zone">
-            <img src="${activePhoto}" alt="${escapeHtml(u.first_name)}" onclick='openLightbox(${JSON.stringify(photos).replace(/"/g, "&quot;")}, ${photoSlideIndex})' />
+            <img src="${activePhoto}" alt="${escapeHtml(u.first_name)}" draggable="false" onclick='openLightbox(${JSON.stringify(photos).replace(/"/g, "&quot;")}, ${photoSlideIndex})' />
             <div class="badoo-gradient"></div>
             <div class="match-badge">✨ ${pct}% ${t.matchText}</div>
             <div class="media-switch">
@@ -3012,7 +3018,7 @@
           </div>
 
           <div class="swipe-actions">
-            <button type="button" class="modern-action-btn btn-pass-modern" onclick="swipeAction('pass')">
+            <button type="button" class="modern-action-btn btn-pass-modern" id="btn-pass-card" onclick="swipeAction('pass')">
               <span class="action-btn-icon">✕</span>
               <span class="action-btn-label">${t.btnPass}</span>
             </button>
@@ -3038,11 +3044,17 @@
       const zone = document.getElementById("badoo-photo-swipe-zone");
       if (zone) {
         zone.addEventListener("touchstart", (e) => {
-          touchStartX = e.changedTouches[0].clientX;
+          const pt = e.changedTouches?.[0];
+          if (!pt) return;
+          touchStartX = pt.clientX;
+          touchStartY = pt.clientY;
         }, { passive: true });
         zone.addEventListener("touchend", (e) => {
-          const dx = e.changedTouches[0].clientX - touchStartX;
-          if (Math.abs(dx) > 45) {
+          const pt = e.changedTouches?.[0];
+          if (!pt) return;
+          const dx = pt.clientX - touchStartX;
+          const dy = pt.clientY - touchStartY;
+          if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
             if (dx < 0) swipeAction("like");
             else swipeAction("pass");
           }
@@ -3079,6 +3091,30 @@
       }
       switchTab("chat");
       openChatThread(u);
+    }
+
+    function advanceCandidateCard() {
+      if (!candidates.length) return;
+      if (candidates.length === 1) {
+        const currentId = candidates[0]?.id;
+        const fallbackPool = (allDbProfiles.length ? allDbProfiles : DEMO_PROFILES).filter((p) =>
+          p.id !== currentId && (!myUser?.id || p.id !== myUser.id)
+        );
+        if (fallbackPool.length > 0) {
+          candidates = sortCandidatesWithPremiumQueue(fallbackPool);
+          cardIndex = 0;
+        } else {
+          cardIndex = 0;
+        }
+      } else {
+        cardIndex = (cardIndex + 1) % candidates.length;
+      }
+      photoSlideIndex = 0;
+      renderCard();
+      const cardTop = document.getElementById("swipe-area");
+      if (cardTop && window.scrollY > 140) {
+        cardTop.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     }
 
     function swipeAction(action) {
@@ -3118,9 +3154,7 @@
         }
       }
 
-      cardIndex = (cardIndex + 1) % candidates.length;
-      photoSlideIndex = 0;
-      renderCard();
+      advanceCandidateCard();
     }
 
     function closeMatchModal() {
