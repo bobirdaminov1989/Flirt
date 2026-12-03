@@ -1450,7 +1450,7 @@
     let sortStarredFirst = false;
     let allDbProfiles = [];
     let candidates = [];
-    let dialogs = [];
+    let passedIds = new Set();
     let matchMapByPartnerId = {};
     let cardIndex = 0;
     let photoSlideIndex = 0;
@@ -1603,7 +1603,7 @@
         lastMessage: "Qalaysiz?"
       }
     ];
-    dialogs = [...DEMO_PROFILES];
+    let dialogs = [...DEMO_PROFILES];
 
     let adminReports = [
       { id: "rep-1", targetName: "User #104", reason: "Spam / Shubhali anketa", status: "open" }
@@ -2947,7 +2947,7 @@
       const activeTgId = getActiveTelegramId();
       const sourcePool = allDbProfiles.length ? allDbProfiles : DEMO_PROFILES;
 
-      const pool = sourcePool.filter((p) => {
+      const baseFiltered = sourcePool.filter((p) => {
         if (p.is_blocked) return false;
         if (myUser?.id && p.id === myUser.id) return false;
         if (activeTgId && p.telegram_id && Number(p.telegram_id) === Number(activeTgId)) return false;
@@ -2958,9 +2958,11 @@
         return true;
       });
 
-      const matched = pool.filter((u) => Array.isArray(u.goals) && u.goals.includes(currentCategory));
-      const baseList = matched.length ? matched : (pool.length ? pool : DEMO_PROFILES);
-      candidates = sortCandidatesWithPremiumQueue(baseList);
+      const unpassedPool = baseFiltered.filter((p) => !passedIds.has(p.id));
+      const matched = unpassedPool.filter((u) => Array.isArray(u.goals) && u.goals.includes(currentCategory));
+      const activeList = matched.length ? matched : unpassedPool;
+
+      candidates = sortCandidatesWithPremiumQueue(activeList);
       cardIndex = 0;
       photoSlideIndex = 0;
       renderCard();
@@ -3093,17 +3095,15 @@
       openChatThread(u);
     }
 
-    function advanceCandidateCard() {
+    function advanceCandidateCard(removeCurrent = false) {
       if (!candidates.length) return;
-      if (candidates.length === 1) {
-        const currentId = candidates[0]?.id;
-        const fallbackPool = (allDbProfiles.length ? allDbProfiles : DEMO_PROFILES).filter((p) =>
-          p.id !== currentId && (!myUser?.id || p.id !== myUser.id)
-        );
-        if (fallbackPool.length > 0) {
-          candidates = sortCandidatesWithPremiumQueue(fallbackPool);
-          cardIndex = 0;
-        } else {
+      if (removeCurrent) {
+        candidates.splice(cardIndex, 1);
+        if (!candidates.length) {
+          renderCard();
+          return;
+        }
+        if (cardIndex >= candidates.length) {
           cardIndex = 0;
         }
       } else {
@@ -3117,11 +3117,27 @@
       }
     }
 
+    function recordLikeToLog(userObj, action) {
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const existingIdx = likesLog.findIndex((x) => x.id === userObj.id);
+      const entry = { ...userObj, action, time: timeStr };
+      if (existingIdx !== -1) {
+        likesLog.splice(existingIdx, 1);
+      }
+      likesLog.unshift(entry);
+    }
+
     function swipeAction(action) {
       if (!ensureApprovedOrNotify()) return;
       const t = I18N[currentLang];
       const u = candidates[cardIndex];
       if (!u) return;
+
+      if (action === "pass") {
+        if (u.id) passedIds.add(u.id);
+        advanceCandidateCard(true);
+        return;
+      }
 
       if (action === "like" || action === "super") {
         const quotaKey = action === "super" ? "flirt_24h_superlikes" : "flirt_24h_likes";
@@ -3134,11 +3150,8 @@
         renderLimitBar();
         renderSubscriptionComparison();
 
-        likesLog.unshift({
-          ...u,
-          action,
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        });
+        recordLikeToLog(u, action);
+        if (u.id) passedIds.add(u.id);
 
         if (u.mutualMatch || action === "super") {
           matchMapByPartnerId[u.id] = true;
@@ -3154,7 +3167,7 @@
         }
       }
 
-      advanceCandidateCard();
+      advanceCandidateCard(true);
     }
 
     function closeMatchModal() {
