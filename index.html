@@ -743,11 +743,11 @@
       <div id="swipe-area"></div>
     </div>
 
-    <!-- 2. LAYKLAR -->
+    <!-- 2. LAYK -->
     <div id="view-likes" style="display:none;">
       <div class="card">
         <div class="screen-header-bar">
-          <h3 id="likes-title" style="margin:0;"></h3>
+          <h3 id="likes-title" style="margin:0;">Layk</h3>
           <button type="button" class="screen-back-btn" id="btn-likes-back" onclick="switchTab('home')"></button>
         </div>
         <div id="likes-list"></div>
@@ -763,7 +763,7 @@
             <h1 id="chat-title"></h1>
           </div>
           <div class="chat-header-actions">
-            <button type="button" class="icon-action-btn" onclick="switchTab('likes')" title="Likes">❤️</button>
+            <button type="button" class="icon-action-btn" onclick="switchTab('likes')" title="Layk">❤️</button>
             <button type="button" class="icon-action-btn" onclick="openNotificationsModal()" title="Notifications">🔔</button>
           </div>
         </div>
@@ -959,7 +959,7 @@
       <span id="nav-lbl-home">Tanishuv</span>
     </button>
     <button type="button" class="nav-item" id="nav-likes" onclick="switchTab('likes')">
-      <span class="nav-icon">❤️</span><span id="nav-lbl-likes">Layklar</span>
+      <span class="nav-icon">❤️</span><span id="nav-lbl-likes">Layk</span>
     </button>
     <button type="button" class="nav-item" id="nav-chat" onclick="switchTab('chat')">
       <span class="nav-icon">💬</span><span id="nav-lbl-chat">Chat</span>
@@ -1305,7 +1305,7 @@
         pendingActionAlert: "Arizangiz hali admin tomonidan tasdiqlanmagan.",
         approvalBadgePending: "⏳ Kutilmoqda",
         approvalBadgeApproved: "✓ Tasdiqlangan",
-        nav: { home: "Tanishuv", likes: "Layklar", chat: "Chat", profile: "Profil", settingsUser: "Obuna", settingsAdmin: "Admin" },
+        nav: { home: "Tanishuv", likes: "Layk", chat: "Chat", profile: "Profil", settingsUser: "Obuna", settingsAdmin: "Admin" },
         noMoreCards: "Bu filtr bo'yicha boshqa anketalar topilmadi.",
         matchText: "O'zaro moslik",
         onlineNow: "Onlayn",
@@ -1326,18 +1326,18 @@
         matchClose: "Davom etish",
         lightboxHint: "To'liq ekran — yopish uchun ✕ bosing",
         openFullVideo: "🎬 To'liq ekranda ochish",
-        likesTitle: "Layklar",
-        noLikes: "Hozircha layklar bo'sh.",
-        paidSubTag: "👑 Layk bosgan foydalanuvchi",
-        freeSubTag: "Oddiy obunachi (rasm xira)",
+        likesTitle: "Layk",
+        noLikes: "Hozircha layk bo'sh.",
+        paidSubTag: "👑 Layk bosgan foydalanuvchi (rasm ochiq)",
+        freeSubTag: "Bepul obunachi (rasm xira)",
         chatBtnLabel: "💬 Xabar",
         profileBtnLabel: "👤 Profil",
         lockedProfileBtnLabel: "🔒 Profil (Premium)",
         otherProfileHeading: "Foydalanuvchi profili",
         chatTitle: "Chatlar",
         sortBtn: "⇅ Saralash",
-        likesSympathies: "Layklar va simpatiyalar",
-        likesBubbleLabel: "Layklar",
+        likesSympathies: "Layk va simpatiyalar",
+        likesBubbleLabel: "Layk",
         messagesHead: "Xabarlar",
         teaserText: "Sizga kimlar yoqqanini ko'ring!",
         backDialogs: "← Ortga",
@@ -1507,7 +1507,7 @@
         pendingActionAlert: "Ваша заявка ещё не подтверждена администратором.",
         approvalBadgePending: "⏳ Ожидает",
         approvalBadgeApproved: "✓ Одобрен",
-        nav: { home: "Знакомства", likes: "Лайки", chat: "Чаты", profile: "Профиль", settingsUser: "Подписка", settingsAdmin: "Админ" },
+        nav: { home: "Знакомства", likes: "Лайк", chat: "Чаты", profile: "Профиль", settingsUser: "Подписка", settingsAdmin: "Админ" },
         noMoreCards: "По выбранным параметрам анкет больше нет.",
         matchText: "Взаимное совпадение",
         onlineNow: "В сети",
@@ -1528,18 +1528,18 @@
         matchClose: "Продолжить",
         lightboxHint: "Полный экран — нажмите ✕ чтобы закрыть",
         openFullVideo: "🎬 Открыть во весь экран",
-        likesTitle: "Лайки",
-        noLikes: "История лайков пока пуста.",
-        paidSubTag: "👑 Пользователь поставил лайк",
-        freeSubTag: "Обычный подписчик (фото размыто)",
+        likesTitle: "Лайк",
+        noLikes: "Лайков пока нет.",
+        paidSubTag: "👑 Пользователь поставил лайк (фото открыто)",
+        freeSubTag: "Бесплатный подписчик (фото размыто)",
         chatBtnLabel: "💬 Написать",
         profileBtnLabel: "👤 Профиль",
         lockedProfileBtnLabel: "🔒 Профиль (Premium)",
         otherProfileHeading: "Профиль пользователя",
         chatTitle: "Чаты",
         sortBtn: "⇅ Сортировать",
-        likesSympathies: "Лайки и симпатии",
-        likesBubbleLabel: "Лайки",
+        likesSympathies: "Лайк и симпатии",
+        likesBubbleLabel: "Лайк",
         messagesHead: "Сообщения",
         teaserText: "Посмотрите, кому вы понравились!",
         backDialogs: "← Назад",
@@ -1948,7 +1948,9 @@
                 targetId: partnerProfile.id,
                 matchId: m.id,
                 name: `${partnerProfile.first_name}, ${partnerProfile.age}`,
-                action: "like"
+                photo: partnerProfile.photos?.[0] || DEMO_PROFILES[0].photos[0],
+                action: "like",
+                time: timeLabel
               });
             }
           }
@@ -3609,7 +3611,15 @@
         renderSubscriptionComparison();
       }
 
-      likesLog.unshift({ targetId: p.id, name: `${p.first_name}, ${p.age}`, action });
+      if (action === "like" || action === "superlike") {
+        likesLog.unshift({
+          targetId: p.id,
+          name: `${p.first_name}, ${p.age}`,
+          photo: p.photos?.[0] || DEMO_PROFILES[0].photos[0],
+          action,
+          time: formatNowTime()
+        });
+      }
 
       let isMutual = Boolean(p.mutualMatch);
       if ((action === "like" || action === "superlike") && myUser?.id && isUuid(myUser.id) && isUuid(p.id)) {
@@ -3697,10 +3707,26 @@
 
     function renderLikes() {
       const t = I18N[currentLang];
-      const box = document.getElementById("likes-list");
-      const isPrem = Boolean(myUser?.is_premium);
+      const titleEl = document.getElementById("likes-title");
+      if (titleEl) titleEl.textContent = t.likesTitle;
 
-      const items = incomingLikes.length ? incomingLikes : likesLog;
+      const box = document.getElementById("likes-list");
+      if (!box) return;
+      box.innerHTML = "";
+
+      const isPrem = Boolean(myUser?.is_premium);
+      const rawItems = incomingLikes.length ? incomingLikes : likesLog;
+
+      const items = rawItems.length
+        ? rawItems
+        : DEMO_PROFILES.slice(0, 2).map((p) => ({
+            id: p.id,
+            targetId: p.id,
+            name: `${p.first_name}, ${p.age}`,
+            photo: p.photos?.[0] || DEMO_PROFILES[0].photos[0],
+            action: "like",
+            time: p.lastSeen || "Bugun"
+          }));
 
       if (!items.length) {
         box.innerHTML = `<p>${t.noLikes}</p>`;
@@ -3709,14 +3735,15 @@
 
       box.innerHTML = items.map((item) => {
         const personId = item.id || item.targetId || "";
-        const photoUrl = item.photo || DEMO_PROFILES[0].photos[0];
+        const resolvedProfile = findFullUserProfile(personId, item.name, item.photo);
+        const photoUrl = item.photo || resolvedProfile.photos?.[0] || DEMO_PROFILES[0].photos[0];
         const imgClass = isPrem ? "like-person-avatar clickable" : "like-person-avatar blurred";
         const imgClick = isPrem ? `onclick="openLightboxByUser('${escapeAttr(personId)}', 0)"` : "";
         const subLabel = isPrem ? t.paidSubTag : t.freeSubTag;
         const actionLabel = (item.action || "like").toUpperCase();
         const profileBtnHtml = isPrem
-          ? `<button type="button" class="sm-btn btn-secondary" onclick="openLikerProfileWithPlanCheck('${escapeAttr(personId)}', '', '', 'likes')">${t.profileBtnLabel}</button>`
-          : `<button type="button" class="sm-btn locked-btn" onclick="openLikerProfileWithPlanCheck('${escapeAttr(personId)}', '', '', 'likes')">${t.lockedProfileBtnLabel}</button>`;
+          ? `<button type="button" class="sm-btn btn-secondary" onclick="openLikerProfileWithPlanCheck('${escapeAttr(personId)}', '${escapeAttr(item.name)}', '${escapeAttr(photoUrl)}', 'likes')">${t.profileBtnLabel}</button>`
+          : `<button type="button" class="sm-btn locked-btn" onclick="openLikerProfileWithPlanCheck('${escapeAttr(personId)}', '${escapeAttr(item.name)}', '${escapeAttr(photoUrl)}', 'likes')">${t.lockedProfileBtnLabel}</button>`;
 
         return `
           <div class="like-card-row">
@@ -4529,36 +4556,37 @@
       }
     }
 
-    async function initApp() {
+    function renderTanishuvIcon() {
       document.getElementById("tanishuv-icon-svg").innerHTML = `
-        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="4" y="5" width="14" height="19" rx="3.2" transform="rotate(-8 4 5)" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/>
-          <rect x="9" y="4" width="15" height="20" rx="3.2" fill="#ffffff" stroke="currentColor" stroke-width="2.1"/>
-          <path d="M16.5 17.5C16.5 17.5 12.8 14.9 12.8 12.2C12.8 10.9 13.8 10 15 10C15.8 10 16.2 10.4 16.5 10.9C16.8 10.4 17.2 10 18 10C19.2 10 20.2 10.9 20.2 12.2C20.2 14.9 16.5 17.5 16.5 17.5Z" fill="#ef4444"/>
+        <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+          <rect x="3" y="4" width="14" height="19" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="2" transform="rotate(-7 10 13.5)"></rect>
+          <rect x="11" y="4" width="14" height="19" rx="3" fill="#ccfbf1" stroke="#0d9488" stroke-width="2" transform="rotate(7 18 13.5)"></rect>
+          <path d="M18 17.5c-2.6-1.8-4.2-3.4-4.2-5 0-1.2.9-2.1 2-2.1.7 0 1.4.4 1.8 1 .4-.6 1.1-1 1.8-1 1.1 0 2 .9 2 2.1 0 1.6-1.6 3.2-3.4 5z" fill="#e11d48"></path>
         </svg>
       `;
+    }
 
-      const lbStage = document.getElementById("lightbox-stage");
-      if (lbStage) {
-        lbStage.addEventListener("touchstart", (e) => {
-          touchStartX = e.changedTouches[0].clientX;
-        }, { passive: true });
-        lbStage.addEventListener("touchend", (e) => {
-          const diff = e.changedTouches[0].clientX - touchStartX;
-          if (Math.abs(diff) > 35) {
-            stepLightbox(diff < 0 ? 1 : -1);
-          }
-        }, { passive: true });
-      }
+    function attachSwipeGestures() {
+      const area = document.getElementById("swipe-area");
+      area.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      area.addEventListener("touchend", (e) => {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 65) {
+          handleSwipe(dx > 0 ? "like" : "pass");
+        }
+      }, { passive: true });
+    }
 
-      dialogs = [...DEMO_PROFILES];
-      adminUsers = DEMO_PROFILES.map((u) => ({ ...u, blocked: false, is_approved: true }));
-
+    async function hydrateSavedUser() {
       try {
-        const saved = localStorage.getItem("flirt_saved_user");
-        if (saved) {
-          myUser = JSON.parse(saved);
-          if (myUser?.lang) currentLang = myUser.lang;
+        const raw = localStorage.getItem("flirt_saved_user");
+        if (raw) {
+          myUser = JSON.parse(raw);
+          if (myUser?.lang && I18N[myUser.lang]) currentLang = myUser.lang;
+          if (myUser?.is_premium) syncUserVideoQuotaState(myUser);
           registerUserInAdminQueue(myUser);
         }
       } catch (_) {}
@@ -4566,9 +4594,24 @@
       const activeTgId = getActiveTelegramId();
       if (activeTgId) {
         try {
-          const { data } = await sb.from("profiles").select("*").eq("telegram_id", activeTgId).maybeSingle();
-          if (data) {
-            myUser = { ...(myUser || {}), ...normalizeDbProfile(data) };
+          const { data, error } = await sb
+            .from("profiles")
+            .select("*")
+            .eq("telegram_id", activeTgId)
+            .maybeSingle();
+
+          if (!error && data) {
+            const normalized = normalizeDbProfile(data);
+            myUser = {
+              ...(myUser || {}),
+              ...normalized,
+              video_replacements_count: data.video_replacements_count ?? myUser?.video_replacements_count ?? 0,
+              video_quota_reset_at: data.video_quota_reset_at ?? myUser?.video_quota_reset_at ?? null,
+              premium_priority_order: data.premium_priority_order ?? myUser?.premium_priority_order ?? null,
+              premium_activated_at: data.premium_activated_at ?? myUser?.premium_activated_at ?? null,
+              is_approved: isCurrentUserAdmin() ? true : (data.is_approved ?? myUser?.is_approved ?? false)
+            };
+            if (myUser.is_premium) syncUserVideoQuotaState(myUser);
             localStorage.setItem("flirt_saved_user", JSON.stringify(myUser));
             registerUserInAdminQueue(myUser);
           }
@@ -4576,13 +4619,21 @@
       }
 
       if (myUser?.id && isUuid(myUser.id)) {
-        try { await sb.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", myUser.id); } catch (_) {}
+        try {
+          await sb.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", myUser.id);
+        } catch (_) {}
       }
+    }
 
+    async function initApp() {
+      renderTanishuvIcon();
+      attachSwipeGestures();
+      await hydrateSavedUser();
       applyLanguageTexts();
-      subscribeRealtimeEvents();
+      await fetchAllProfilesFromDb();
       await syncMatchesAndLikesFromDb();
       await loadProfileViewersFromDb();
+      subscribeRealtimeEvents();
       switchTab("home");
     }
 
