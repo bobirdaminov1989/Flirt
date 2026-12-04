@@ -53,6 +53,12 @@
       font-size: 13.5px; font-weight: 700; line-height: 1.4; display: none;
     }
     .pending-banner.show { display: block; }
+    .rejected-banner {
+      background: #fee2e2; border: 1.5px solid #ef4444; color: #991b1b;
+      border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+      font-size: 13.5px; font-weight: 700; line-height: 1.4; display: none;
+    }
+    .rejected-banner.show { display: block; }
 
     .reg-gate-box {
       background: #f0fdfa; border: 1.5px solid var(--primary); border-radius: 16px;
@@ -515,7 +521,7 @@
       margin-bottom: 10px; background: #fafffd;
     }
     .like-card-left { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; }
-    .like-person-avatar { width: 58px; height: 58px; border-radius: 14px; object-fit: cover; border: 1.5px solid var(--border); flex-shrink: 0; }
+    .like-person-avatar { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; border: 1.5px solid var(--border); flex-shrink: 0; }
     .like-person-avatar.blurred { filter: blur(11px) brightness(0.8); pointer-events: none; }
     .like-person-avatar.clickable { cursor: zoom-in; }
 
@@ -536,11 +542,37 @@
     .admin-stats-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; font-size: 12px; font-weight: 800; }
     .admin-stat-chip {
       background: #f0fdfa; border: 1px solid var(--border); color: var(--primary-dark);
-      padding: 4px 9px; border-radius: 999px;
+      padding: 6px 10px; border-radius: 999px; cursor: pointer; border-style: solid;
+    }
+    .admin-stat-chip.active-chip {
+      background: var(--primary); color: #fff; border-color: var(--primary);
     }
     .risk-badge-warn {
       display: inline-block; background: #fef3c7; color: #92400e;
       padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; margin-left: 4px;
+    }
+    .rejected-badge {
+      display: inline-block; background: #fee2e2; color: #991b1b;
+      padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; margin-left: 4px;
+    }
+    .admin-user-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      border: 1px solid var(--border); border-radius: 16px; padding: 11px;
+      margin-bottom: 10px; background: #fafffd;
+    }
+    .admin-user-thumb {
+      width: 52px; height: 52px; border-radius: 12px; object-fit: cover;
+      border: 1.5px solid var(--border); flex-shrink: 0; cursor: zoom-in;
+      background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .admin-user-main { flex: 1; min-width: 0; }
+    .admin-user-title-btn {
+      background: transparent; border: none; padding: 0; text-align: left;
+      font-size: 15px; font-weight: 800; color: var(--text); cursor: pointer;
+    }
+    .admin-reason-input {
+      margin-top: 8px; padding: 8px 10px; font-size: 13px; border-radius: 10px;
+      border: 1.5px solid #cbd5e1; background: #fff;
     }
     .mini-action-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
     .sm-btn { padding: 8px 11px; border-radius: 10px; border: none; font-size: 12.5px; font-weight: 700; cursor: pointer; }
@@ -599,6 +631,7 @@
     </div>
 
     <div class="pending-banner" id="pending-approval-banner"></div>
+    <div class="rejected-banner" id="rejected-approval-banner"></div>
 
     <!-- RO'YXATDAN O'TISH / TAHRIRLASH EKRANI -->
     <div id="view-register" style="display:none;">
@@ -904,6 +937,7 @@
             <option value="all">Barchasi</option>
             <option value="pending">Kutilmoqda</option>
             <option value="approved">Tasdiqlangan</option>
+            <option value="rejected">Rad etilgan</option>
             <option value="blocked">Bloklangan</option>
           </select>
         </div>
@@ -1314,14 +1348,15 @@
         spamInvalidAge: "Yosh 18 dan 99 gacha bo'lishi kerak.",
         spamInvalidName: "Ism va familiyani kamida 2 harfdan iborat qilib kiriting.",
         spamDetectedText: "Matnda havola yoki taqiqlangan so'z/belgi aniqlandi.",
-        spamNeedPhotoOrSelfie: "Kamida 1 ta rasm yoki selfi tasdiq qo'shing.",
         pendingBannerText: "⏳ Arizangiz yuborildi. Admin tasdiqlagach to'liq foydalana olasiz.",
-        pendingActionAlert: "Arizangiz hali admin tomonidan tasdiqlanmagan.",
+        rejectedBannerText: (reason) => `❌ Arizangiz rad etildi${reason ? `: ${reason}` : ""}. Anketani o'chirib yoki tahrirlab qayta yuborishingiz mumkin.`,
+        pendingActionAlert: "Arizangiz hali admin tomonidan tasdiqlanmagan yoki rad etilgan.",
         regRequiredTitle: "📝 Ro'yxatdan o'tish talab etiladi",
         regRequiredDesc: "Boshqa foydalanuvchilar profilini ko'rish, layk bosish va yozishish uchun avval ro'yxatdan o'ting.",
         regRequiredBtn: "✍️ Ro'yxatdan o'tish",
         approvalBadgePending: "⏳ Kutilmoqda",
         approvalBadgeApproved: "✓ Tasdiqlangan",
+        approvalBadgeRejected: "✕ Rad etilgan",
         adminNewUserNotif: (name, age, region) => `🆕 Yangi ariza: ${name}, ${age} (${region || "-"}) — tasdiqlash kutilmoqda!`,
         nav: { home: "Tanishuv", likes: "Layk", chat: "Chat", profile: "Profil", settingsUser: "Obuna", settingsAdmin: "Admin" },
         noMoreCards: "Hozircha bu filtr bo'yicha boshqa yangi foydalanuvchi anketalari yo'q.",
@@ -1345,6 +1380,7 @@
         matchClose: "Davom etish",
         lightboxHint: "Chapga yoki o'ngga suring · Yopish uchun ✕ bosing",
         openFullVideo: "🎬 To'liq ekranda ochish",
+        viewFullVideoBtn: "🎬 Videoni to'liq ekranda ko'rish",
         likesTitle: "Layk",
         noLikes: "Hozircha layk bo'sh.",
         paidSubTag: "👑 Layk bosgan foydalanuvchi (rasm ochiq)",
@@ -1382,6 +1418,9 @@
         editingBanner: "Xabar tahrirlanmoqda...",
         profileTitle: "Profil anketasi",
         editProfile: "✏️ Tahrirlash",
+        deleteProfileBtn: "🗑️ Anketani o'chirish",
+        confirmDeleteProfile: "Anketangizni butunlay o‘chirishni xohlaysizmi? Keyin yangi anketa ochib qaytadan topshirishingiz mumkin.",
+        profileDeletedOk: "✓ Anketa o'chirildi! Endi yangi anketa yaratishingiz mumkin.",
         registerNowBtn: "✍️ Ro'yxatdan o'tish",
         notRegisteredHint: "Siz hali ro'yxatdan o'tmagansiz. Ro'yxatdan o'tgach boshqa profillarni ko'ra olasiz.",
         menuViewers: "👁️ Kim anketani ko'rgani",
@@ -1435,12 +1474,14 @@
         adminTitle: "🛡️ Admin boshqaruv paneli",
         atabReports: "Shikoyatlar",
         atabPayments: "To'lovlar",
-        atabUsers: "Foydalanuvchilar",
+        atabUsers: "User",
         atabPricing: "Narx/Limit",
         atabContacts: "📞 Kontaktlar",
         adminSearchPh: "Ism, viloyat yoki ID...",
         adminApproveUserBtn: "✓ Tasdiqlash",
-        adminBlockBtn: "Bloklash",
+        adminRejectUserBtn: "✕ Rad etish",
+        adminRejectReasonPh: "Rad etish sababi (ixtiyoriy: rasm juda xira, video uятсиз...)",
+        adminBlockBtn: "🚫 Bloklash",
         adminCloseBtn: "Yopish",
         adminUnblockBtn: "Blokdan chiqarish",
         adminApproveBtn: "Tasdiqlash",
@@ -1548,14 +1589,15 @@
         spamInvalidAge: "Возраст должен быть от 18 до 99 лет.",
         spamInvalidName: "Введите корректные имя и фамилию (не менее 2 букв).",
         spamDetectedText: "Обнаружены ссылки или запрещённые слова/символы.",
-        spamNeedPhotoOrSelfie: "Добавьте хотя бы 1 фото или пройдите проверку лица.",
         pendingBannerText: "⏳ Заявка отправлена. После одобрения админом откроется полный доступ.",
-        pendingActionAlert: "Ваша заявка ещё не подтверждена администратором.",
+        rejectedBannerText: (reason) => `❌ Заявка отклонена${reason ? `: ${reason}` : ""}. Можно удалить анкету и отправить заново.`,
+        pendingActionAlert: "Ваша заявка ещё не подтверждена администратором или отклонена.",
         regRequiredTitle: "📝 Требуется регистрация",
         regRequiredDesc: "Чтобы просматривать профили других пользователей, ставить лайки и общаться, сначала пройдите регистрацию.",
         regRequiredBtn: "✍️ Зарегистрироваться",
         approvalBadgePending: "⏳ Ожидает",
         approvalBadgeApproved: "✓ Одобрен",
+        approvalBadgeRejected: "✕ Отклонён",
         adminNewUserNotif: (name, age, region) => `🆕 Новая заявка: ${name}, ${age} (${region || "-"}) — ожидает одобрения!`,
         nav: { home: "Знакомства", likes: "Лайк", chat: "Чаты", profile: "Профиль", settingsUser: "Подписка", settingsAdmin: "Админ" },
         noMoreCards: "По выбранным параметрам других непросмотренных анкет пока нет.",
@@ -1579,6 +1621,7 @@
         matchClose: "Продолжить",
         lightboxHint: "Листайте влево или вправо · Закрыть: ✕",
         openFullVideo: "🎬 Открыть во весь экран",
+        viewFullVideoBtn: "🎬 Смотреть видео во весь экран",
         likesTitle: "Лайк",
         noLikes: "Лайков пока нет.",
         paidSubTag: "👑 Пользователь поставил лайк (фото открыто)",
@@ -1616,6 +1659,9 @@
         editingBanner: "Редактирование сообщения...",
         profileTitle: "Анкета профиля",
         editProfile: "✏️ Редактировать",
+        deleteProfileBtn: "🗑️ Удалить анкету",
+        confirmDeleteProfile: "Удалить вашу анкету? После этого вы сможете создать новую анкету и отправить на проверку.",
+        profileDeletedOk: "✓ Анкета удалена! Теперь можно создать новую анкету.",
         registerNowBtn: "✍️ Зарегистрироваться",
         notRegisteredHint: "Вы ещё не зарегистрированы. После регистрации вы сможете смотреть профили других пользователей.",
         menuViewers: "👁️ Кто смотрел анкету",
@@ -1669,12 +1715,14 @@
         adminTitle: "🛡️ Админ-панель",
         atabReports: "Жалобы",
         atabPayments: "Платежи",
-        atabUsers: "Пользователи",
+        atabUsers: "User",
         atabPricing: "Цены/Лимиты",
         atabContacts: "📞 Контакты",
         adminSearchPh: "Поиск по имени, области или ID...",
         adminApproveUserBtn: "✓ Одобрить",
-        adminBlockBtn: "Заблокировать",
+        adminRejectUserBtn: "✕ Отклонить",
+        adminRejectReasonPh: "Причина отклонения (необязательно: фото размыто, видео непристойное...)",
+        adminBlockBtn: "🚫 Заблокировать",
         adminCloseBtn: "Закрыть",
         adminUnblockBtn: "Разблокировать",
         adminApproveBtn: "Подтвердить",
@@ -1785,14 +1833,18 @@
       return false;
     }
 
+    function getUserApprovalState(u) {
+      if (!u) return "approved";
+      if (u.is_blocked || u.blocked) return "blocked";
+      if (u.approval_status === "rejected") return "rejected";
+      if (u.is_approved === true || u.approval_status === "approved") return "approved";
+      return "pending";
+    }
+
     function isUserApprovedForApp() {
       if (isCurrentUserAdmin()) return true;
       if (!myUser) return true;
-      if (myUser.is_blocked) return false;
-      if (myUser.is_approved === false || myUser.approval_status === "pending") {
-        return false;
-      }
-      return true;
+      return getUserApprovalState(myUser) === "approved";
     }
 
     function hasSpamOrSuspiciousPattern(text) {
@@ -1847,6 +1899,7 @@
         ? lastSeenDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         : "";
       const approvedFlag = row.is_approved === true;
+      const approvalStatus = row.approval_status || (approvedFlag ? "approved" : "pending");
       return {
         id: row.id,
         telegram_id: row.telegram_id,
@@ -1880,7 +1933,8 @@
         is_closed: Boolean(row.is_closed),
         is_blocked: Boolean(row.is_blocked),
         is_approved: approvedFlag,
-        approval_status: approvedFlag ? "approved" : "pending",
+        approval_status: approvalStatus,
+        rejection_reason: row.rejection_reason || "",
         online: isOnline,
         lastSeen: lastSeenText || "Bugun",
         starred: false,
@@ -1923,7 +1977,7 @@
           const newProf = normalizeDbProfile(row);
           if (!newProf) return;
           registerUserInAdminQueue(newProf);
-          if (!newProf.is_approved) {
+          if (getUserApprovalState(newProf) === "pending") {
             const t = I18N[currentLang];
             pushNotification(
               "admin_approval",
@@ -1939,6 +1993,15 @@
 
       if (myUser?.id && isUuid(myUser.id)) {
         ch
+          .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles", filter: `id=eq.${myUser.id}` }, (payload) => {
+            const updated = normalizeDbProfile(payload.new);
+            if (!updated) return;
+            myUser = { ...myUser, ...updated };
+            saveMyUserLocal(myUser);
+            syncApprovalBanner();
+            if (currentTab === "profile") renderMyProfile();
+            if (currentTab === "home") loadCandidates();
+          })
           .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, async (payload) => {
             const row = payload.new;
             if (!row || (row.receiver_id !== myUser.id && row.sender_id !== myUser.id)) return;
@@ -2024,18 +2087,17 @@
           allDbProfiles = [];
         }
 
-        if (isCurrentUserAdmin()) {
-          const { data: allAdminData } = await sb
-            .from("profiles")
-            .select("*")
-            .order("created_at", { ascending: false })
-            .limit(200);
-          if (allAdminData) {
-            adminUsers = allAdminData.map(normalizeDbProfile).filter(Boolean).map((u) => ({
-              ...u,
-              blocked: Boolean(u.is_blocked)
-            }));
-          }
+        const { data: allAdminData, error: adminErr } = await sb
+          .from("profiles")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(200);
+
+        if (!adminErr && allAdminData) {
+          adminUsers = allAdminData.map(normalizeDbProfile).filter(Boolean).map((u) => ({
+            ...u,
+            blocked: Boolean(u.is_blocked)
+          }));
         }
         return allDbProfiles;
       } catch (_) {
@@ -2379,13 +2441,21 @@
 
     function syncApprovalBanner() {
       const t = I18N[currentLang];
-      const banner = document.getElementById("pending-approval-banner");
-      if (!banner) return;
-      if (hasRegisteredProfile() && !isUserApprovedForApp()) {
-        banner.textContent = t.pendingBannerText;
-        banner.classList.add("show");
-      } else {
-        banner.classList.remove("show");
+      const pendingBanner = document.getElementById("pending-approval-banner");
+      const rejectedBanner = document.getElementById("rejected-approval-banner");
+      if (!pendingBanner || !rejectedBanner) return;
+
+      pendingBanner.classList.remove("show");
+      rejectedBanner.classList.remove("show");
+
+      if (!hasRegisteredProfile() || isCurrentUserAdmin()) return;
+      const state = getUserApprovalState(myUser);
+      if (state === "pending") {
+        pendingBanner.textContent = t.pendingBannerText;
+        pendingBanner.classList.add("show");
+      } else if (state === "rejected") {
+        rejectedBanner.textContent = t.rejectedBannerText(myUser.rejection_reason || "");
+        rejectedBanner.classList.add("show");
       }
     }
 
@@ -2646,11 +2716,11 @@
     }
 
     function findFullUserProfile(id, fallbackName = "", fallbackPhoto = "") {
-      if (myUser && myUser.id === id) return myUser;
-      const found = allDbProfiles.find((p) => p.id === id)
-        || adminUsers.find((p) => p.id === id)
-        || candidates.find((c) => c.id === id)
-        || dialogs.find((d) => d.id === id);
+      if (myUser && String(myUser.id) === String(id)) return myUser;
+      const found = allDbProfiles.find((p) => String(p.id) === String(id))
+        || adminUsers.find((p) => String(p.id) === String(id))
+        || candidates.find((c) => String(c.id) === String(id))
+        || dialogs.find((d) => String(d.id) === String(id));
       if (found) return found;
       if (!fallbackName && !fallbackPhoto) return null;
 
@@ -2681,6 +2751,7 @@
         is_premium: false,
         is_closed: false,
         is_approved: true,
+        approval_status: "approved",
         mutualMatch: false,
         online: false,
         lastSeen: ""
@@ -2707,7 +2778,12 @@
     }
 
     async function openUserProfileSection(id, fallbackName = "", fallbackPhoto = "", fromTab = null) {
-      if (!guardApprovedAction()) return;
+      if (!guardRegisteredOrExplain()) return;
+      if (!isUserApprovedForApp() && !isCurrentUserAdmin()) {
+        alert(I18N[currentLang].pendingActionAlert);
+        return;
+      }
+
       closeLightbox();
       closeNotificationsModal();
       const t = I18N[currentLang];
@@ -2734,12 +2810,43 @@
       const genderLabel = (t.genderOpts.find(([k]) => k === profile.gender) || ["", profile.gender || "-"])[1];
       const maritalLabel = (t.maritalOpts.find(([k]) => k === profile.marital_status) || ["", profile.marital_status || "-"])[1];
       const wasMarriedLabel = (t.wasMarriedOpts.find(([k]) => k === profile.was_married) || ["", profile.was_married || "-"])[1];
+      const approvalState = getUserApprovalState(profile);
+      const statusBadge = approvalState === "blocked"
+        ? `<span class="rejected-badge">🚫 Blok</span>`
+        : approvalState === "rejected"
+          ? `<span class="rejected-badge">${t.approvalBadgeRejected}</span>`
+          : approvalState === "approved"
+            ? `<span class="badge-ok" style="margin:0;">${t.approvalBadgeApproved}</span>`
+            : `<span class="risk-badge-warn">${t.approvalBadgePending}</span>`;
 
       const galleryHtml = photos.length
         ? `<div class="detail-photo-gallery">${photos.map((src, idx) => `
             <img src="${escapeAttr(src)}" alt="${escapeAttr(profile.first_name)}" onclick="openLightboxByUser('${escapeAttr(profile.id)}', ${idx})" />
           `).join("")}</div>`
         : "";
+
+      const videoHtml = profile.profile_video_url
+        ? `<div class="profile-kv">
+            <strong>${t.video}:</strong>
+            <video src="${escapeAttr(profile.profile_video_url)}" controls playsinline class="profile-video-preview"></video>
+            <div class="mini-action-row">
+              <button type="button" class="sm-btn btn-secondary" onclick="openFullMedia('video', '${escapeAttr(profile.profile_video_url)}')">${t.viewFullVideoBtn}</button>
+            </div>
+          </div>`
+        : "";
+
+      const adminModerationHtml = isCurrentUserAdmin() ? `
+        <div class="list-item" style="margin-top:12px; background:#f8fdfb;">
+          <strong>${t.adminTitle}</strong>
+          ${profile.rejection_reason ? `<div style="margin-top:6px; color:#991b1b; font-size:13px;"><strong>Sabab:</strong> ${escapeAttr(profile.rejection_reason)}</div>` : ""}
+          <input id="detail-reject-reason-${escapeAttr(profile.id)}" class="admin-reason-input" placeholder="${escapeAttr(t.adminRejectReasonPh)}" value="${escapeAttr(profile.rejection_reason || "")}" />
+          <div class="mini-action-row">
+            <button type="button" class="sm-btn btn-primary" onclick="approveUserProfile('${escapeAttr(profile.id)}')">${t.adminApproveUserBtn}</button>
+            <button type="button" class="sm-btn btn-danger" onclick="rejectUserProfile('${escapeAttr(profile.id)}', document.getElementById('detail-reject-reason-${escapeAttr(profile.id)}')?.value || '')">${t.adminRejectUserBtn}</button>
+            <button type="button" class="sm-btn btn-danger" onclick="toggleAdminBlockUser('${escapeAttr(profile.id)}', ${!profile.is_blocked})">${profile.is_blocked ? t.adminUnblockBtn : t.adminBlockBtn}</button>
+          </div>
+        </div>
+      ` : "";
 
       document.getElementById("other-user-profile-body").innerHTML = `
         ${galleryHtml}
@@ -2748,6 +2855,7 @@
           ${profile.is_verified ? `<span class="verified-tick">✓</span>` : ""}
           ${profile.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
           ${profile.is_closed ? `<span class="closed-pill">${t.closedBadge}</span>` : ""}
+          ${statusBadge}
         </div>
         <div class="profile-kv"><strong>${t.onlineNow} / ${t.lastSeenPrefix}:</strong> ${profile.online ? `● ${t.onlineNow}` : escapeAttr(profile.lastSeen || t.offlineStatus)}</div>
         <div class="profile-kv"><strong>${t.secLive}:</strong> ${escapeAttr(profile.live_region || "-")}, ${escapeAttr(profile.live_district || "-")}</div>
@@ -2759,6 +2867,8 @@
         <div class="profile-kv">${formatGoalBadges(profile.goals, false)}</div>
         <div class="profile-kv"><strong>${t.interests}:</strong> ${escapeAttr(profile.interests || "-")}</div>
         <div class="profile-kv"><strong>${t.bio}:</strong> ${escapeAttr(profile.bio || "-")}</div>
+        ${videoHtml}
+        ${adminModerationHtml}
         <div style="margin-top:14px; margin-bottom:22px;">
           <button type="button" class="btn btn-primary" onclick="openChatByPartnerId('${escapeAttr(profile.id)}')">${t.notifOpenChatBtn}</button>
         </div>
@@ -2775,7 +2885,9 @@
 
     function closeOtherUserProfile() {
       document.getElementById("other-user-profile-card").style.display = "none";
-      if (returnTabFromOtherProfile === "profile") {
+      if (returnTabFromOtherProfile === "settings" && isCurrentUserAdmin()) {
+        switchTab("settings");
+      } else if (returnTabFromOtherProfile === "profile") {
         document.getElementById("profile-main-box").style.display = "block";
         renderMyProfile();
       } else {
@@ -2832,6 +2944,8 @@
       if (!lastToastTarget) return;
       if (lastToastTarget.kind === "admin_approval" && isCurrentUserAdmin()) {
         setAdminTab("users");
+        const sel = document.getElementById("admin-status-filter");
+        if (sel) sel.value = "pending";
         switchTab("settings");
         return;
       }
@@ -2872,7 +2986,7 @@
             ? `<img src="${escapeAttr(av)}" alt="User" class="like-person-avatar clickable" onclick="closeNotificationsModal(); openLightbox(['${escapeAttr(av)}'], 0)" />`
             : `<div class="like-person-avatar" style="display:flex; align-items:center; justify-content:center; background:#e2e8f0; font-size:20px;">👤</div>`;
           const actionBtns = n.kind === "admin_approval" && isCurrentUserAdmin()
-            ? `<div class="mini-action-row"><button type="button" class="sm-btn btn-primary" onclick="closeNotificationsModal(); setAdminTab('users'); switchTab('settings');">${t.adminApproveUserBtn} / Admin</button></div>`
+            ? `<div class="mini-action-row"><button type="button" class="sm-btn btn-primary" onclick="closeNotificationsModal(); openUserProfileSection('${escapeAttr(n.partnerId || "")}', '', '', 'settings');">${t.profileBtnLabel}</button></div>`
             : (n.partnerId ? `
               <div class="mini-action-row">
                 <button type="button" class="sm-btn btn-secondary" onclick="closeNotificationsModal(); openUserProfileSection('${escapeAttr(n.partnerId)}', '', '', 'profile')">${t.notifOpenProfileBtn}</button>
@@ -3497,7 +3611,7 @@
 
     function registerUserInAdminQueue(userObj) {
       if (!userObj) return;
-      const existingIdx = adminUsers.findIndex((u) => u.id === userObj.id || (userObj.telegram_id && u.telegram_id === userObj.telegram_id));
+      const existingIdx = adminUsers.findIndex((u) => String(u.id) === String(userObj.id) || (userObj.telegram_id && Number(u.telegram_id) === Number(userObj.telegram_id)));
       const entry = {
         ...userObj,
         blocked: Boolean(userObj.is_blocked),
@@ -3600,7 +3714,7 @@
 
         const finalPhotos = uploadedPhotoUrls.length ? uploadedPhotoUrls : (myUser?.photos || []);
         const isPremFlag = Boolean(myUser?.is_premium);
-        const nextApprovedState = isCurrentUserAdmin() ? true : Boolean(myUser?.is_approved);
+        const nextApprovedState = isCurrentUserAdmin() ? true : false;
 
         const payload = {
           telegram_id: tgUserId,
@@ -3635,6 +3749,7 @@
           is_blocked: false,
           is_approved: nextApprovedState,
           approval_status: nextApprovedState ? "approved" : "pending",
+          rejection_reason: "",
           last_seen_at: new Date().toISOString()
         };
 
@@ -3655,7 +3770,9 @@
           video_quota_reset_at: data.video_quota_reset_at ?? nextVideoQuotaResetAt,
           premium_priority_order: data.premium_priority_order ?? payload.premium_priority_order,
           premium_activated_at: data.premium_activated_at ?? payload.premium_activated_at,
-          is_approved: Boolean(data.is_approved)
+          is_approved: Boolean(data.is_approved),
+          approval_status: nextApprovedState ? "approved" : "pending",
+          rejection_reason: ""
         };
         saveMyUserLocal(myUser);
         registerUserInAdminQueue(myUser);
@@ -3670,6 +3787,30 @@
       } catch (err) {
         showStatus(t.errPrefix + err.message, false);
       }
+    }
+
+    async function deleteOwnProfile() {
+      const t = I18N[currentLang];
+      if (!myUser) return;
+      if (!confirm(t.confirmDeleteProfile)) return;
+
+      const targetId = myUser.id;
+      const targetTgId = myUser.telegram_id;
+
+      if (targetId && isUuid(targetId)) {
+        try { await sb.from("profiles").delete().eq("id", targetId); } catch (_) {}
+      } else if (targetTgId) {
+        try { await sb.from("profiles").delete().eq("telegram_id", Number(targetTgId)); } catch (_) {}
+      }
+
+      adminUsers = adminUsers.filter((u) => String(u.id) !== String(targetId) && (!targetTgId || Number(u.telegram_id) !== Number(targetTgId)));
+      allDbProfiles = allDbProfiles.filter((u) => String(u.id) !== String(targetId));
+      myUser = null;
+      localStorage.removeItem(getScopedStorageKey("flirt_saved_user"));
+      resetRegisterFormInputs();
+      syncApprovalBanner();
+      renderMyProfile();
+      alert(t.profileDeletedOk);
     }
 
     function selectCategory(cat) {
@@ -3709,10 +3850,11 @@
       }
 
       if (!isUserApprovedForApp()) {
+        const state = getUserApprovalState(myUser);
         area.innerHTML = `
           <div class="card reg-gate-box">
-            <h3>${t.approvalBadgePending}</h3>
-            <p>${t.pendingBannerText}</p>
+            <h3>${state === "rejected" ? t.approvalBadgeRejected : t.approvalBadgePending}</h3>
+            <p>${state === "rejected" ? t.rejectedBannerText(myUser?.rejection_reason || "") : t.pendingBannerText}</p>
           </div>
         `;
         return;
@@ -3781,10 +3923,11 @@
       }
 
       if (!isUserApprovedForApp()) {
+        const state = getUserApprovalState(myUser);
         area.innerHTML = `
           <div class="card reg-gate-box">
-            <h3>${t.approvalBadgePending}</h3>
-            <p>${t.pendingBannerText}</p>
+            <h3>${state === "rejected" ? t.approvalBadgeRejected : t.approvalBadgePending}</h3>
+            <p>${state === "rejected" ? t.rejectedBannerText(myUser?.rejection_reason || "") : t.pendingBannerText}</p>
           </div>
         `;
         return;
@@ -4390,21 +4533,22 @@
         };
         mediaRecorder.onstop = async () => {
           stream.getTracks().forEach((tr) => tr.stop());
-          if (!canConsumeColdDmForCurrentPartner()) return;
           const blob = new Blob(voiceChunks, { type: "audio/webm" });
-          let audioUrl = URL.createObjectURL(blob);
-          try {
-            audioUrl = await uploadFileToMedia(blob, `chat_voice/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.webm`);
-          } catch (_) {}
-
-          await appendChatItem({ type: "audio", mediaUrl: audioUrl, text: "", previewText: t.voiceSent });
+          if (blob.size > 0) {
+            if (!canConsumeColdDmForCurrentPartner()) return;
+            let audioUrl = URL.createObjectURL(blob);
+            try {
+              audioUrl = await uploadFileToMedia(blob, `chat_voice/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.webm`);
+            } catch (_) {}
+            await appendChatItem({ type: "audio", mediaUrl: audioUrl, text: "", previewText: t.voiceSent });
+          }
         };
         mediaRecorder.start();
         btn.classList.add("recording");
         btn.textContent = t.stopVoice;
         note.textContent = "";
-      } catch (err) {
-        note.textContent = t.voiceDenied + err.message;
+      } catch (e) {
+        note.textContent = t.voiceDenied + e.message;
       }
     }
 
@@ -4413,13 +4557,13 @@
       const listPanel = document.getElementById("chat-list-panel");
       const threadPanel = document.getElementById("chat-thread-panel");
 
-      syncDockComposer();
-
       if (!canViewOtherProfiles()) {
         listPanel.style.display = "block";
         threadPanel.style.display = "none";
-        listPanel.innerHTML = `
-          <div class="reg-gate-box">
+        syncDockComposer();
+        document.getElementById("likes-sympathies-strip").innerHTML = "";
+        document.getElementById("dialogs-list").innerHTML = `
+          <div class="reg-gate-box" style="margin-top:10px;">
             <h3>${t.regRequiredTitle}</h3>
             <p>${t.regRequiredDesc}</p>
             <button type="button" class="btn btn-primary" onclick="openRegister()">${t.regRequiredBtn}</button>
@@ -4428,13 +4572,16 @@
         return;
       }
 
-      if (!isUserApprovedForApp()) {
+      if (!isUserApprovedForApp() && !isCurrentUserAdmin()) {
         listPanel.style.display = "block";
         threadPanel.style.display = "none";
-        listPanel.innerHTML = `
-          <div class="reg-gate-box">
-            <h3>${t.approvalBadgePending}</h3>
-            <p>${t.pendingBannerText}</p>
+        syncDockComposer();
+        const state = getUserApprovalState(myUser);
+        document.getElementById("likes-sympathies-strip").innerHTML = "";
+        document.getElementById("dialogs-list").innerHTML = `
+          <div class="reg-gate-box" style="margin-top:10px;">
+            <h3>${state === "rejected" ? t.approvalBadgeRejected : t.approvalBadgePending}</h3>
+            <p>${state === "rejected" ? t.rejectedBannerText(myUser?.rejection_reason || "") : t.pendingBannerText}</p>
           </div>
         `;
         return;
@@ -4443,107 +4590,128 @@
       if (threadOpen && activeChatPartner) {
         listPanel.style.display = "none";
         threadPanel.style.display = "block";
-        document.getElementById("media-drawer").style.display = mediaDrawerOpen ? "block" : "none";
+        syncDockComposer();
 
-        const partnerAv = (activeChatPartner.photos && activeChatPartner.photos[0]) || "";
-        const avWrap = document.getElementById("thread-partner-avatar-wrap");
-        avWrap.innerHTML = `
-          ${partnerAv ? `<img id="thread-partner-avatar" src="${escapeAttr(partnerAv)}" alt="Partner" />` : `<span id="thread-partner-placeholder">👤</span>`}
-          <span class="online-dot" id="thread-partner-online" style="display:${activeChatPartner.online ? "block" : "none"};"></span>
-        `;
-        document.getElementById("chat-partner-label").textContent = `${activeChatPartner.first_name}, ${activeChatPartner.age}`;
-
-        const coldLeft = getRemaining24hCounts().coldDmLeft;
-        const modeText = isAcceptedMatch(activeChatPartner)
+        const p = activeChatPartner;
+        document.getElementById("chat-partner-label").textContent = `${p.first_name}, ${p.age}`;
+        const rem = getRemaining24hCounts();
+        const modeText = isAcceptedMatch(p)
           ? t.matchedChatMode
-          : t.coldChatMode(coldLeft, pricingConfig.coldDm24hLimit);
-        document.getElementById("thread-partner-status").textContent = modeText;
+          : t.coldChatMode(rem.coldDmLeft, pricingConfig.coldDm24hLimit);
+        document.getElementById("thread-partner-status").textContent = `${p.online ? `● ${t.onlineStatus}` : t.offlineStatus} · ${modeText}`;
+        document.getElementById("thread-partner-online").style.display = p.online ? "block" : "none";
 
-        const msgBox = document.getElementById("chat-messages");
-        const filteredMsgs = chatLog.filter((m) => m.partnerId === activeChatPartner.id);
-        if (!filteredMsgs.length) {
-          msgBox.innerHTML = `<div class="badoo-empty-hint">${t.emptyThreadHint}</div>`;
-        } else {
-          msgBox.innerHTML = filteredMsgs.map((m) => {
-            const rowClass = m.sender === "mine" ? "mine" : "theirs";
-            let bodyHtml = "";
-            if (m.type === "image") {
-              bodyHtml = `<img src="${escapeAttr(m.mediaUrl)}" alt="photo" onclick="openFullMedia('image', '${escapeAttr(m.mediaUrl)}')" />`;
-            } else if (m.type === "video") {
-              bodyHtml = `<button type="button" class="chat-video-thumb-btn" onclick="openFullMedia('video', '${escapeAttr(m.mediaUrl)}')">${t.openFullVideo}</button>`;
-            } else if (m.type === "audio") {
-              bodyHtml = `<audio src="${escapeAttr(m.mediaUrl)}" controls></audio>`;
-            } else {
-              bodyHtml = `<span>${escapeAttr(m.text)}</span>`;
-            }
+        const wrap = document.getElementById("thread-partner-avatar-wrap");
+        const av = (p.photos && p.photos[0]) || "";
+        wrap.innerHTML = av
+          ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(p.first_name)}" onclick="openLightbox(['${escapeAttr(av)}'], 0)" /><span class="online-dot" style="display:${p.online ? "block" : "none"};"></span>`
+          : `<span id="thread-partner-placeholder">👤</span><span class="online-dot" style="display:${p.online ? "block" : "none"};"></span>`;
 
-            const editedHtml = m.edited ? ` <em>${t.editedTag}</em>` : "";
-            const tickHtml = m.sender === "mine"
-              ? (m.readByPartner ? ` · <span class="tick-read-blue">✓✓</span>` : ` · <span class="tick-single">✓</span>`)
-              : "";
+        const box = document.getElementById("chat-messages");
+        const list = chatLog.filter((m) => m.partnerId === p.id);
 
-            const mineActionsHtml = m.sender === "mine" ? `
-              <div class="msg-actions-inline">
-                ${m.type === "text" ? `<button type="button" class="msg-mini-act" onclick="startEditMessage('${escapeAttr(m.id)}')">${t.editMsgBtn}</button>` : ""}
-                <button type="button" class="msg-mini-act del" onclick="deleteMyMessage('${escapeAttr(m.id)}')">${t.deleteMsgBtn}</button>
-              </div>
-            ` : "";
-
-            return `
-              <div class="badoo-msg-row ${rowClass}">
-                <div class="badoo-bubble">${bodyHtml}</div>
-                <div class="badoo-msg-meta">${escapeAttr(m.time || "")}${editedHtml}${tickHtml}</div>
-                ${mineActionsHtml}
-              </div>
-            `;
-          }).join("");
-          msgBox.scrollTop = msgBox.scrollHeight;
+        if (!list.length) {
+          box.innerHTML = `<div class="badoo-empty-hint">${t.emptyThreadHint}</div>`;
+          return;
         }
+
+        box.innerHTML = list.map((m) => {
+          const isMine = m.sender === "mine";
+          let contentHtml = "";
+          if (m.type === "image" && m.mediaUrl) {
+            contentHtml = `<img src="${escapeAttr(m.mediaUrl)}" alt="Photo" onclick="openFullMedia('image', '${escapeAttr(m.mediaUrl)}')" />`;
+          } else if (m.type === "video" && m.mediaUrl) {
+            contentHtml = `<button type="button" class="chat-video-thumb-btn" onclick="openFullMedia('video', '${escapeAttr(m.mediaUrl)}')">${t.openFullVideo}</button>`;
+          } else if (m.type === "audio" && m.mediaUrl) {
+            contentHtml = `<audio src="${escapeAttr(m.mediaUrl)}" controls></audio>`;
+          } else {
+            contentHtml = `<span>${escapeAttr(m.text)}</span>`;
+          }
+
+          const tickHtml = isMine
+            ? `<span class="${m.readByPartner ? "tick-read-blue" : "tick-single"}">${m.readByPartner ? "✓✓" : "✓"}</span>`
+            : "";
+
+          const actionButtonsHtml = isMine ? `
+            <div class="msg-actions-inline">
+              ${m.type === "text" ? `<button type="button" class="msg-mini-act" onclick="startEditMessage('${escapeAttr(m.id)}')">${t.editMsgBtn}</button>` : ""}
+              <button type="button" class="msg-mini-act del" onclick="deleteMyMessage('${escapeAttr(m.id)}')">${t.deleteMsgBtn}</button>
+            </div>
+          ` : "";
+
+          return `
+            <div class="badoo-msg-row ${isMine ? "mine" : "theirs"}">
+              <div class="badoo-bubble">${contentHtml}</div>
+              <div class="badoo-msg-meta">
+                <span>${escapeAttr(m.time)}</span>
+                ${m.edited ? `<span>${t.editedTag}</span>` : ""}
+                ${tickHtml}
+              </div>
+              ${actionButtonsHtml}
+            </div>
+          `;
+        }).join("");
+        box.scrollTop = box.scrollHeight;
         return;
       }
 
       listPanel.style.display = "block";
       threadPanel.style.display = "none";
+      syncDockComposer();
+
+      const totalLikesCount = incomingLikes.length || likesLog.length;
+      const samplePhoto = incomingLikes[0]?.photo || likesLog[0]?.photo || "";
 
       const strip = document.getElementById("likes-sympathies-strip");
-      const countVal = Math.max(incomingLikes.length, likesLog.length);
-      const teaserPhoto = (incomingLikes[0]?.photo || likesLog[0]?.photo || "");
-
-      const teaserAvWrap = document.getElementById("teaser-row-avatar-box");
-      teaserAvWrap.innerHTML = `
-        ${teaserPhoto ? `<img id="teaser-row-img" src="${escapeAttr(teaserPhoto)}" alt="Likes teaser" />` : `<span id="teaser-row-placeholder">❤️</span>`}
-        <span class="teaser-count-badge" id="teaser-row-count">❤️ ${countVal}</span>
-      `;
-
-      strip.innerHTML = `
-        <div class="like-bubble-wrap" onclick="switchTab('likes')">
-          <div class="like-bubble">
-            ${teaserPhoto ? `<img src="${escapeAttr(teaserPhoto)}" alt="Likes" />` : `<span>❤️</span>`}
-            <span class="like-count-pill">❤️ ${countVal}</span>
-          </div>
-          <span class="like-bubble-label">${t.likesBubbleLabel}</span>
-        </div>
-        <div class="like-bubble-wrap" onclick="switchTab('home')"><div class="like-bubble empty"></div></div>
-        <div class="like-bubble-wrap" onclick="switchTab('home')"><div class="like-bubble empty"></div></div>
-        <div class="like-bubble-wrap" onclick="switchTab('home')"><div class="like-bubble empty"></div></div>
-      `;
-
-      const ordered = [...dialogs];
-      if (sortStarredFirst) {
-        ordered.sort((a, b) => Number(Boolean(b.starred)) - Number(Boolean(a.starred)));
+      let stripHtml = "";
+      for (let i = 0; i < 4; i++) {
+        if (i === 0 && totalLikesCount > 0) {
+          stripHtml += `
+            <div class="like-bubble-wrap" onclick="switchTab('likes')">
+              <div class="like-bubble">
+                ${samplePhoto ? `<img src="${escapeAttr(samplePhoto)}" alt="Likes" />` : ""}
+                <span class="like-count-pill">❤️ ${totalLikesCount}</span>
+              </div>
+              <span class="like-bubble-label">${t.likesBubbleLabel}</span>
+            </div>
+          `;
+        } else {
+          stripHtml += `
+            <div class="like-bubble-wrap" onclick="switchTab('likes')">
+              <div class="like-bubble empty"></div>
+              <span class="like-bubble-label"></span>
+            </div>
+          `;
+        }
       }
+      strip.innerHTML = stripHtml;
 
-      document.getElementById("dialogs-list").innerHTML = ordered.map((d) => {
+      const tRowAvBox = document.getElementById("teaser-row-avatar-box");
+      if (samplePhoto) {
+        tRowAvBox.innerHTML = `<img src="${escapeAttr(samplePhoto)}" alt="Teaser" /><span class="teaser-count-badge">❤️ ${totalLikesCount}</span>`;
+      } else {
+        tRowAvBox.innerHTML = `<span>❤️</span><span class="teaser-count-badge">❤️ ${totalLikesCount}</span>`;
+      }
+      document.getElementById("teaser-row-count").textContent = `❤️ ${totalLikesCount}`;
+
+      const orderedDialogs = sortStarredFirst
+        ? [...dialogs].sort((a, b) => Number(Boolean(b.starred)) - Number(Boolean(a.starred)))
+        : dialogs;
+
+      const dBox = document.getElementById("dialogs-list");
+      dBox.innerHTML = orderedDialogs.map((d) => {
         const av = (d.photos && d.photos[0]) || "";
-        const lockedTag = !canSendMessageToProfile(d) ? ` 🔒` : "";
+        const avatarHtml = av
+          ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(d.first_name)}" onclick="event.stopPropagation(); openLightbox(['${escapeAttr(av)}'], 0)" />`
+          : `<span>👤</span>`;
         return `
           <div class="msg-list-row" onclick="selectDialogPartner('${escapeAttr(d.id)}')">
             <div class="msg-avatar-box">
-              ${av ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(d.first_name)}" />` : `<span>👤</span>`}
+              ${avatarHtml}
               ${d.online ? `<span class="online-dot"></span>` : ""}
             </div>
             <div class="msg-text-col">
-              <div class="msg-name-line">${escapeAttr(d.first_name)}${lockedTag}</div>
+              <div class="msg-name-line">${escapeAttr(d.first_name)}, ${Number(d.age) || 18}</div>
               <div class="msg-preview-line">${escapeAttr(d.lastMessage || "...")}</div>
             </div>
             <button type="button" class="star-btn" onclick="toggleDialogStar('${escapeAttr(d.id)}', event)">${d.starred ? "★" : "☆"}</button>
@@ -4552,197 +4720,223 @@
       }).join("");
     }
 
-    function onChatInputKey(event) {
-      if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
+    function onChatInputKey(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
         sendDemoMessage();
       }
     }
 
     async function sendDemoMessage() {
-      if (!guardApprovedAction()) return;
-      const t = I18N[currentLang];
       const inp = document.getElementById("chat-input");
-      const text = inp.value.trim();
-      if (!text) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
 
       if (editingMessageId) {
-        const msg = chatLog.find((m) => m.id === editingMessageId && m.sender === "mine");
-        if (msg) {
-          msg.text = text;
-          msg.previewText = text;
-          msg.edited = true;
-          if (isUuid(msg.id)) {
-            try { await sb.from("messages").update({ content: text, is_edited: true }).eq("id", msg.id); } catch (_) {}
+        const targetMsg = chatLog.find((m) => m.id === editingMessageId && m.sender === "mine");
+        if (targetMsg) {
+          targetMsg.text = txt;
+          targetMsg.previewText = txt;
+          targetMsg.edited = true;
+          if (isUuid(targetMsg.id)) {
+            try { await sb.from("messages").update({ content: txt, is_edited: true }).eq("id", targetMsg.id); } catch (_) {}
           }
-          const dlg = dialogs.find((d) => d.id === msg.partnerId);
-          if (dlg) dlg.lastMessage = text;
+          const dlg = dialogs.find((d) => d.id === targetMsg.partnerId);
+          if (dlg) dlg.lastMessage = txt;
         }
-        cancelEditMessage();
         inp.value = "";
+        cancelEditMessage();
         renderChat();
         return;
       }
 
       if (!canConsumeColdDmForCurrentPartner()) return;
       inp.value = "";
-      await appendChatItem({ type: "text", text, previewText: text });
+      await appendChatItem({ type: "text", text: txt, previewText: txt });
     }
 
     function renderMyProfile() {
       const t = I18N[currentLang];
-      const box = document.getElementById("my-profile-card");
-      const menuBox = document.getElementById("profile-extra-menu");
-      document.getElementById("other-user-profile-card").style.display = "none";
-      document.getElementById("profile-main-box").style.display = "block";
+      const card = document.getElementById("my-profile-card");
+      const menu = document.getElementById("profile-extra-menu");
       document.getElementById("btn-profile-back").textContent = t.backBtn;
 
       if (!hasRegisteredProfile()) {
-        box.innerHTML = `
+        card.innerHTML = `
           <div class="reg-gate-box" style="margin-bottom:0;">
             <h3>${t.regRequiredTitle}</h3>
             <p>${t.notRegisteredHint}</p>
             <button type="button" class="btn btn-primary" onclick="openRegister()">${t.registerNowBtn}</button>
           </div>
         `;
-      } else {
-        const u = myUser;
-        const photos = Array.isArray(u.photos) ? u.photos : [];
-        const thumbsHtml = photos.length
-          ? photos.map((src, idx) => `<img src="${escapeAttr(src)}" alt="Photo" class="profile-top-photo" onclick="openLightboxByUser('${escapeAttr(u.id)}', ${idx})" />`).join("")
-          : `<div class="profile-top-photo" style="display:flex; align-items:center; justify-content:center; background:#e2e8f0; font-size:24px;">👤</div>`;
-        const genderLabel = (t.genderOpts.find(([k]) => k === u.gender) || ["", u.gender || "-"])[1];
-        const maritalLabel = (t.maritalOpts.find(([k]) => k === u.marital_status) || ["", u.marital_status || "-"])[1];
-        const wasMarriedLabel = (t.wasMarriedOpts.find(([k]) => k === u.was_married) || ["", u.was_married || "-"])[1];
-        const approvalBadge = u.is_approved
-          ? `<span class="badge-ok" style="margin:0;">${t.approvalBadgeApproved}</span>`
-          : `<span class="risk-badge-warn" style="margin:0;">${t.approvalBadgePending}</span>`;
-
-        let videoSectionHtml = "";
-        if (u.profile_video_url) {
-          const vq = getNormalizedVideoQuota(u);
-          videoSectionHtml = `
-            <div class="profile-kv">
-              <strong>${t.video}:</strong>
-              <video src="${escapeAttr(u.profile_video_url)}" controls playsinline class="profile-video-preview"></video>
-              ${u.is_premium ? `
-                <div style="margin-top:6px; font-size:12.5px; color:var(--muted);">
-                  ${t.videoQuotaInfoPrem(vq.remaining, vq.max, formatDateShort(vq.resetAt))}
-                </div>
-                ${!vq.exhausted ? `
-                  <div class="mini-action-row">
-                    <button type="button" class="sm-btn btn-danger" onclick="deleteMyProfileVideo()">${t.deleteVideoBtn}</button>
-                  </div>
-                ` : ""}
-              ` : ""}
-            </div>
-          `;
-        }
-
-        box.innerHTML = `
-          <div class="profile-hero-top">
-            <div class="profile-left-photos">${thumbsHtml}</div>
-            <button type="button" class="profile-edit-side-btn" onclick="openRegister()">${t.editProfile}</button>
-          </div>
-          <div class="profile-name-row" style="margin-bottom:8px;">
-            <h2 style="margin:0; font-size:22px; color:var(--text);">${escapeAttr(u.first_name)} ${escapeAttr(u.last_name || "")}, ${Number(u.age) || 18}</h2>
-            ${u.is_verified ? `<span class="verified-tick">✓</span>` : ""}
-            ${u.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
-            ${u.is_closed ? `<span class="closed-pill">${t.closedBadge}</span>` : ""}
-            ${approvalBadge}
-          </div>
-          <div class="profile-kv"><strong>${t.secLive}:</strong> ${escapeAttr(u.live_region || "-")}, ${escapeAttr(u.live_district || "-")}</div>
-          <div class="profile-kv"><strong>${t.secBirth}:</strong> ${escapeAttr(u.birth_region || "-")}, ${escapeAttr(u.birth_district || "-")}</div>
-          <div class="profile-kv"><strong>${t.gender}:</strong> ${escapeAttr(genderLabel)} | <strong>${t.marital}:</strong> ${escapeAttr(maritalLabel)}</div>
-          <div class="profile-kv"><strong>${t.wasMarried}:</strong> ${escapeAttr(wasMarriedLabel)} | <strong>${t.nation}:</strong> ${escapeAttr(u.nationality || "-")}</div>
-          <div class="profile-kv"><strong>${t.edu}:</strong> ${escapeAttr(u.education || "-")} | <strong>${t.work}:</strong> ${escapeAttr(u.workplace || "-")}</div>
-          <div class="profile-kv"><strong>${t.height}:</strong> ${escapeAttr(u.height_cm || "-")} | <strong>${t.weight}:</strong> ${escapeAttr(u.weight_kg || "-")}</div>
-          <div class="profile-kv">${formatGoalBadges(u.goals, false)}</div>
-          <div class="profile-kv"><strong>${t.interests}:</strong> ${escapeAttr(u.interests || "-")}</div>
-          <div class="profile-kv"><strong>${t.bio}:</strong> ${escapeAttr(u.bio || "-")}</div>
-          ${videoSectionHtml}
+        menu.innerHTML = `
+          <button type="button" class="profile-menu-item" onclick="openProfileSubView('admin')"><span>${t.menuAdmin}</span><span>›</span></button>
+          <button type="button" class="profile-menu-item" onclick="openProfileSubView('notifs')"><span>${t.menuNotifs}</span><span>›</span></button>
+          <button type="button" class="profile-menu-item" onclick="openProfileSubView('feedback')"><span>${t.menuFeedback}</span><span>›</span></button>
         `;
+        return;
       }
 
-      menuBox.innerHTML = `
+      const u = myUser;
+      const photos = (u.photos && u.photos.length) ? u.photos : [];
+      const thumbsHtml = photos.slice(0, 3).map((src, idx) => `
+        <img src="${escapeAttr(src)}" alt="${escapeAttr(u.first_name)}" class="profile-top-photo" onclick="openLightboxByUser('${escapeAttr(u.id)}', ${idx})" />
+      `).join("");
+
+      const approvalState = getUserApprovalState(u);
+      const approvalBadge = approvalState === "approved"
+        ? `<span class="badge-ok">${t.approvalBadgeApproved}</span>`
+        : approvalState === "rejected"
+          ? `<span class="rejected-badge">${t.approvalBadgeRejected}${u.rejection_reason ? `: ${escapeAttr(u.rejection_reason)}` : ""}</span>`
+          : `<span class="risk-badge-warn">${t.approvalBadgePending}</span>`;
+
+      const videoHtml = u.profile_video_url
+        ? `<div class="profile-kv">
+            <strong>${t.video}:</strong>
+            <video src="${escapeAttr(u.profile_video_url)}" controls playsinline class="profile-video-preview"></video>
+            <div class="mini-action-row">
+              <button type="button" class="sm-btn btn-secondary" onclick="openFullMedia('video', '${escapeAttr(u.profile_video_url)}')">${t.viewFullVideoBtn}</button>
+              ${u.is_premium ? `<button type="button" class="sm-btn btn-danger" onclick="deleteMyProfileVideo()">${t.deleteVideoBtn}</button>` : ""}
+            </div>
+          </div>`
+        : "";
+
+      card.innerHTML = `
+        <div class="profile-hero-top">
+          <div class="profile-left-photos">
+            ${thumbsHtml || `<div class="profile-top-photo" style="display:flex; align-items:center; justify-content:center; background:#e2e8f0; font-size:24px;">👤</div>`}
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <button type="button" class="profile-edit-side-btn" onclick="openRegister()">${t.editProfile}</button>
+            <button type="button" class="sm-btn btn-danger" onclick="deleteOwnProfile()">${t.deleteProfileBtn}</button>
+          </div>
+        </div>
+        <div class="profile-name-row">
+          <h2 style="color:var(--text);">${escapeAttr(u.first_name)} ${escapeAttr(u.last_name || "")}, ${Number(u.age) || 18}</h2>
+          ${u.is_verified ? `<span class="verified-tick">✓</span>` : ""}
+          ${u.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
+          ${u.is_closed ? `<span class="closed-pill">${t.closedBadge}</span>` : ""}
+        </div>
+        <div style="margin-top:6px;">${approvalBadge}</div>
+        <div class="profile-kv"><strong>${t.secLive}:</strong> ${escapeAttr(u.live_region || "-")}, ${escapeAttr(u.live_district || "-")}</div>
+        <div class="profile-kv">${formatGoalBadges(u.goals, false)}</div>
+        ${u.interests ? `<div class="profile-kv"><strong>${t.interests}:</strong> ${escapeAttr(u.interests)}</div>` : ""}
+        ${u.bio ? `<div class="profile-kv"><strong>${t.bio}:</strong> ${escapeAttr(u.bio)}</div>` : ""}
+        ${videoHtml}
+      `;
+
+      menu.innerHTML = `
         <button type="button" class="profile-menu-item" onclick="openProfileSubView('viewers')"><span>${t.menuViewers}</span><span>›</span></button>
         <button type="button" class="profile-menu-item" onclick="openProfileSubView('blocked')"><span>${t.menuBlocked}</span><span>›</span></button>
         <button type="button" class="profile-menu-item" onclick="openProfileSubView('admin')"><span>${t.menuAdmin}</span><span>›</span></button>
-        <button type="button" class="profile-menu-item" onclick="openNotificationsModal()"><span>${t.menuNotifs}</span><span>›</span></button>
+        <button type="button" class="profile-menu-item" onclick="openProfileSubView('notifs')"><span>${t.menuNotifs}</span><span>›</span></button>
         <button type="button" class="profile-menu-item" onclick="openProfileSubView('feedback')"><span>${t.menuFeedback}</span><span>›</span></button>
       `;
     }
 
-    function openProfileSubView(mode) {
+    function openProfileSubView(kind) {
+      if (kind !== "admin" && kind !== "notifs" && kind !== "feedback" && !guardApprovedAction()) return;
       const t = I18N[currentLang];
       document.getElementById("profile-main-box").style.display = "none";
       document.getElementById("other-user-profile-card").style.display = "none";
       const subCard = document.getElementById("profile-subview-card");
+      subCard.style.display = "block";
+      document.getElementById("btn-subview-back").textContent = t.backBtn;
       const titleEl = document.getElementById("profile-subview-title");
       const bodyEl = document.getElementById("profile-subview-body");
-      subCard.style.display = "block";
 
-      if (mode === "viewers") {
+      if (kind === "viewers") {
         titleEl.textContent = t.menuViewers;
-        bodyEl.innerHTML = profileViewers.length
-          ? profileViewers.map((v) => {
-            const av = v.photo || "";
-            const avHtml = av
-              ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(v.name)}" class="like-person-avatar clickable" onclick="openLightbox(['${escapeAttr(av)}'], 0)" />`
-              : `<div class="like-person-avatar" style="display:flex; align-items:center; justify-content:center; background:#e2e8f0; font-size:20px;">👤</div>`;
-            return `
-              <div class="like-card-row">
-                <div class="like-card-left">
-                  ${avHtml}
-                  <div>
-                    <div><strong>${escapeAttr(v.name)}</strong></div>
-                    <small style="color:var(--muted);">${escapeAttr(v.time)}</small>
-                    <div class="mini-action-row">
-                      <button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${escapeAttr(v.id)}', '${escapeAttr(v.name)}', '${escapeAttr(av)}', 'profile')">${t.profileBtnLabel}</button>
-                      <button type="button" class="sm-btn btn-primary" onclick="openChatByPartnerId('${escapeAttr(v.id)}')">${t.chatBtnLabel}</button>
-                    </div>
+        if (!profileViewers.length) {
+          bodyEl.innerHTML = `<p>${t.noViewers}</p>`;
+          return;
+        }
+        bodyEl.innerHTML = profileViewers.map((v) => {
+          const av = v.photo || "";
+          const avatarHtml = av
+            ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(v.name)}" class="like-person-avatar clickable" onclick="openLightbox(['${escapeAttr(av)}'], 0)" />`
+            : `<div class="like-person-avatar" style="display:flex; align-items:center; justify-content:center; background:#e2e8f0; font-size:20px;">👤</div>`;
+          return `
+            <div class="like-card-row">
+              <div class="like-card-left">
+                ${avatarHtml}
+                <div>
+                  <div><strong>${escapeAttr(v.name)}</strong></div>
+                  <div style="font-size:12.5px; color:var(--muted);">${escapeAttr(v.time)}</div>
+                  <div class="mini-action-row">
+                    <button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${escapeAttr(v.id)}', '${escapeAttr(v.name)}', '${escapeAttr(av)}', 'profile')">${t.profileBtnLabel}</button>
+                    <button type="button" class="sm-btn btn-primary" onclick="openChatByPartnerId('${escapeAttr(v.id)}')">${t.chatBtnLabel}</button>
                   </div>
                 </div>
               </div>
-            `;
-          }).join("")
-          : `<p>${t.noViewers}</p>`;
-      } else if (mode === "blocked") {
+            </div>
+          `;
+        }).join("");
+        return;
+      }
+
+      if (kind === "blocked") {
         titleEl.textContent = t.menuBlocked;
-        bodyEl.innerHTML = blockedUsersList.length
-          ? blockedUsersList.map((b) => {
-            const av = b.photo || "";
-            const avHtml = av
-              ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(b.name)}" class="like-person-avatar clickable" onclick="openLightbox(['${escapeAttr(av)}'], 0)" />`
-              : `<div class="like-person-avatar" style="display:flex; align-items:center; justify-content:center; background:#e2e8f0; font-size:20px;">👤</div>`;
-            return `
-              <div class="like-card-row">
-                <div class="like-card-left">
-                  ${avHtml}
-                  <div><strong>${escapeAttr(b.name)}</strong><br /><small>${escapeAttr(b.reason)}</small></div>
+        if (!blockedUsersList.length) {
+          bodyEl.innerHTML = `<p>${t.noBlocked}</p>`;
+          return;
+        }
+        bodyEl.innerHTML = blockedUsersList.map((b) => {
+          const av = b.photo || "";
+          const avatarHtml = av
+            ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(b.name)}" class="like-person-avatar clickable" onclick="openLightbox(['${escapeAttr(av)}'], 0)" />`
+            : `<div class="like-person-avatar" style="display:flex; align-items:center; justify-content:center; background:#e2e8f0; font-size:20px;">👤</div>`;
+          return `
+            <div class="like-card-row">
+              <div class="like-card-left">
+                ${avatarHtml}
+                <div>
+                  <div><strong>${escapeAttr(b.name)}</strong></div>
+                  <div style="font-size:12.5px; color:var(--muted);">${escapeAttr(b.reason || "")}</div>
                 </div>
-                <button type="button" class="sm-btn btn-primary" onclick="unblockUser('${escapeAttr(b.id)}')">${t.unblockBtn}</button>
               </div>
-            `;
-          }).join("")
-          : `<p>${t.noBlocked}</p>`;
-      } else if (mode === "admin") {
+              <button type="button" class="sm-btn btn-secondary" onclick="unblockUser('${escapeAttr(b.id)}')">${t.unblockBtn}</button>
+            </div>
+          `;
+        }).join("");
+        return;
+      }
+
+      if (kind === "admin") {
         titleEl.textContent = t.menuAdmin;
         bodyEl.innerHTML = `
           <div class="list-item">
-            <strong>${t.adminContactTitle}</strong><br /><br />
-            Telegram: <strong>${escapeAttr(adminContactConfig.adminTelegram)}</strong><br />
-            Telefon: <strong>${escapeAttr(adminContactConfig.adminPhone)}</strong>
+            <div><strong>${t.adminContactTitle}</strong></div>
+            <div style="margin-top:8px;">Telegram: <strong>${escapeAttr(adminContactConfig.adminTelegram)}</strong></div>
+            <div style="margin-top:4px;">Telefon: <strong>${escapeAttr(adminContactConfig.adminPhone)}</strong></div>
           </div>
         `;
-      } else if (mode === "feedback") {
+        return;
+      }
+
+      if (kind === "notifs") {
+        titleEl.textContent = t.menuNotifs;
+        if (!notificationsList.length) {
+          bodyEl.innerHTML = `<p>${t.noNotifs}</p>`;
+          return;
+        }
+        bodyEl.innerHTML = notificationsList.map((n) => `
+          <div class="list-item">
+            <div><strong>${escapeAttr(n.text)}</strong></div>
+            <small style="color:var(--muted);">${escapeAttr(n.time)}</small>
+          </div>
+        `).join("");
+        return;
+      }
+
+      if (kind === "feedback") {
         titleEl.textContent = t.menuFeedback;
         bodyEl.innerHTML = `
-          <textarea id="feedback-input-box" placeholder="${escapeAttr(t.feedbackPlaceholder)}"></textarea>
+          <textarea id="feedback-input" placeholder="${escapeAttr(t.feedbackPlaceholder)}"></textarea>
           <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="submitFeedback()">${t.feedbackSendBtn}</button>
-          <div id="feedback-result-msg" class="status-msg"></div>
+          <div id="feedback-status" class="status-msg"></div>
           <div style="margin-top:12px;">
-            ${feedbackList.map((f) => `<div class="list-item">${escapeAttr(f.text)} <br /><small>${escapeAttr(f.time)}</small></div>`).join("")}
+            ${feedbackList.map((f) => `<div class="list-item">${escapeAttr(f.text)} <br/><small style="color:var(--muted);">${escapeAttr(f.time)}</small></div>`).join("")}
           </div>
         `;
       }
@@ -4750,254 +4944,35 @@
 
     function closeProfileSubView() {
       document.getElementById("profile-subview-card").style.display = "none";
-      if (document.getElementById("other-user-profile-card").style.display !== "block") {
-        document.getElementById("profile-main-box").style.display = "block";
-      }
+      document.getElementById("profile-main-box").style.display = "block";
+      renderMyProfile();
     }
 
     function unblockUser(id) {
-      blockedUsersList = blockedUsersList.filter((u) => u.id !== id);
+      blockedUsersList = blockedUsersList.filter((b) => b.id !== id);
       openProfileSubView("blocked");
-      if (currentTab === "home") loadCandidates();
     }
 
     function submitFeedback() {
       const t = I18N[currentLang];
-      const inp = document.getElementById("feedback-input-box");
-      const msgBox = document.getElementById("feedback-result-msg");
+      const inp = document.getElementById("feedback-input");
       const txt = inp?.value.trim();
       if (!txt) return;
       feedbackList.unshift({ text: txt, time: formatNowTime() });
-      inp.value = "";
-      msgBox.textContent = t.feedbackSentMsg;
-      msgBox.className = "status-msg status-ok";
+      openProfileSubView("feedback");
+      const st = document.getElementById("feedback-status");
+      if (st) {
+        st.textContent = t.feedbackSentMsg;
+        st.className = "status-msg status-ok";
+      }
     }
 
-    function setAdminTab(tab) {
-      adminTab = tab;
+    function setAdminTab(tabName) {
+      adminTab = tabName;
       ["reports", "payments", "users", "pricing", "contacts"].forEach((k) => {
-        document.getElementById("atab-" + k)?.classList.toggle("active", k === tab);
+        document.getElementById("atab-" + k)?.classList.toggle("active", k === tabName);
       });
       renderAdminPanel();
-    }
-
-    async function savePricingConfigFromAdmin() {
-      const t = I18N[currentLang];
-      pricingConfig = {
-        premiumPriceUzs: Math.max(1000, Number(document.getElementById("cfg-prem-price")?.value) || DEFAULT_PRICING_CONFIG.premiumPriceUzs),
-        closedPriceUzs: Math.max(1000, Number(document.getElementById("cfg-closed-price")?.value) || DEFAULT_PRICING_CONFIG.closedPriceUzs),
-        free24hLikes: Math.max(1, Number(document.getElementById("cfg-free-likes")?.value) || DEFAULT_PRICING_CONFIG.free24hLikes),
-        free24hSuperlikes: Math.max(0, Number(document.getElementById("cfg-free-super")?.value) ?? DEFAULT_PRICING_CONFIG.free24hSuperlikes),
-        coldDm24hLimit: Math.max(0, Number(document.getElementById("cfg-cold-dm")?.value) ?? DEFAULT_PRICING_CONFIG.coldDm24hLimit),
-        premiumMonthlyVideoLimit: Math.max(1, Number(document.getElementById("cfg-video-limit")?.value) || DEFAULT_PRICING_CONFIG.premiumMonthlyVideoLimit)
-      };
-      localStorage.setItem("flirt_pricing_config_v1", JSON.stringify(pricingConfig));
-      await persistAppSettingToDb("pricing_config", pricingConfig);
-      applyLanguageTexts();
-      const box = document.getElementById("admin-pricing-status");
-      if (box) {
-        box.textContent = t.adminPricingSavedMsg;
-        box.className = "status-msg status-ok";
-      }
-    }
-
-    async function resetPricingConfigToDefault() {
-      pricingConfig = { ...DEFAULT_PRICING_CONFIG };
-      localStorage.setItem("flirt_pricing_config_v1", JSON.stringify(pricingConfig));
-      await persistAppSettingToDb("pricing_config", pricingConfig);
-      applyLanguageTexts();
-      renderAdminPanel();
-    }
-
-    async function saveAdminContactsFromAdmin() {
-      const t = I18N[currentLang];
-      const tgVal = String(document.getElementById("cfg-admin-tg")?.value || "").trim();
-      const phoneVal = String(document.getElementById("cfg-admin-phone")?.value || "").trim();
-      const box = document.getElementById("admin-contacts-status");
-      if (!tgVal || !phoneVal) {
-        if (box) {
-          box.textContent = t.adminContactsErrEmpty;
-          box.className = "status-msg status-err";
-        }
-        return;
-      }
-      adminContactConfig = {
-        adminTelegram: tgVal.startsWith("@") ? tgVal : "@" + tgVal,
-        adminPhone: phoneVal
-      };
-      localStorage.setItem("flirt_admin_contact_v1", JSON.stringify(adminContactConfig));
-      await persistAppSettingToDb("admin_contact", adminContactConfig);
-      if (box) {
-        box.textContent = t.adminContactsSavedMsg;
-        box.className = "status-msg status-ok";
-      }
-    }
-
-    async function resetAdminContactsToDefault() {
-      adminContactConfig = {
-        adminTelegram: DEFAULT_ADMIN_TELEGRAM,
-        adminPhone: DEFAULT_ADMIN_PHONE
-      };
-      localStorage.setItem("flirt_admin_contact_v1", JSON.stringify(adminContactConfig));
-      await persistAppSettingToDb("admin_contact", adminContactConfig);
-      renderAdminPanel();
-    }
-
-    function renderAdminPanel() {
-      if (!isCurrentUserAdmin()) return;
-      const t = I18N[currentLang];
-      const body = document.getElementById("admin-list-body");
-      const statsEl = document.getElementById("admin-stats-strip");
-      const toolbarEl = document.getElementById("admin-search-toolbar");
-      const q = (document.getElementById("admin-search-input")?.value || "").trim().toLowerCase();
-      const statusFilter = document.getElementById("admin-status-filter")?.value || "all";
-
-      const pendingCount = adminUsers.filter((u) => !u.blocked && !u.is_approved).length;
-      const approvedCount = adminUsers.filter((u) => !u.blocked && u.is_approved).length;
-      const blockedCount = adminUsers.filter((u) => u.blocked).length;
-
-      if (statsEl) {
-        statsEl.innerHTML = `
-          <span class="admin-stat-chip">⏳ Kutilmoqda: ${pendingCount}</span>
-          <span class="admin-stat-chip">✓ Tasdiqlangan: ${approvedCount}</span>
-          <span class="admin-stat-chip">🚫 Blok: ${blockedCount}</span>
-          <span class="admin-stat-chip">🚩 Shikoyat: ${adminReports.length}</span>
-        `;
-      }
-
-      if (adminTab === "pricing") {
-        if (toolbarEl) toolbarEl.style.display = "none";
-        body.innerHTML = `
-          <div class="list-item">
-            <strong>${t.adminPricingTitle}</strong>
-            <div class="field" style="margin-top:10px;">
-              <label for="cfg-prem-price">${t.adminPremPriceLbl}</label>
-              <input id="cfg-prem-price" type="number" min="1000" step="1000" value="${escapeAttr(pricingConfig.premiumPriceUzs)}" />
-            </div>
-            <div class="field">
-              <label for="cfg-closed-price">${t.adminClosedPriceLbl}</label>
-              <input id="cfg-closed-price" type="number" min="1000" step="1000" value="${escapeAttr(pricingConfig.closedPriceUzs)}" />
-            </div>
-            <div class="row-2">
-              <div class="field">
-                <label for="cfg-free-likes">${t.adminFreeLikesLbl}</label>
-                <input id="cfg-free-likes" type="number" min="1" max="500" value="${escapeAttr(pricingConfig.free24hLikes)}" />
-              </div>
-              <div class="field">
-                <label for="cfg-free-super">${t.adminFreeSuperLbl}</label>
-                <input id="cfg-free-super" type="number" min="0" max="100" value="${escapeAttr(pricingConfig.free24hSuperlikes)}" />
-              </div>
-            </div>
-            <div class="row-2">
-              <div class="field">
-                <label for="cfg-cold-dm">${t.adminColdDmLbl}</label>
-                <input id="cfg-cold-dm" type="number" min="0" max="100" value="${escapeAttr(pricingConfig.coldDm24hLimit)}" />
-              </div>
-              <div class="field">
-                <label for="cfg-video-limit">${t.adminVideoLimitLbl}</label>
-                <input id="cfg-video-limit" type="number" min="1" max="100" value="${escapeAttr(pricingConfig.premiumMonthlyVideoLimit)}" />
-              </div>
-            </div>
-            <button type="button" class="btn btn-primary" onclick="savePricingConfigFromAdmin()">${t.adminSavePricingBtn}</button>
-            <button type="button" class="btn btn-secondary" onclick="resetPricingConfigToDefault()">${t.adminResetPricingBtn}</button>
-            <div id="admin-pricing-status" class="status-msg"></div>
-          </div>
-        `;
-        return;
-      }
-
-      if (adminTab === "contacts") {
-        if (toolbarEl) toolbarEl.style.display = "none";
-        body.innerHTML = `
-          <div class="list-item">
-            <strong>${t.adminContactsTitle}</strong>
-            <div class="field" style="margin-top:10px;">
-              <label for="cfg-admin-tg">${t.adminTelegramLbl}</label>
-              <input id="cfg-admin-tg" type="text" value="${escapeAttr(adminContactConfig.adminTelegram)}" />
-            </div>
-            <div class="field">
-              <label for="cfg-admin-phone">${t.adminPhoneLbl}</label>
-              <input id="cfg-admin-phone" type="text" value="${escapeAttr(adminContactConfig.adminPhone)}" />
-            </div>
-            <button type="button" class="btn btn-primary" onclick="saveAdminContactsFromAdmin()">${t.adminSaveContactsBtn}</button>
-            <button type="button" class="btn btn-secondary" onclick="resetAdminContactsToDefault()">${t.adminResetContactsBtn}</button>
-            <div id="admin-contacts-status" class="status-msg"></div>
-          </div>
-        `;
-        return;
-      }
-
-      if (toolbarEl) toolbarEl.style.display = "grid";
-
-      if (adminTab === "reports") {
-        const filteredReports = adminReports.filter((r) => !q || `${r.targetName} ${r.reason}`.toLowerCase().includes(q));
-        body.innerHTML = filteredReports.length
-          ? filteredReports.map((r) => `
-            <div class="list-item">
-              <strong>${escapeAttr(r.targetName)}</strong> — ${escapeAttr(r.reason)} [${escapeAttr(r.status)}]
-              <div class="mini-action-row">
-                <button type="button" class="sm-btn btn-danger" onclick="adminBlockReport('${escapeAttr(r.id)}')">${t.adminBlockBtn}</button>
-                <button type="button" class="sm-btn btn-secondary" onclick="adminCloseReport('${escapeAttr(r.id)}')">${t.adminCloseBtn}</button>
-              </div>
-            </div>
-          `).join("")
-          : `<p>—</p>`;
-      } else if (adminTab === "payments") {
-        const filteredPays = adminPayments.filter((p) => !q || `${p.userName} ${p.plan} ${p.amount}`.toLowerCase().includes(q));
-        body.innerHTML = filteredPays.length
-          ? filteredPays.map((p) => `
-            <div class="list-item">
-              <strong>${escapeAttr(p.userName)}</strong> — ${escapeAttr(p.plan)} (${Number(p.amount || 0).toLocaleString("ru-RU").replace(/,/g, " ")} so'm) [${escapeAttr(p.status)}]
-              <div class="mini-action-row">
-                <button type="button" class="sm-btn btn-primary" onclick="adminApprovePayment('${escapeAttr(p.id)}')">${t.adminApproveBtn}</button>
-                <button type="button" class="sm-btn btn-danger" onclick="adminRejectPayment('${escapeAttr(p.id)}')">${t.adminRejectBtn}</button>
-              </div>
-            </div>
-          `).join("")
-          : `<p>—</p>`;
-      } else {
-        const filteredUsers = adminUsers.filter((u) => {
-          const matchesQuery = !q || `${u.first_name} ${u.last_name || ""} ${u.live_region || ""} ${u.id || ""} ${u.telegram_id || ""}`.toLowerCase().includes(q);
-          if (!matchesQuery) return false;
-          if (statusFilter === "blocked") return Boolean(u.blocked);
-          if (statusFilter === "pending") return !u.blocked && !u.is_approved;
-          if (statusFilter === "approved") return !u.blocked && Boolean(u.is_approved);
-          return true;
-        });
-
-        body.innerHTML = filteredUsers.length
-          ? filteredUsers.map((u) => {
-            const risk = evaluateProfileAntiSpam({
-              firstName: u.first_name,
-              lastName: u.last_name,
-              age: u.age,
-              bio: u.bio,
-              interests: u.interests
-            });
-            const statusTag = u.blocked
-              ? `<span class="risk-badge-warn">🚫 Blok</span>`
-              : (u.is_approved ? `<span class="badge-ok" style="margin:0 0 0 4px; padding:2px 8px; font-size:11.5px;">${t.approvalBadgeApproved}</span>` : `<span class="risk-badge-warn">${t.approvalBadgePending}</span>`);
-            const approveBtn = (!u.blocked && !u.is_approved)
-              ? `<button type="button" class="sm-btn btn-primary" onclick="approveUserProfile('${escapeAttr(u.id)}')">${t.adminApproveUserBtn}</button>`
-              : "";
-            const blockBtn = u.blocked
-              ? `<button type="button" class="sm-btn btn-primary" onclick="toggleAdminBlockUser('${escapeAttr(u.id)}', false)">${t.adminUnblockBtn}</button>`
-              : `<button type="button" class="sm-btn btn-danger" onclick="toggleAdminBlockUser('${escapeAttr(u.id)}', true)">${t.adminBlockBtn}</button>`;
-            return `
-              <div class="list-item">
-                <strong>${escapeAttr(u.first_name)} ${escapeAttr(u.last_name || "")}, ${Number(u.age) || 18}</strong> — ${escapeAttr(u.live_region || "-")}
-                ${statusTag}
-                ${risk.risk ? `<span class="risk-badge-warn">${t.adminRiskFlag}</span>` : ""}
-                <div class="mini-action-row">
-                  <button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${escapeAttr(u.id)}', '', '', 'settings')">${t.profileBtnLabel}</button>
-                  ${approveBtn}
-                  ${blockBtn}
-                </div>
-              </div>
-            `;
-          }).join("")
-          : `<p>—</p>`;
-      }
     }
 
     async function approveUserProfile(userId) {
@@ -5005,134 +4980,428 @@
       if (!target) return;
       target.is_approved = true;
       target.approval_status = "approved";
-      target.blocked = false;
-      target.is_blocked = false;
+      target.rejection_reason = "";
 
-      if (isUuid(target.id)) {
-        try {
-          await sb.from("profiles").update({ is_approved: true, is_blocked: false }).eq("id", target.id);
-        } catch (_) {}
-      }
       if (myUser && (String(myUser.id) === String(target.id) || (myUser.telegram_id && Number(myUser.telegram_id) === Number(target.telegram_id)))) {
         myUser.is_approved = true;
         myUser.approval_status = "approved";
-        myUser.is_blocked = false;
+        myUser.rejection_reason = "";
         saveMyUserLocal(myUser);
         syncApprovalBanner();
       }
+
+      if (isUuid(target.id)) {
+        try {
+          await sb.from("profiles").update({
+            is_approved: true,
+            approval_status: "approved",
+            rejection_reason: ""
+          }).eq("id", target.id);
+        } catch (_) {}
+      }
+
       await fetchAllProfilesFromDb();
       renderAdminPanel();
     }
 
-    function adminBlockReport(reportId) {
-      const rep = adminReports.find((r) => r.id === reportId);
-      if (rep) rep.status = "blocked";
-      renderAdminPanel();
-    }
+    async function rejectUserProfile(userId, reason = "") {
+      const target = adminUsers.find((u) => String(u.id) === String(userId));
+      if (!target) return;
+      const cleanReason = String(reason || "").trim();
+      target.is_approved = false;
+      target.approval_status = "rejected";
+      target.rejection_reason = cleanReason;
 
-    function adminCloseReport(reportId) {
-      const rep = adminReports.find((r) => r.id === reportId);
-      if (rep) rep.status = "closed";
-      renderAdminPanel();
-    }
+      if (myUser && (String(myUser.id) === String(target.id) || (myUser.telegram_id && Number(myUser.telegram_id) === Number(target.telegram_id)))) {
+        myUser.is_approved = false;
+        myUser.approval_status = "rejected";
+        myUser.rejection_reason = cleanReason;
+        saveMyUserLocal(myUser);
+        syncApprovalBanner();
+      }
 
-    function adminApprovePayment(payId) {
-      const pay = adminPayments.find((p) => p.id === payId);
-      if (pay) pay.status = "approved";
-      renderAdminPanel();
-    }
+      if (isUuid(target.id)) {
+        try {
+          await sb.from("profiles").update({
+            is_approved: false,
+            approval_status: "rejected",
+            rejection_reason: cleanReason
+          }).eq("id", target.id);
+        } catch (_) {}
+      }
 
-    function adminRejectPayment(payId) {
-      const pay = adminPayments.find((p) => p.id === payId);
-      if (pay) pay.status = "rejected";
+      await fetchAllProfilesFromDb();
       renderAdminPanel();
     }
 
     async function toggleAdminBlockUser(userId, blockFlag) {
       const target = adminUsers.find((u) => String(u.id) === String(userId));
-      if (target) {
-        target.blocked = blockFlag;
-        target.is_blocked = blockFlag;
-        if (isUuid(target.id)) {
-          try { await sb.from("profiles").update({ is_blocked: blockFlag }).eq("id", target.id); } catch (_) {}
-        }
-      }
-      if (blockFlag && !blockedUsersList.some((b) => String(b.id) === String(userId))) {
-        blockedUsersList.unshift({
-          id: target?.id || userId,
-          name: target ? `${target.first_name}, ${target.age}` : "User",
-          photo: target?.photos?.[0] || "",
-          reason: "Admin blokladi"
-        });
-      } else if (!blockFlag) {
-        blockedUsersList = blockedUsersList.filter((b) => String(b.id) !== String(userId));
+      if (!target) return;
+      target.blocked = Boolean(blockFlag);
+      target.is_blocked = Boolean(blockFlag);
+      if (isUuid(target.id)) {
+        try { await sb.from("profiles").update({ is_blocked: Boolean(blockFlag) }).eq("id", target.id); } catch (_) {}
       }
       await fetchAllProfilesFromDb();
       renderAdminPanel();
     }
 
-    function fillDistricts(regionSelectId, districtSelectId, selectedIdx = 0) {
-      const reg = document.getElementById(regionSelectId).value;
-      const distSel = document.getElementById(districtSelectId);
-      distSel.innerHTML = "";
-      (REGIONS[currentLang][reg] || []).forEach((d) => distSel.add(new Option(d, d)));
-      if (selectedIdx >= 0 && selectedIdx < distSel.options.length) {
-        distSel.selectedIndex = selectedIdx;
+    function applyAdminStatusFilterFromChip(statusVal) {
+      adminTab = "users";
+      ["reports", "payments", "users", "pricing", "contacts"].forEach((k) => {
+        document.getElementById("atab-" + k)?.classList.toggle("active", k === "users");
+      });
+      const sel = document.getElementById("admin-status-filter");
+      if (sel) sel.value = statusVal;
+      renderAdminPanel();
+    }
+
+    function renderAdminPanel() {
+      const t = I18N[currentLang];
+      const box = document.getElementById("admin-list-body");
+      const stats = document.getElementById("admin-stats-strip");
+      const toolbar = document.getElementById("admin-search-toolbar");
+      if (!box || !stats) return;
+
+      const pendingCount = adminUsers.filter((u) => getUserApprovalState(u) === "pending").length;
+      const approvedCount = adminUsers.filter((u) => getUserApprovalState(u) === "approved").length;
+      const rejectedCount = adminUsers.filter((u) => getUserApprovalState(u) === "rejected").length;
+      const blockedCount = adminUsers.filter((u) => getUserApprovalState(u) === "blocked").length;
+      const currentStatusFilter = document.getElementById("admin-status-filter")?.value || "all";
+
+      stats.innerHTML = `
+        <button type="button" class="admin-stat-chip ${adminTab === "users" && currentStatusFilter === "all" ? "active-chip" : ""}" onclick="applyAdminStatusFilterFromChip('all')">👥 User: ${adminUsers.length}</button>
+        <button type="button" class="admin-stat-chip ${adminTab === "users" && currentStatusFilter === "pending" ? "active-chip" : ""}" onclick="applyAdminStatusFilterFromChip('pending')">⏳ Kutilmoqda: ${pendingCount}</button>
+        <button type="button" class="admin-stat-chip ${adminTab === "users" && currentStatusFilter === "approved" ? "active-chip" : ""}" onclick="applyAdminStatusFilterFromChip('approved')">✓ Tasdiqlangan: ${approvedCount}</button>
+        <button type="button" class="admin-stat-chip ${adminTab === "users" && currentStatusFilter === "rejected" ? "active-chip" : ""}" onclick="applyAdminStatusFilterFromChip('rejected')">✕ Rad etilgan: ${rejectedCount}</button>
+        <button type="button" class="admin-stat-chip ${adminTab === "users" && currentStatusFilter === "blocked" ? "active-chip" : ""}" onclick="applyAdminStatusFilterFromChip('blocked')">🚫 Blok: ${blockedCount}</button>
+      `;
+
+      if (toolbar) {
+        toolbar.style.display = (adminTab === "pricing" || adminTab === "contacts") ? "none" : "grid";
+      }
+
+      if (adminTab === "pricing") {
+        box.innerHTML = `
+          <div class="list-item">
+            <div><strong>${t.adminPricingTitle}</strong></div>
+            <div class="row-2" style="margin-top:10px;">
+              <div class="field">
+                <label for="adm-prem-price">${t.adminPremPriceLbl}</label>
+                <input id="adm-prem-price" type="number" min="1000" step="1000" value="${escapeAttr(pricingConfig.premiumPriceUzs)}" />
+              </div>
+              <div class="field">
+                <label for="adm-closed-price">${t.adminClosedPriceLbl}</label>
+                <input id="adm-closed-price" type="number" min="1000" step="1000" value="${escapeAttr(pricingConfig.closedPriceUzs)}" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="adm-free-likes">${t.adminFreeLikesLbl}</label>
+                <input id="adm-free-likes" type="number" min="1" max="500" value="${escapeAttr(pricingConfig.free24hLikes)}" />
+              </div>
+              <div class="field">
+                <label for="adm-free-super">${t.adminFreeSuperLbl}</label>
+                <input id="adm-free-super" type="number" min="0" max="200" value="${escapeAttr(pricingConfig.free24hSuperlikes)}" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="adm-cold-dm">${t.adminColdDmLbl}</label>
+                <input id="adm-cold-dm" type="number" min="0" max="200" value="${escapeAttr(pricingConfig.coldDm24hLimit)}" />
+              </div>
+              <div class="field">
+                <label for="adm-video-limit">${t.adminVideoLimitLbl}</label>
+                <input id="adm-video-limit" type="number" min="1" max="100" value="${escapeAttr(pricingConfig.premiumMonthlyVideoLimit)}" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="saveAdminPricingConfig()">${t.adminSavePricingBtn}</button>
+            <button type="button" class="btn btn-secondary" onclick="resetAdminPricingConfig()">${t.adminResetPricingBtn}</button>
+            <div id="admin-pricing-status" class="status-msg"></div>
+          </div>
+        `;
+        return;
+      }
+
+      if (adminTab === "contacts") {
+        box.innerHTML = `
+          <div class="list-item">
+            <div><strong>${t.adminContactsTitle}</strong></div>
+            <div class="field" style="margin-top:10px;">
+              <label for="adm-contact-tg">${t.adminTelegramLbl}</label>
+              <input id="adm-contact-tg" value="${escapeAttr(adminContactConfig.adminTelegram)}" />
+            </div>
+            <div class="field">
+              <label for="adm-contact-phone">${t.adminPhoneLbl}</label>
+              <input id="adm-contact-phone" value="${escapeAttr(adminContactConfig.adminPhone)}" />
+            </div>
+            <button type="button" class="btn btn-primary" onclick="saveAdminContactsConfig()">${t.adminSaveContactsBtn}</button>
+            <button type="button" class="btn btn-secondary" onclick="resetAdminContactsConfig()">${t.adminResetContactsBtn}</button>
+            <div id="admin-contacts-status" class="status-msg"></div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = (document.getElementById("admin-search-input")?.value || "").trim().toLowerCase();
+
+      if (adminTab === "reports") {
+        const filtered = adminReports.filter((r) => !q || (r.targetName || "").toLowerCase().includes(q) || (r.reason || "").toLowerCase().includes(q));
+        if (!filtered.length) {
+          box.innerHTML = `<p>Shikoyatlar yo'q.</p>`;
+          return;
+        }
+        box.innerHTML = filtered.map((r) => `
+          <div class="list-item">
+            <div><strong>${escapeAttr(r.targetName)}</strong> — ${escapeAttr(r.reason)} (${escapeAttr(r.status)})</div>
+            <div class="mini-action-row">
+              <button type="button" class="sm-btn btn-danger" onclick="resolveAdminReport('${escapeAttr(r.id)}', 'blocked')">${t.adminBlockBtn}</button>
+              <button type="button" class="sm-btn btn-secondary" onclick="resolveAdminReport('${escapeAttr(r.id)}', 'closed')">${t.adminCloseBtn}</button>
+            </div>
+          </div>
+        `).join("");
+        return;
+      }
+
+      if (adminTab === "payments") {
+        const filtered = adminPayments.filter((p) => !q || (p.userName || "").toLowerCase().includes(q) || (p.plan || "").toLowerCase().includes(q));
+        if (!filtered.length) {
+          box.innerHTML = `<p>To'lovlar yo'q.</p>`;
+          return;
+        }
+        box.innerHTML = filtered.map((p) => `
+          <div class="list-item">
+            <div><strong>${escapeAttr(p.userName)}</strong> — ${escapeAttr(p.plan)} (${Number(p.amount).toLocaleString("ru-RU")} so'm) — <strong>${escapeAttr(p.status)}</strong></div>
+            <div class="mini-action-row">
+              <button type="button" class="sm-btn btn-primary" onclick="resolveAdminPayment('${escapeAttr(p.id)}', 'approved')">${t.adminApproveBtn}</button>
+              <button type="button" class="sm-btn btn-danger" onclick="resolveAdminPayment('${escapeAttr(p.id)}', 'rejected')">${t.adminRejectBtn}</button>
+            </div>
+          </div>
+        `).join("");
+        return;
+      }
+
+      const filteredUsers = adminUsers.filter((u) => {
+        const fullName = `${u.first_name || ""} ${u.last_name || ""}`.toLowerCase();
+        const reg = `${u.live_region || ""} ${u.live_district || ""}`.toLowerCase();
+        const idStr = String(u.id || "").toLowerCase();
+        const matchesQuery = !q || fullName.includes(q) || reg.includes(q) || idStr.includes(q);
+        if (!matchesQuery) return false;
+        const st = getUserApprovalState(u);
+        if (currentStatusFilter === "all") return true;
+        return st === currentStatusFilter;
+      });
+
+      if (!filteredUsers.length) {
+        box.innerHTML = `<p>Foydalanuvchilar topilmadi.</p>`;
+        return;
+      }
+
+      box.innerHTML = filteredUsers.map((u) => {
+        const st = getUserApprovalState(u);
+        const av = (u.photos && u.photos[0]) || "";
+        const thumbHtml = av
+          ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(u.first_name)}" class="admin-user-thumb" onclick="event.stopPropagation(); openLightbox(['${escapeAttr(av)}'], 0)" />`
+          : `<div class="admin-user-thumb" onclick="event.stopPropagation(); openUserProfileSection('${escapeAttr(u.id)}', '', '', 'settings')">👤</div>`;
+
+        const statusBadgeHtml = st === "blocked"
+          ? `<span class="rejected-badge">🚫 Blok</span>`
+          : st === "rejected"
+            ? `<span class="rejected-badge">${t.approvalBadgeRejected}</span>`
+            : st === "approved"
+              ? `<span class="badge-ok" style="margin:0;">${t.approvalBadgeApproved}</span>`
+              : `<span class="risk-badge-warn">${t.approvalBadgePending}</span>`;
+
+        const reasonInputId = `reject-reason-${u.id}`;
+        const reasonDisplay = u.rejection_reason
+          ? `<div style="margin-top:6px; font-size:12.5px; color:#991b1b;"><strong>Sabab:</strong> ${escapeAttr(u.rejection_reason)}</div>`
+          : "";
+
+        return `
+          <div class="admin-user-row">
+            ${thumbHtml}
+            <div class="admin-user-main">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="admin-user-title-btn" onclick="openUserProfileSection('${escapeAttr(u.id)}', '', '', 'settings')">
+                  ${escapeAttr(u.first_name)} ${escapeAttr(u.last_name || "")}, ${Number(u.age) || 18}
+                </button>
+                <div>
+                  ${statusBadgeHtml}
+                  ${u.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
+                </div>
+              </div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">
+                📍 ${escapeAttr(u.live_region || "-")}, ${escapeAttr(u.live_district || "-")}
+                ${u.profile_video_url ? ` · 🎬 Video bor` : ""}
+                ${u.photos?.length ? ` · 🖼️ ${u.photos.length} rasm` : ""}
+              </div>
+              ${reasonDisplay}
+              <input id="${escapeAttr(reasonInputId)}" class="admin-reason-input" placeholder="${escapeAttr(t.adminRejectReasonPh)}" value="${escapeAttr(u.rejection_reason || "")}" />
+              <div class="mini-action-row">
+                <button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${escapeAttr(u.id)}', '', '', 'settings')">${t.profileBtnLabel}</button>
+                <button type="button" class="sm-btn btn-primary" onclick="approveUserProfile('${escapeAttr(u.id)}')">${t.adminApproveUserBtn}</button>
+                <button type="button" class="sm-btn btn-danger" onclick="rejectUserProfile('${escapeAttr(u.id)}', document.getElementById('${escapeAttr(reasonInputId)}')?.value || '')">${t.adminRejectUserBtn}</button>
+                <button type="button" class="sm-btn btn-danger" onclick="toggleAdminBlockUser('${escapeAttr(u.id)}', ${!u.blocked})">${u.blocked ? t.adminUnblockBtn : t.adminBlockBtn}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function saveAdminPricingConfig() {
+      const t = I18N[currentLang];
+      pricingConfig = {
+        premiumPriceUzs: Math.max(1000, Number(document.getElementById("adm-prem-price")?.value) || DEFAULT_PRICING_CONFIG.premiumPriceUzs),
+        closedPriceUzs: Math.max(1000, Number(document.getElementById("adm-closed-price")?.value) || DEFAULT_PRICING_CONFIG.closedPriceUzs),
+        free24hLikes: Math.max(1, Number(document.getElementById("adm-free-likes")?.value) || DEFAULT_PRICING_CONFIG.free24hLikes),
+        free24hSuperlikes: Math.max(0, Number(document.getElementById("adm-free-super")?.value) ?? DEFAULT_PRICING_CONFIG.free24hSuperlikes),
+        coldDm24hLimit: Math.max(0, Number(document.getElementById("adm-cold-dm")?.value) ?? DEFAULT_PRICING_CONFIG.coldDm24hLimit),
+        premiumMonthlyVideoLimit: Math.max(1, Number(document.getElementById("adm-video-limit")?.value) || DEFAULT_PRICING_CONFIG.premiumMonthlyVideoLimit)
+      };
+      localStorage.setItem("flirt_pricing_config_v1", JSON.stringify(pricingConfig));
+      await persistAppSettingToDb("pricing_config", pricingConfig);
+      applyLanguageTexts();
+      renderAdminPanel();
+      const st = document.getElementById("admin-pricing-status");
+      if (st) {
+        st.textContent = t.adminPricingSavedMsg;
+        st.className = "status-msg status-ok";
       }
     }
 
+    async function resetAdminPricingConfig() {
+      const t = I18N[currentLang];
+      pricingConfig = { ...DEFAULT_PRICING_CONFIG };
+      localStorage.setItem("flirt_pricing_config_v1", JSON.stringify(pricingConfig));
+      await persistAppSettingToDb("pricing_config", pricingConfig);
+      applyLanguageTexts();
+      renderAdminPanel();
+      const st = document.getElementById("admin-pricing-status");
+      if (st) {
+        st.textContent = t.adminPricingSavedMsg;
+        st.className = "status-msg status-ok";
+      }
+    }
+
+    async function saveAdminContactsConfig() {
+      const t = I18N[currentLang];
+      const tgVal = (document.getElementById("adm-contact-tg")?.value || "").trim();
+      const phVal = (document.getElementById("adm-contact-phone")?.value || "").trim();
+      const st = document.getElementById("admin-contacts-status");
+      if (!tgVal || !phVal) {
+        if (st) {
+          st.textContent = t.adminContactsErrEmpty;
+          st.className = "status-msg status-err";
+        }
+        return;
+      }
+      adminContactConfig = {
+        adminTelegram: tgVal.startsWith("@") ? tgVal : `@${tgVal}`,
+        adminPhone: phVal
+      };
+      localStorage.setItem("flirt_admin_contact_v1", JSON.stringify(adminContactConfig));
+      await persistAppSettingToDb("admin_contact", adminContactConfig);
+      if (st) {
+        st.textContent = t.adminContactsSavedMsg;
+        st.className = "status-msg status-ok";
+      }
+    }
+
+    async function resetAdminContactsConfig() {
+      const t = I18N[currentLang];
+      adminContactConfig = {
+        adminTelegram: DEFAULT_ADMIN_TELEGRAM,
+        adminPhone: DEFAULT_ADMIN_PHONE
+      };
+      localStorage.setItem("flirt_admin_contact_v1", JSON.stringify(adminContactConfig));
+      await persistAppSettingToDb("admin_contact", adminContactConfig);
+      renderAdminPanel();
+      const st = document.getElementById("admin-contacts-status");
+      if (st) {
+        st.textContent = t.adminContactsSavedMsg;
+        st.className = "status-msg status-ok";
+      }
+    }
+
+    function resolveAdminReport(id, status) {
+      const rep = adminReports.find((r) => r.id === id);
+      if (rep) rep.status = status;
+      renderAdminPanel();
+    }
+
+    function resolveAdminPayment(id, status) {
+      const pay = adminPayments.find((p) => p.id === id);
+      if (pay) pay.status = status;
+      renderAdminPanel();
+    }
+
+    function fillDistricts(regionSelectId, districtSelectId, targetIdx = 0) {
+      const regVal = document.getElementById(regionSelectId).value;
+      const distSel = document.getElementById(districtSelectId);
+      distSel.innerHTML = "";
+      const list = REGIONS[currentLang][regVal] || [];
+      list.forEach((d) => distSel.add(new Option(d, d)));
+      if (targetIdx >= 0 && targetIdx < list.length) distSel.selectedIndex = targetIdx;
+    }
+
     function renderTanishuvIcon() {
-      const el = document.getElementById("tanishuv-icon-svg");
-      if (!el) return;
-      el.innerHTML = `
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="9" cy="8.5" r="3.2" stroke="currentColor" stroke-width="2" />
-          <path d="M3.5 18.5C3.5 15.6 6 13.8 9 13.8C12 13.8 14.5 15.6 14.5 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          <path d="M16.6 15.4C16.6 15.4 13.8 13.6 13.8 11.4C13.8 10.2 14.7 9.4 15.7 9.4C16.2 9.4 16.5 9.7 16.6 10C16.7 9.7 17 9.4 17.5 9.4C18.5 9.4 19.4 10.2 19.4 11.4C19.4 13.6 16.6 15.4 16.6 15.4Z" fill="#f43f5e" stroke="#f43f5e" stroke-width="1.4" stroke-linejoin="round" />
+      document.getElementById("tanishuv-icon-svg").innerHTML = `
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9.5" cy="9" r="3.4"></circle>
+          <path d="M3.5 21.5c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5"></path>
+          <path d="M18.8 11.2c0-1.4 1.1-2.4 2.3-2.4.8 0 1.4.4 1.7 1 .3-.6.9-1 1.7-1 1.2 0 2.3 1 2.3 2.4 0 2.1-2.2 3.6-4 5.1-1.8-1.5-4-3-4-5.1z"></path>
         </svg>
       `;
     }
 
-    async function bootstrapApp() {
+    async function init() {
       renderTanishuvIcon();
       bindLightboxSwipe();
       await loadAppSettingsFromDb();
+      myUser = loadMyUserLocal();
+      if (myUser) syncUserVideoQuotaState(myUser);
 
-      const tgId = tg?.initDataUnsafe?.user?.id;
-      const localSaved = loadMyUserLocal();
-      if (localSaved) myUser = localSaved;
-
-      if (tgId) {
+      const tgUserId = tg?.initDataUnsafe?.user?.id || getActiveTelegramId();
+      if (tgUserId) {
         try {
-          const { data } = await sb.from("profiles").select("*").eq("telegram_id", Number(tgId)).maybeSingle();
-          if (data) {
+          const { data: existingRow } = await sb
+            .from("profiles")
+            .select("*")
+            .eq("telegram_id", Number(tgUserId))
+            .maybeSingle();
+
+          if (existingRow) {
+            const dbNorm = normalizeDbProfile(existingRow);
             myUser = {
-              ...normalizeDbProfile(data),
-              video_replacements_count: data.video_replacements_count ?? localSaved?.video_replacements_count ?? 0,
-              video_quota_reset_at: data.video_quota_reset_at ?? localSaved?.video_quota_reset_at ?? null,
-              premium_priority_order: data.premium_priority_order ?? localSaved?.premium_priority_order ?? null,
-              premium_activated_at: data.premium_activated_at ?? localSaved?.premium_activated_at ?? null,
-              is_approved: Boolean(data.is_approved)
+              ...(myUser || {}),
+              ...dbNorm,
+              video_replacements_count: existingRow.video_replacements_count ?? (myUser?.video_replacements_count || 0),
+              video_quota_reset_at: existingRow.video_quota_reset_at ?? (myUser?.video_quota_reset_at || null),
+              premium_priority_order: existingRow.premium_priority_order ?? (myUser?.premium_priority_order ?? null),
+              premium_activated_at: existingRow.premium_activated_at ?? (myUser?.premium_activated_at ?? null)
             };
             saveMyUserLocal(myUser);
-            registerUserInAdminQueue(myUser);
           }
         } catch (_) {}
       }
 
-      if (myUser?.lang === "uz" || myUser?.lang === "ru") {
+      if (myUser?.lang === "ru" || myUser?.lang === "uz") {
         currentLang = myUser.lang;
       }
 
       applyLanguageTexts();
-      subscribeRealtimeEvents();
       await fetchAllProfilesFromDb();
       await syncMatchesAndLikesFromDb();
       await loadProfileViewersFromDb();
-      switchTab("home");
+      subscribeRealtimeEvents();
+
+      document.getElementById("view-home").style.display = "block";
+      await loadCandidates();
+      syncDockComposer();
     }
 
-    bootstrapApp();
+    init();
   </script>
 </body>
 </html>
