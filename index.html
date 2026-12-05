@@ -559,14 +559,14 @@
       padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid #e6f4ef;
     }
     .profile-left-photos { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .profile-top-photo { width: 68px; height: 68px; border-radius: 14px; object-fit: cover; border: 2px solid var(--border); cursor: zoom-in; }
+    .profile-top-photo { width: 68px; height: 68px; border-radius: 14px; object-fit: cover; border: 2px solid var(--border); cursor: zoom-in; background: #e2e8f0; }
     .profile-edit-side-btn {
       border: none; border-radius: 12px; padding: 10px 14px;
       background: var(--primary); color: #fff; font-size: 13.5px; font-weight: 800; cursor: pointer;
     }
 
     .detail-photo-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .detail-photo-gallery img { width: 100%; height: 195px; object-fit: cover; border-radius: 14px; border: 1px solid var(--border); cursor: zoom-in; }
+    .detail-photo-gallery img { width: 100%; height: 195px; object-fit: cover; border-radius: 14px; border: 1px solid var(--border); cursor: zoom-in; background: #e2e8f0; }
 
     .profile-menu-list { display: flex; flex-direction: column; gap: 8px; }
     .profile-menu-item {
@@ -581,7 +581,7 @@
       margin-bottom: 10px; background: #fafffd;
     }
     .like-card-left { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; }
-    .like-person-avatar { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; border: 1.5px solid var(--border); flex-shrink: 0; }
+    .like-person-avatar { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; border: 1.5px solid var(--border); flex-shrink: 0; background: #e2e8f0; }
     .like-person-avatar.blurred { filter: blur(11px) brightness(0.8); pointer-events: none; }
     .like-person-avatar.clickable { cursor: zoom-in; }
 
@@ -1103,7 +1103,6 @@
   <script>
     const SUPABASE_URL = "https://wzlsraspesuoyfnckwet.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_rwzV8nNC-xE4enU4NH_VGw_2zM3K-H8";
-    const STORAGE_BUCKET = "media";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const PAYME_CHECKOUT_URL = "";
@@ -1124,6 +1123,20 @@
         .replace(/'/g, "&#39;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
+    }
+
+    function onImgFallback(imgEl, placeholderEmoji = "👤") {
+      if (!imgEl || imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = "1";
+      const parent = imgEl.parentElement;
+      imgEl.remove();
+      if (parent && !parent.querySelector(".img-fallback-emoji")) {
+        const span = document.createElement("span");
+        span.className = "img-fallback-emoji";
+        span.textContent = placeholderEmoji;
+        span.style.cssText = "display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:22px;color:#64748b;";
+        parent.appendChild(span);
+      }
     }
 
     function isBackgroundExitNotifEnabled() {
@@ -1260,7 +1273,7 @@
         return true;
       }
       const tgUser = tg?.initDataUnsafe?.user;
-      const numericId = Number(tgUser?.id || getActiveTelegramId() || 0);
+      const numericId = Number(tgUser?.id || getActiveTelegramId() || myUser?.telegram_id || 0);
       if (numericId && ADMIN_TELEGRAM_IDS.includes(numericId)) {
         return true;
       }
@@ -1863,7 +1876,7 @@
     let photoObjectUrls = [];
     let uploadedPhotoUrls = [];
     let videoFile = null;
-    let videoPreviewObjectUrl = null;
+    let activeVideoPreviewUrl = null;
     let myUser = null;
     let pendingPaymeService = "premium";
     let activeChatPartner = null;
@@ -1890,16 +1903,6 @@
     let adminReports = [];
     let adminPayments = [];
     let adminUsers = [];
-
-    function setVideoPreviewFromFile(file) {
-      if (videoPreviewObjectUrl) {
-        try { URL.revokeObjectURL(videoPreviewObjectUrl); } catch (_) {}
-        videoPreviewObjectUrl = null;
-      }
-      if (file) {
-        videoPreviewObjectUrl = URL.createObjectURL(file);
-      }
-    }
 
     function saveMyUserLocal(userObj) {
       if (!userObj) return;
@@ -2057,6 +2060,10 @@
       const lastSeenText = formatLastSeenLabel(row.last_seen_at);
       const isBlocked = Boolean(row.is_blocked);
 
+      const rawPhotos = Array.isArray(row.photos)
+        ? row.photos.filter((u) => typeof u === "string" && u.trim() && !u.trim().startsWith("blob:"))
+        : [];
+
       return {
         id: row.id,
         telegram_id: row.telegram_id,
@@ -2079,7 +2086,7 @@
         goals: Array.isArray(row.goals) && row.goals.length ? row.goals : ["love"],
         interests: row.interests || "",
         bio: row.bio || "",
-        photos: Array.isArray(row.photos) ? row.photos : [],
+        photos: rawPhotos,
         profile_video_url: row.profile_video_url || null,
         video_replacements_count: Number(row.video_replacements_count || 0),
         video_quota_reset_at: row.video_quota_reset_at ? Number(row.video_quota_reset_at) : null,
@@ -2384,8 +2391,9 @@
 
         if (isCurrentUserAdmin()) {
           const existsInAdmin = adminUsers.some((u) => String(u.id) === String(prof.id));
+          const isSelf = myUser?.id && String(prof.id) === String(myUser.id);
           registerUserInAdminQueue(prof);
-          if (payload.eventType === "INSERT" && !existsInAdmin && !prof.is_blocked && String(prof.id) !== String(myUser?.id || "")) {
+          if (!existsInAdmin && !prof.is_blocked && !isSelf) {
             const t = I18N[currentLang];
             pushNotification(
               "admin_new_user",
@@ -2714,6 +2722,7 @@
     async function recordProfileViewInDb(viewedProfile) {
       if (!viewedProfile?.id) return;
       const viewerId = myUser?.id;
+      if (viewerId && String(viewerId) === String(viewedProfile.id)) return;
       if (!profileViewers.some((v) => String(v.id) === String(viewedProfile.id))) {
         profileViewers.unshift({
           id: viewedProfile.id,
@@ -2723,7 +2732,7 @@
         });
       }
 
-      if (viewerId && isUuid(viewerId) && isUuid(viewedProfile.id) && viewerId !== viewedProfile.id) {
+      if (viewerId && isUuid(viewerId) && isUuid(viewedProfile.id)) {
         try {
           await sb.from("profile_views").upsert({
             viewer_id: viewerId,
@@ -2856,6 +2865,14 @@
       } catch (_) {}
     }
 
+    function setActiveVideoPreviewUrl(nextUrl) {
+      if (activeVideoPreviewUrl && activeVideoPreviewUrl.startsWith("blob:") && activeVideoPreviewUrl !== nextUrl) {
+        try { URL.revokeObjectURL(activeVideoPreviewUrl); } catch (_) {}
+      }
+      activeVideoPreviewUrl = nextUrl || null;
+      return activeVideoPreviewUrl;
+    }
+
     async function deleteMyProfileVideo() {
       const t = I18N[currentLang];
       if (!canUseVideoFeatures()) {
@@ -2874,7 +2891,7 @@
       myUser.video_replacements_count = nextCount;
       myUser.video_quota_reset_at = myUser.video_quota_reset_at || (Date.now() + MONTHLY_VIDEO_QUOTA_MS);
       videoFile = null;
-      setVideoPreviewFromFile(null);
+      setActiveVideoPreviewUrl(null);
 
       saveMyUserLocal(myUser);
       registerUserInAdminQueue(myUser);
@@ -2905,7 +2922,9 @@
 
       const u = myUser || {};
       const q = getNormalizedVideoQuota(u);
-      const previewUrl = videoFile ? videoPreviewObjectUrl : (u.profile_video_url || "");
+      const previewUrl = videoFile
+        ? setActiveVideoPreviewUrl(URL.createObjectURL(videoFile))
+        : setActiveVideoPreviewUrl(u.profile_video_url || "");
 
       box.innerHTML = `
         <input id="video_input" type="file" accept="video/*" onchange="handleVideo(event)" />
@@ -3296,7 +3315,9 @@
       if (!profile) return;
       returnTabFromOtherProfile = fromTab || currentTab;
 
-      await recordProfileViewInDb(profile);
+      if (returnTabFromOtherProfile !== "settings") {
+        await recordProfileViewInDb(profile);
+      }
 
       currentTab = "profile";
       document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
@@ -3322,7 +3343,7 @@
 
       const galleryHtml = photos.length
         ? `<div class="detail-photo-gallery">${photos.map((src, idx) => `
-            <img src="${escapeAttr(src)}" alt="${escapeAttr(profile.first_name)}" onclick="openLightboxByUser('${escapeAttr(profile.id)}', ${idx})" />
+            <img src="${escapeAttr(src)}" alt="${escapeAttr(profile.first_name)}" onclick="openLightboxByUser('${escapeAttr(profile.id)}', ${idx})" onerror="onImgFallback(this, '🖼️')" />
           `).join("")}</div>`
         : "";
 
@@ -3493,7 +3514,7 @@
         body.innerHTML = notificationsList.map((n) => {
           const av = n.partnerPhoto || "";
           const avatarHtml = av
-            ? `<img src="${escapeAttr(av)}" alt="User" class="like-person-avatar clickable" onclick="closeNotificationsModal(); openLightbox(['${escapeAttr(av)}'], 0)" />`
+            ? `<img src="${escapeAttr(av)}" alt="User" class="like-person-avatar clickable" onclick="closeNotificationsModal(); openLightbox(['${escapeAttr(av)}'], 0)" onerror="onImgFallback(this, '👤')" />`
             : `<div class="like-person-avatar" style="display:flex; align-items:center; justify-content:center; background:#e2e8f0; font-size:20px;">👤</div>`;
           const actionBtns = n.kind === "admin_new_user" && isCurrentUserAdmin()
             ? `<div class="mini-action-row"><button type="button" class="sm-btn btn-primary" onclick="closeNotificationsModal(); openUserProfileSection('${escapeAttr(n.partnerId || "")}', '', '', 'settings');">${t.profileBtnLabel}</button></div>`
@@ -3643,7 +3664,7 @@
         if (typeof createImageBitmap === "function") {
           try {
             const bitmap = await createImageBitmap(file);
-            const maxDim = 1600;
+            const maxDim = 1400;
             let w = bitmap.width;
             let h = bitmap.height;
             if (w > maxDim || h > maxDim) {
@@ -3657,7 +3678,7 @@
             const ctx = canvas.getContext("2d");
             ctx.drawImage(bitmap, 0, 0, w, h);
             bitmap.close?.();
-            const jpegBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
+            const jpegBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.84));
             if (jpegBlob && jpegBlob.size > 0) {
               return { blob: jpegBlob, ext: "jpg", contentType: "image/jpeg" };
             }
@@ -3677,7 +3698,7 @@
             imgEl.onerror = reject;
             imgEl.src = dataUrl;
           });
-          const maxDim = 1600;
+          const maxDim = 1400;
           let w = imgEl.naturalWidth || imgEl.width;
           let h = imgEl.naturalHeight || imgEl.height;
           if (w > 0 && h > 0) {
@@ -3690,7 +3711,7 @@
             canvas.width = w;
             canvas.height = h;
             canvas.getContext("2d").drawImage(imgEl, 0, 0, w, h);
-            const jpegBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
+            const jpegBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.84));
             if (jpegBlob && jpegBlob.size > 0) {
               return { blob: jpegBlob, ext: "jpg", contentType: "image/jpeg" };
             }
@@ -3737,11 +3758,11 @@
 
       if (photoFiles.length > 0) {
         grid.innerHTML = photoObjectUrls.map((url) => `
-          <div class="photo-thumb-card"><img src="${escapeAttr(url)}" alt="preview" onerror="this.style.opacity='0.35'" /></div>
+          <div class="photo-thumb-card"><img src="${escapeAttr(url)}" alt="preview" onerror="onImgFallback(this, '🖼️')" /></div>
         `).join("");
       } else if (uploadedPhotoUrls.length > 0) {
         grid.innerHTML = uploadedPhotoUrls.map((url) => `
-          <div class="photo-thumb-card"><img src="${escapeAttr(url)}" alt="uploaded" onerror="this.style.opacity='0.35'" /></div>
+          <div class="photo-thumb-card"><img src="${escapeAttr(url)}" alt="uploaded" onerror="onImgFallback(this, '🖼️')" /></div>
         `).join("");
       } else {
         grid.innerHTML = "";
@@ -3987,7 +4008,7 @@
       rebuildPhotoObjectUrls();
       uploadedPhotoUrls = [];
       videoFile = null;
-      setVideoPreviewFromFile(null);
+      setActiveVideoPreviewUrl(null);
       renderPhotoSelectionUI();
     }
 
@@ -4125,7 +4146,6 @@
 
       if (!canUseVideoFeatures()) {
         videoFile = null;
-        setVideoPreviewFromFile(null);
         event.target.value = "";
         openPaymeModal("premium");
         return;
@@ -4135,7 +4155,6 @@
         const check = canModifyProfileVideo(myUser);
         if (!check.allowed) {
           videoFile = null;
-          setVideoPreviewFromFile(null);
           event.target.value = "";
           if (check.needPremium) openPaymeModal("premium");
           else alert(check.message);
@@ -4150,12 +4169,10 @@
         window.URL.revokeObjectURL(tempVideo.src);
         if (tempVideo.duration > 30) {
           videoFile = null;
-          setVideoPreviewFromFile(null);
           event.target.value = "";
           if (info) info.textContent = t.videoTooLong;
         } else {
           videoFile = file;
-          setVideoPreviewFromFile(file);
           if (info) info.textContent = `${file.name} (${Math.round(tempVideo.duration)}s)`;
         }
         renderRegisterVideoSection();
@@ -4163,15 +4180,22 @@
       tempVideo.src = URL.createObjectURL(file);
     }
 
-    async function uploadFileToBucket(path, fileOrBlob, forcedContentType = null) {
-      const { data, error } = await sb.storage.from(STORAGE_BUCKET).upload(path, fileOrBlob, {
-        cacheControl: "3600",
-        upsert: true,
-        contentType: forcedContentType || fileOrBlob.type || undefined
-      });
-      if (error) throw error;
-      const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(data.path);
-      return pub.publicUrl;
+    async function uploadFileToBucket(bucketCandidates, path, fileOrBlob, forcedContentType = null) {
+      const buckets = Array.isArray(bucketCandidates) ? bucketCandidates : [bucketCandidates];
+      let lastErr = null;
+      for (const bucket of buckets) {
+        const { data, error } = await sb.storage.from(bucket).upload(path, fileOrBlob, {
+          cacheControl: "3600",
+          upsert: true,
+          contentType: forcedContentType || fileOrBlob.type || undefined
+        });
+        if (!error && data) {
+          const { data: pub } = sb.storage.from(bucket).getPublicUrl(data.path);
+          if (pub?.publicUrl) return pub.publicUrl;
+        }
+        lastErr = error;
+      }
+      throw lastErr || new Error("Storage upload failed");
     }
 
     async function uploadSelectedProfilePhotos(userFolder) {
@@ -4179,8 +4203,8 @@
       for (let i = 0; i < photoFiles.length; i++) {
         const f = photoFiles[i];
         const prepared = await convertImageFileToUploadBlob(f);
-        const filePath = `profile-photos/${userFolder}/${Date.now()}_${i}.${prepared.ext}`;
-        const url = await uploadFileToBucket(filePath, prepared.blob, prepared.contentType);
+        const filePath = `profile_photos/${userFolder}/${Date.now()}_${i}.${prepared.ext}`;
+        const url = await uploadFileToBucket(["media", "profile-photos"], filePath, prepared.blob, prepared.contentType);
         uploadedUrls.push(url);
       }
       return uploadedUrls;
@@ -4273,10 +4297,9 @@
           }
 
           const ext = (videoFile.name.split(".").pop() || "mp4").toLowerCase();
-          videoUrl = await uploadFileToBucket(`profile-videos/${userFolder}/${Date.now()}.${ext}`, videoFile);
+          videoUrl = await uploadFileToBucket(["media", "profile-videos"], `profile_videos/${userFolder}/${Date.now()}.${ext}`, videoFile);
         }
 
-        const isNewProfile = !myUser?.id;
         const isAdminAccount = isCurrentUserAdmin() || ADMIN_TELEGRAM_IDS.includes(Number(tgId));
 
         const payload = {
@@ -4326,14 +4349,8 @@
         saveMyUserLocal(myUser);
         registerUserInAdminQueue(myUser);
 
-        if (isNewProfile && myUser.id) {
-          pushNotification(
-            "admin_new_user",
-            t.adminNewUserNotif(myUser.first_name, myUser.age, myUser.live_region),
-            "settings",
-            myUser,
-            true
-          );
+        if (isCurrentUserAdmin() && myUser.id) {
+          knownAdminUserIds.add(String(myUser.id));
         }
 
         await fetchAllProfilesFromDb();
@@ -4345,7 +4362,7 @@
         photoFiles = [];
         rebuildPhotoObjectUrls();
         videoFile = null;
-        setVideoPreviewFromFile(null);
+        setActiveVideoPreviewUrl(null);
         renderRegisterVideoSection();
         switchTab("home");
       } catch (err) {
@@ -4462,7 +4479,7 @@
         : `<div class="presence-pill presence-offline">🕒 ${t.offlineStatus}${p.lastSeen ? ` · ${escapeAttr(p.lastSeen)}` : ""}</div>`;
 
       const mediaHtml = activePhoto
-        ? `<img src="${escapeAttr(activePhoto)}" alt="${escapeAttr(p.first_name)}" onclick="openLightboxByUser('${escapeAttr(p.id)}', ${photoSlideIndex})" onerror="this.style.display='none'" />`
+        ? `<img src="${escapeAttr(activePhoto)}" alt="${escapeAttr(p.first_name)}" onclick="openLightboxByUser('${escapeAttr(p.id)}', ${photoSlideIndex})" onerror="onImgFallback(this, '👤')" />`
         : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:48px;">👤</div>`;
 
       area.innerHTML = `
@@ -4488,11 +4505,8 @@
           </div>
 
           <div class="badoo-details-box">
-            ${p.bio ? `<p>${escapeAttr(p.bio)}</p>` : ""}
-            <div class="mini-action-row" style="justify-content:space-between; align-items:center;">
-              <button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${escapeAttr(p.id)}', '', '', 'home')">${t.profileBtnLabel}</button>
-              <button type="button" class="sm-btn btn-danger" onclick="reportAndBlockCurrent()">${t.btnReport}</button>
-            </div>
+            <p>${escapeAttr(p.bio || "")}</p>
+            <button type="button" class="sm-btn btn-secondary" style="margin-top:4px;" onclick="openUserProfileSection('${escapeAttr(p.id)}', '', '', 'home')">${t.profileBtnLabel}</button>
           </div>
 
           <div class="swipe-actions">
@@ -4504,14 +4518,18 @@
               <span class="action-btn-icon">⭐</span>
               <span class="action-btn-label">${t.btnSuper}</span>
             </button>
-            <button type="button" class="modern-action-btn btn-chat-modern ${p.is_closed && !isAcceptedMatch(p) ? "locked" : ""}" onclick="openChatWithCurrent()">
-              <span class="action-btn-icon">💬</span>
+            <button type="button" class="modern-action-btn btn-chat-modern ${p.is_closed && !isAcceptedMatch(p) ? "locked" : ""}" onclick="openChatFromCard()">
+              <span class="action-btn-icon">${p.is_closed && !isAcceptedMatch(p) ? "🔒" : "💬"}</span>
               <span class="action-btn-label">${t.btnChatCard}</span>
             </button>
             <button type="button" class="modern-action-btn btn-like-modern" onclick="swipeAction('like')">
-              <span class="action-btn-icon">❤️</span>
+              <span class="action-btn-icon">♥</span>
               <span class="action-btn-label">${t.btnLike}</span>
             </button>
+          </div>
+
+          <div style="padding:0 14px 14px;">
+            <button type="button" class="btn btn-danger" style="padding:10px 12px; font-size:13.5px;" onclick="reportCurrentCandidate()">${t.btnReport}</button>
           </div>
         </div>
       `;
@@ -4519,10 +4537,11 @@
 
     function nextPhoto() {
       const p = candidates[cardIndex];
-      const photos = (p?.photos && p.photos.length) ? p.photos : [];
-      if (!photos.length) return;
-      photoSlideIndex = (photoSlideIndex + 1) % photos.length;
-      renderCurrentCard();
+      const photos = p?.photos || [];
+      if (photos.length > 1) {
+        photoSlideIndex = (photoSlideIndex + 1) % photos.length;
+        renderCurrentCard();
+      }
     }
 
     async function swipeAction(action) {
@@ -4531,112 +4550,38 @@
       const p = candidates[cardIndex];
       if (!p) return;
 
-      markProfileAsSeen(p.id);
-
-      if (action === "pass") {
-        cardIndex += 1;
-        photoSlideIndex = 0;
-        renderCurrentCard();
-        return;
-      }
-
-      if (!myUser?.is_premium) {
-        if (action === "like") {
-          const ok = consume24hQuota("likes", pricingConfig.free24hLikes);
-          if (!ok) {
+      if (action === "like" || action === "superlike") {
+        if (!myUser?.is_premium) {
+          const quotaKey = action === "superlike" ? "superlikes" : "likes";
+          const maxAllowed = action === "superlike" ? pricingConfig.free24hSuperlikes : pricingConfig.free24hLikes;
+          if (!consume24hQuota(quotaKey, maxAllowed)) {
             alert(t.limitReached);
             switchTab("settings");
             return;
           }
-        } else if (action === "superlike") {
-          const ok = consume24hQuota("superlikes", pricingConfig.free24hSuperlikes);
-          if (!ok) {
-            alert(t.limitReached);
-            switchTab("settings");
-            return;
-          }
+          renderLimitBar();
+          renderSubscriptionComparison();
         }
-      }
 
-      renderLimitBar();
-      renderSubscriptionComparison();
-
-      const matchRes = await ensureMatchRecordInDb(p.id, Boolean(p.mutualMatch));
-      const isMutual = Boolean(p.mutualMatch) || matchRes.status === "matched";
-
-      if (isMutual) {
-        await ensureMatchRecordInDb(p.id, true);
-        registerMutualSympathyInChat(p, true);
-      }
-
-      likesLog.unshift({
-        targetId: p.id,
-        matchId: matchRes.matchId,
-        name: `${p.first_name}, ${p.age}`,
-        photo: p.photos?.[0] || "",
-        action,
-        time: formatNowTime()
-      });
-
-      if (!isMutual) {
-        pushNotification(
+        likesLog.unshift({
+          targetId: p.id,
+          name: `${p.first_name}, ${p.age}`,
+          photo: p.photos?.[0] || "",
           action,
-          t.likedToast(`${p.first_name}, ${p.age}`),
-          "likes",
-          p,
-          true
-        );
+          time: formatNowTime()
+        });
+
+        await ensureMatchRecordInDb(p.id, false);
+        pushNotification(action, t.likedToast(`${p.first_name}, ${p.age}`), "likes", p, true);
       }
 
-      if (isMutual) {
-        matchPartner = p;
-        document.getElementById("match-modal-name").textContent = `${p.first_name}, ${p.age}`;
-        const mImg = document.getElementById("match-modal-img");
-        if (p.photos?.[0]) {
-          mImg.src = p.photos[0];
-          mImg.style.display = "block";
-        } else {
-          mImg.style.display = "none";
-        }
-        document.getElementById("match-modal").classList.add("open");
-      }
-
-      cardIndex += 1;
-      photoSlideIndex = 0;
-      renderCurrentCard();
-    }
-
-    async function reportAndBlockCurrent() {
-      if (!guardRegisteredOrExplain()) return;
-      const p = candidates[cardIndex];
-      if (!p) return;
       markProfileAsSeen(p.id);
-      if (!blockedUsersList.some((b) => String(b.id) === String(p.id))) {
-        blockedUsersList.push({ id: p.id, name: `${p.first_name}, ${p.age}` });
-      }
-      adminReports.unshift({
-        id: "rep-" + Date.now(),
-        targetId: p.id,
-        targetName: `${p.first_name}, ${p.age}`,
-        reason: "Behayo kontent / Shikoyat"
-      });
-      cardIndex += 1;
+      cardIndex++;
       photoSlideIndex = 0;
       renderCurrentCard();
     }
 
-    function closeMatchModal() {
-      document.getElementById("match-modal").classList.remove("open");
-    }
-
-    async function goChatFromMatch() {
-      const partner = matchPartner;
-      closeMatchModal();
-      if (!partner) return;
-      await startChatFromMutualSympathy(partner.id, false);
-    }
-
-    async function openChatWithCurrent() {
+    async function openChatFromCard() {
       if (!guardRegisteredOrExplain()) return;
       const t = I18N[currentLang];
       const p = candidates[cardIndex];
@@ -4648,70 +4593,96 @@
       await openChatByPartnerId(p.id);
     }
 
+    async function reportCurrentCandidate() {
+      if (!guardRegisteredOrExplain()) return;
+      const p = candidates[cardIndex];
+      if (!p) return;
+      const reason = prompt(currentLang === "ru"
+        ? "Укажите причину жалобы (спам, фейк, грубость):"
+        : "Shikoyat sababini yozing (spam, yolg'on anketa, odobsizlik):");
+      if (!reason || !reason.trim()) return;
+
+      adminReports.unshift({
+        id: "rep-" + Date.now(),
+        targetId: p.id,
+        targetName: `${p.first_name}, ${p.age}`,
+        reason: reason.trim(),
+        status: "open"
+      });
+      if (!blockedUsersList.some((b) => String(b.id) === String(p.id))) {
+        blockedUsersList.push({ ...p, blockedAt: formatNowTime() });
+      }
+      markProfileAsSeen(p.id);
+      cardIndex++;
+      renderCurrentCard();
+      alert(currentLang === "ru" ? "Жалоба отправлена администратору." : "Shikoyat adminga yuborildi.");
+    }
+
+    function goChatFromMatch() {
+      closeMatchModal();
+      if (matchPartner) openChatByPartnerId(matchPartner.id);
+    }
+
+    function closeMatchModal() {
+      document.getElementById("match-modal").classList.remove("open");
+    }
+
     function renderLikes() {
       const t = I18N[currentLang];
       const box = document.getElementById("likes-list");
-      const canSeeClear = Boolean(myUser?.is_premium);
-      const allItems = [
-        ...mutualMatchesList.map((m) => ({
-          id: m.id,
-          name: `${m.first_name}, ${m.age}`,
-          photo: m.photos?.[0] || "",
-          isPaid: true,
-          isMutual: true,
-          time: "💞"
-        })),
-        ...incomingLikes.map((x) => ({ ...x, isMutual: false }))
-      ];
+      const canSeeClearly = Boolean(myUser?.is_premium);
 
-      if (!allItems.length) {
+      if (!incomingLikes.length) {
         box.innerHTML = `<p>${t.noLikes}</p>`;
         return;
       }
 
-      box.innerHTML = allItems.map((item) => {
-        const reveal = canSeeClear;
-        const avatarHtml = item.photo
-          ? `<img src="${escapeAttr(item.photo)}" alt="${escapeAttr(item.name)}" class="like-person-avatar ${reveal ? "clickable" : "blurred"}" ${reveal ? `onclick="openLightbox(['${escapeAttr(item.photo)}'], 0)"` : ""} />`
-          : `<div class="like-person-avatar" style="display:flex;align-items:center;justify-content:center;background:#e2e8f0;font-size:20px;">👤</div>`;
-        const subTag = item.isMutual
-          ? `<span class="badge-ok" style="margin:4px 0 0;">💞 ${t.matchText}</span>`
-          : (canSeeClear
-            ? `<span class="badge-ok" style="margin:4px 0 0;">${t.paidSubTag}</span>`
-            : `<small style="color:var(--muted); display:block;">${t.freeSubTag}</small>`);
-
-        const profileBtnHtml = canSeeClear
-          ? `<button type="button" class="sm-btn btn-secondary" onclick="openLikerProfileWithPlanCheck('${escapeAttr(item.id)}', '${escapeAttr(item.name)}', '${escapeAttr(item.photo)}', 'likes')">${t.profileBtnLabel}</button>`
-          : `<button type="button" class="sm-btn locked-btn" onclick="openLikerProfileWithPlanCheck('${escapeAttr(item.id)}', '${escapeAttr(item.name)}', '${escapeAttr(item.photo)}', 'likes')">${t.lockedProfileBtnLabel}</button>`;
+      box.innerHTML = incomingLikes.map((item) => {
+        const av = item.photo || "";
+        const avatarHtml = av
+          ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(item.name)}" class="like-person-avatar ${canSeeClearly ? "clickable" : "blurred"}" ${canSeeClearly ? `onclick="openLightbox(['${escapeAttr(av)}'], 0)"` : ""} onerror="onImgFallback(this, '❤️')" />`
+          : `<div class="like-person-avatar" style="display:flex;align-items:center;justify-content:center;font-size:20px;">❤️</div>`;
 
         return `
           <div class="like-card-row">
             <div class="like-card-left">
               ${avatarHtml}
-              <div style="min-width:0;">
+              <div style="flex:1; min-width:0;">
                 <div><strong>${escapeAttr(item.name)}</strong></div>
-                ${subTag}
+                <small style="color:var(--muted);">${canSeeClearly ? t.paidSubTag : t.freeSubTag} · ${escapeAttr(item.time)}</small>
                 <div class="mini-action-row">
-                  ${profileBtnHtml}
-                  <button type="button" class="sm-btn btn-primary" onclick="openChatByPartnerId('${escapeAttr(item.id)}')">${t.chatBtnLabel}</button>
+                  <button type="button" class="sm-btn ${canSeeClearly ? "btn-secondary" : "locked-btn"}" onclick="openLikerProfileWithPlanCheck('${escapeAttr(item.id)}', '${escapeAttr(item.name)}', '${escapeAttr(av)}', 'likes')">${canSeeClearly ? t.profileBtnLabel : t.lockedProfileBtnLabel}</button>
+                  <button type="button" class="sm-btn btn-primary" onclick="acceptIncomingLike('${escapeAttr(item.id)}')">${t.chatBtnLabel}</button>
                 </div>
               </div>
             </div>
-            <small style="color:var(--muted);">${escapeAttr(item.time || "")}</small>
           </div>
         `;
       }).join("");
     }
 
+    async function acceptIncomingLike(likerId) {
+      const item = incomingLikes.find((x) => String(x.id) === String(likerId));
+      if (!item) return;
+      incomingLikes = incomingLikes.filter((x) => String(x.id) !== String(likerId));
+      const profile = findFullUserProfile(item.id, item.name, item.photo);
+      if (profile) {
+        await ensureMatchRecordInDb(profile.id, true);
+        registerMutualSympathyInChat(profile, true);
+        await openChatByPartnerId(profile.id);
+      }
+    }
+
     function ensureDialogExists(partner) {
       if (!partner || !partner.id) return;
-      const t = I18N[currentLang];
-      const exists = dialogs.some((d) => String(d.id) === String(partner.id));
-      if (!exists) {
+      const pid = String(partner.id);
+      if (!dialogs.some((d) => String(d.id) === pid)) {
+        const isMut = mutualMatchesList.some((m) => String(m.id) === pid) || Boolean(partner.mutualMatch);
         dialogs.unshift({
           ...partner,
+          mutualMatch: isMut,
           starred: false,
-          lastMessage: partner.mutualMatch ? t.mutualNewChatPlaceholder : "..."
+          lastMessage: isMut ? I18N[currentLang].mutualNewChatPlaceholder : "..."
         });
       }
     }
@@ -4719,15 +4690,15 @@
     function toggleChatSort() {
       sortStarredFirst = !sortStarredFirst;
       document.getElementById("btn-sort-chats").classList.toggle("active", sortStarredFirst);
-      renderChat();
+      renderChatList();
     }
 
-    function toggleDialogStar(event, partnerId) {
+    function toggleStarDialog(id, event) {
       event.stopPropagation();
-      const dlg = dialogs.find((d) => String(d.id) === String(partnerId));
-      if (dlg) {
-        dlg.starred = !dlg.starred;
-        renderChat();
+      const d = dialogs.find((x) => String(x.id) === String(id));
+      if (d) {
+        d.starred = !d.starred;
+        renderChatList();
       }
     }
 
@@ -4735,33 +4706,149 @@
       const bannerBox = document.getElementById("mutual-match-chat-banner");
       if (!bannerBox) return;
       const t = I18N[currentLang];
-      const pendingMutual = mutualMatchesList.find((m) => m.hasUnreadMatchAlert && !m.chatStarted);
-
-      if (!pendingMutual) {
+      const pendingMutuals = mutualMatchesList.filter((m) => m.hasUnreadMatchAlert && !m.chatStarted);
+      if (!pendingMutuals.length) {
         bannerBox.innerHTML = "";
         return;
       }
 
-      const av = pendingMutual.photos?.[0] || "";
-      const avHtml = av
-        ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(pendingMutual.first_name)}" class="mutual-banner-avatar" />`
-        : `<div class="mutual-banner-avatar" style="display:flex;align-items:center;justify-content:center;font-size:20px;">💞</div>`;
-
-      bannerBox.innerHTML = `
-        <div class="mutual-chat-banner-card">
-          <div class="mutual-banner-top">
-            ${avHtml}
-            <div style="flex:1; min-width:0;">
-              <div class="mutual-banner-title">${t.mutualBannerTitle(`${pendingMutual.first_name}, ${pendingMutual.age}`)}</div>
-              <div class="mutual-banner-sub">${t.mutualBannerSub}</div>
+      bannerBox.innerHTML = pendingMutuals.map((m) => {
+        const av = m.photos?.[0] || "";
+        const avatarHtml = av
+          ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(m.first_name)}" class="mutual-banner-avatar" onerror="onImgFallback(this, '💞')" />`
+          : `<div class="mutual-banner-avatar" style="display:flex;align-items:center;justify-content:center;font-size:20px;">💞</div>`;
+        return `
+          <div class="mutual-chat-banner-card">
+            <div class="mutual-banner-top">
+              ${avatarHtml}
+              <div style="flex:1; min-width:0;">
+                <div class="mutual-banner-title">${t.mutualBannerTitle(`${escapeAttr(m.first_name)}, ${Number(m.age) || 18}`)}</div>
+                <div class="mutual-banner-sub">${t.mutualBannerSub}</div>
+              </div>
+            </div>
+            <div class="mutual-banner-actions">
+              <button type="button" class="mutual-act-btn mutual-act-open" onclick="startChatFromMutualSympathy('${escapeAttr(m.id)}', false)">${t.mutualStartChatBtn}</button>
+              <button type="button" class="mutual-act-btn mutual-act-hi" onclick="startChatFromMutualSympathy('${escapeAttr(m.id)}', true)">${t.mutualSendHiBtn}</button>
             </div>
           </div>
-          <div class="mutual-banner-actions">
-            <button type="button" class="mutual-act-btn mutual-act-open" onclick="startChatFromMutualSympathy('${escapeAttr(pendingMutual.id)}', false)">${t.mutualStartChatBtn}</button>
-            <button type="button" class="mutual-act-btn mutual-act-hi" onclick="startChatFromMutualSympathy('${escapeAttr(pendingMutual.id)}', true)">${t.mutualSendHiBtn}</button>
+        `;
+      }).join("");
+    }
+
+    function renderChatList() {
+      const t = I18N[currentLang];
+      const strip = document.getElementById("likes-sympathies-strip");
+      const canSeeClearly = Boolean(myUser?.is_premium);
+      const likesCount = incomingLikes.length;
+      const mutualCount = mutualMatchesList.length;
+      const totalBubbleCount = likesCount + mutualCount;
+
+      const firstItem = mutualMatchesList[0] || incomingLikes[0] || null;
+      const firstPhoto = firstItem ? (firstItem.photo || firstItem.photos?.[0] || "") : "";
+      const isMutualBubble = Boolean(mutualMatchesList[0]);
+
+      const bubblePhotoHtml = firstPhoto
+        ? `<img src="${escapeAttr(firstPhoto)}" alt="Likes" class="${canSeeClearly || isMutualBubble ? "" : "blurred"}" onerror="onImgFallback(this, '❤️')" />`
+        : `<span style="font-size:22px;">❤️</span>`;
+
+      strip.innerHTML = `
+        <div class="like-bubble-wrap" onclick="switchTab('likes')">
+          <div class="like-bubble ${mutualCount > 0 ? "mutual-ring" : (totalBubbleCount === 0 ? "empty" : "")}">
+            ${bubblePhotoHtml}
+            ${totalBubbleCount > 0 ? `<span class="like-count-pill">❤️ ${totalBubbleCount}</span>` : ""}
+            ${totalBubbleCount > 0 ? `<span class="red-corner-dot"></span>` : ""}
           </div>
+          <span class="like-bubble-label">${t.likesBubbleLabel}</span>
         </div>
+        ${mutualMatchesList.map((m) => {
+          const av = m.photos?.[0] || "";
+          const hasAlert = Boolean(m.hasUnreadMatchAlert && !m.chatStarted);
+          const mPhotoHtml = av
+            ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(m.first_name)}" onerror="onImgFallback(this, '💞')" />`
+            : `<span style="font-size:22px;">💞</span>`;
+          return `
+            <div class="like-bubble-wrap" onclick="startChatFromMutualSympathy('${escapeAttr(m.id)}', false)">
+              <div class="like-bubble mutual-ring">
+                ${mPhotoHtml}
+                ${hasAlert ? `<span class="red-corner-dot"></span>` : ""}
+              </div>
+              <span class="like-bubble-label">💞 ${escapeAttr(m.first_name)}</span>
+            </div>
+          `;
+        }).join("")}
       `;
+
+      renderMutualMatchBanner();
+
+      const teaserBox = document.getElementById("teaser-row-avatar-box");
+      const teaserBadge = document.getElementById("teaser-row-count");
+      teaserBadge.textContent = `❤️ ${totalBubbleCount}`;
+      if (firstPhoto) {
+        teaserBox.innerHTML = `
+          <img src="${escapeAttr(firstPhoto)}" alt="Likes teaser" onerror="onImgFallback(this, '❤️')" />
+          <span class="teaser-count-badge" id="teaser-row-count">❤️ ${totalBubbleCount}</span>
+        `;
+      } else {
+        teaserBox.innerHTML = `
+          <span id="teaser-row-placeholder">❤️</span>
+          <span class="teaser-count-badge" id="teaser-row-count">❤️ ${totalBubbleCount}</span>
+        `;
+      }
+
+      const listEl = document.getElementById("dialogs-list");
+      const orderedDialogs = sortStarredFirst
+        ? [...dialogs].sort((a, b) => Number(Boolean(b.starred)) - Number(Boolean(a.starred)))
+        : dialogs;
+
+      listEl.innerHTML = orderedDialogs.map((d) => {
+        const av = d.photos?.[0] || "";
+        const unreadNum = Number(unreadChatByPartner[d.id]) || 0;
+        const isTyping = typingPartnerIds.has(String(d.id));
+        const avatarHtml = av
+          ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(d.first_name)}" onerror="onImgFallback(this, '👤')" />`
+          : `<span>👤</span>`;
+        return `
+          <div class="msg-list-row ${unreadNum > 0 ? "has-unread" : ""}" onclick="openDialog('${escapeAttr(d.id)}')">
+            <div class="msg-avatar-box">
+              ${avatarHtml}
+              ${d.online ? `<span class="online-dot"></span>` : ""}
+            </div>
+            <div class="msg-text-col">
+              <div class="msg-name-line">
+                <span>${escapeAttr(d.first_name)}, ${Number(d.age) || 18} ${d.mutualMatch ? "💞" : ""}</span>
+                ${unreadNum > 0 ? `<span class="msg-unread-badge">${unreadNum}</span>` : ""}
+              </div>
+              <div class="msg-preview-line ${isTyping ? "typing" : (unreadNum > 0 ? "unread-bold" : "")}">${isTyping ? t.typingStatus : escapeAttr(d.lastMessage || "...")}</div>
+            </div>
+            <button type="button" class="star-btn" onclick="toggleStarDialog('${escapeAttr(d.id)}', event)">${d.starred ? "★" : "☆"}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function openDialog(id) {
+      if (!guardRegisteredOrExplain()) return;
+      const t = I18N[currentLang];
+      const found = dialogs.find((x) => String(x.id) === String(id)) || findFullUserProfile(id);
+      if (!found) return;
+      if (!canSendMessageToProfile(found)) {
+        alert(t.closedChatAlert);
+        return;
+      }
+      markMutualSympathyViewed(found.id);
+      activeChatPartner = found;
+      unreadChatByPartner[found.id] = 0;
+      updateUnreadBadges();
+      await loadMessagesForPartner(found.id);
+      threadOpen = true;
+      renderChat();
+    }
+
+    function closeChatThread() {
+      threadOpen = false;
+      openMsgContextId = null;
+      cancelEditMessage();
+      renderChat();
     }
 
     function renderChat() {
@@ -4772,218 +4859,79 @@
       if (!canViewOtherProfiles()) {
         listPanel.style.display = "block";
         threadPanel.style.display = "none";
-        document.getElementById("mutual-match-chat-banner").innerHTML = "";
-        document.getElementById("dialogs-list").innerHTML = `
-          <div class="reg-gate-box" style="margin-top:10px;">
+        syncDockComposer();
+        listPanel.innerHTML = `
+          <div class="reg-gate-box">
             <h3 style="margin-top:0;">${t.regRequiredTitle}</h3>
             <p>${t.regRequiredDesc}</p>
             <button type="button" class="btn btn-primary" onclick="openRegister()">${t.regRequiredBtn}</button>
           </div>
         `;
-        syncDockComposer();
         return;
       }
 
-      if (threadOpen && activeChatPartner) {
-        listPanel.style.display = "none";
-        threadPanel.style.display = "block";
-        document.getElementById("chat-partner-label").textContent = `${activeChatPartner.first_name}, ${activeChatPartner.age}`;
-
-        const avWrap = document.getElementById("thread-partner-avatar-wrap");
-        const pPhoto = activeChatPartner.photos?.[0] || "";
-        if (pPhoto) {
-          avWrap.innerHTML = `<img src="${escapeAttr(pPhoto)}" alt="${escapeAttr(activeChatPartner.first_name)}" onclick="openLightbox(['${escapeAttr(pPhoto)}'], 0)" /><span class="online-dot" id="thread-partner-online" style="display:${activeChatPartner.online ? "block" : "none"}"></span>`;
-        } else {
-          avWrap.innerHTML = `<span>👤</span><span class="online-dot" id="thread-partner-online" style="display:${activeChatPartner.online ? "block" : "none"}"></span>`;
-        }
-
-        const isTypingNow = typingPartnerIds.has(String(activeChatPartner.id));
-        const rem = getRemaining24hCounts();
-        const modeText = isAcceptedMatch(activeChatPartner)
-          ? t.matchedChatMode
-          : t.coldChatMode(rem.coldDmProfilesLeft, pricingConfig.coldDm24hLimit);
-        const presencePart = activeChatPartner.online
-          ? `● ${t.onlineStatus}`
-          : (activeChatPartner.lastSeen ? `${t.offlinePrefix} ${escapeAttr(activeChatPartner.lastSeen)}` : "");
-
-        document.getElementById("thread-partner-status").innerHTML = isTypingNow
-          ? `<span class="typing-live-pill">✍️ ${t.typingStatus}</span>`
-          : `${presencePart ? presencePart + " · " : ""}${modeText}`;
-
-        renderChatMessagesStream();
+      if (!threadOpen || !activeChatPartner) {
+        listPanel.style.display = "block";
+        threadPanel.style.display = "none";
         syncDockComposer();
+        renderChatList();
         return;
       }
 
-      listPanel.style.display = "block";
-      threadPanel.style.display = "none";
+      listPanel.style.display = "none";
+      threadPanel.style.display = "block";
       syncDockComposer();
 
-      const canSeeClear = Boolean(myUser?.is_premium);
-      const strip = document.getElementById("likes-sympathies-strip");
-      const totalLikesCount = incomingLikes.length + mutualMatchesList.length;
+      const partner = findFullUserProfile(activeChatPartner.id) || activeChatPartner;
+      activeChatPartner = partner;
 
-      const stripItems = [
-        ...mutualMatchesList.map((m) => ({
-          id: m.id,
-          name: m.first_name,
-          fullName: `${m.first_name}, ${m.age}`,
-          photo: m.photos?.[0] || "",
-          isMutual: true,
-          hasDot: Boolean(m.hasUnreadMatchAlert && !m.chatStarted),
-          isBlurred: false
-        })),
-        ...incomingLikes.map((l) => ({
-          id: l.id,
-          name: l.name.split(",")[0],
-          fullName: l.name,
-          photo: l.photo || "",
-          isMutual: false,
-          hasDot: true,
-          isBlurred: !canSeeClear
-        }))
-      ];
-
-      let stripHtml = `
-        <div class="like-bubble-wrap" onclick="switchTab('likes')">
-          <div class="like-bubble ${totalLikesCount > 0 ? "mutual-ring" : "empty"}">
-            ${stripItems[0]?.photo ? `<img src="${escapeAttr(stripItems[0].photo)}" class="${stripItems[0].isBlurred ? "blurred" : ""}" alt="Likes" />` : ""}
-            <span class="like-count-pill">❤️ ${totalLikesCount}</span>
-          </div>
-          <span class="like-bubble-label">${t.likesBubbleLabel}</span>
-        </div>
-      `;
-
-      stripItems.forEach((it) => {
-        stripHtml += `
-          <div class="like-bubble-wrap" onclick="${it.isMutual ? `startChatFromMutualSympathy('${escapeAttr(it.id)}', false)` : `openLikerProfileWithPlanCheck('${escapeAttr(it.id)}', '${escapeAttr(it.fullName)}', '${escapeAttr(it.photo)}', 'chat')`}">
-            <div class="like-bubble ${it.isMutual ? "mutual-ring" : ""}">
-              ${it.photo
-                ? `<img src="${escapeAttr(it.photo)}" class="${it.isBlurred ? "blurred" : ""}" alt="${escapeAttr(it.name)}" />`
-                : `<span style="font-size:22px;">${it.isMutual ? "💞" : "👤"}</span>`}
-              ${it.hasDot ? `<span class="red-corner-dot"></span>` : ""}
-            </div>
-            <span class="like-bubble-label">${it.isMutual ? "💞 " : ""}${escapeAttr(it.name)}</span>
-          </div>
+      const av = partner.photos?.[0] || "";
+      const avatarWrap = document.getElementById("thread-partner-avatar-wrap");
+      const onlineHtml = partner.online ? `<span class="online-dot" id="thread-partner-online"></span>` : "";
+      if (av) {
+        avatarWrap.innerHTML = `
+          <img id="thread-partner-avatar" src="${escapeAttr(av)}" alt="${escapeAttr(partner.first_name)}" onclick="event.stopPropagation(); openLightbox(['${escapeAttr(av)}'], 0)" onerror="onImgFallback(this, '👤')" />
+          ${onlineHtml}
         `;
-      });
-
-      for (let i = stripItems.length; i < 3; i++) {
-        stripHtml += `
-          <div class="like-bubble-wrap" onclick="switchTab('likes')">
-            <div class="like-bubble empty"></div>
-            <span class="like-bubble-label"></span>
-          </div>
+      } else {
+        avatarWrap.innerHTML = `
+          <span id="thread-partner-placeholder">👤</span>
+          ${onlineHtml}
         `;
       }
-      strip.innerHTML = stripHtml;
 
-      renderMutualMatchBanner();
+      document.getElementById("chat-partner-label").textContent = `${partner.first_name}, ${Number(partner.age) || 18}`;
+      const isPartnerTyping = typingPartnerIds.has(String(partner.id));
+      const rem = getRemaining24hCounts();
+      const modeLabel = isAcceptedMatch(partner)
+        ? t.matchedChatMode
+        : t.coldChatMode(rem.coldDmProfilesLeft, pricingConfig.coldDm24hLimit);
+      const presenceLabel = isPartnerTyping
+        ? `<span class="typing-live-pill">✍️ ${t.typingStatus}</span>`
+        : (partner.online
+          ? `● ${t.onlineStatus}`
+          : (partner.lastSeen ? `${t.offlinePrefix} ${escapeAttr(partner.lastSeen)}` : t.offlineStatus));
 
-      const teaserAvBox = document.getElementById("teaser-row-avatar-box");
-      const teaserPhoto = stripItems[0]?.photo || "";
-      teaserAvBox.innerHTML = `
-        ${teaserPhoto ? `<img src="${escapeAttr(teaserPhoto)}" alt="Likes teaser" />` : `<span>❤️</span>`}
-        <span class="teaser-count-badge" id="teaser-row-count">❤️ ${totalLikesCount}</span>
-      `;
+      document.getElementById("thread-partner-status").innerHTML = `${presenceLabel} · ${escapeAttr(modeLabel)}`;
 
-      const orderedDialogs = sortStarredFirst
-        ? [...dialogs].sort((a, b) => Number(Boolean(b.starred)) - Number(Boolean(a.starred)))
-        : [...dialogs];
-
-      const dlgBox = document.getElementById("dialogs-list");
-      if (!orderedDialogs.length) {
-        dlgBox.innerHTML = `<p style="padding:10px 4px; color:var(--muted);">${t.noLikes}</p>`;
-        return;
-      }
-
-      dlgBox.innerHTML = orderedDialogs.map((d) => {
-        const lastMine = [...chatLog].reverse().find((m) => String(m.partnerId) === String(d.id) && m.sender === "mine");
-        const lastTheirs = [...chatLog].reverse().find((m) => String(m.partnerId) === String(d.id) && m.sender === "theirs");
-        const preview = lastMine ? `${lastMine.previewText || lastMine.text}` : (lastTheirs ? (lastTheirs.previewText || lastTheirs.text) : (d.lastMessage || "..."));
-        const unreadCnt = Number(unreadChatByPartner[d.id] || 0);
-        const isPartnerTyping = typingPartnerIds.has(String(d.id));
-        const avPhoto = d.photos?.[0] || "";
-        const mutualPrefix = d.mutualMatch ? "💞 " : "";
-
-        return `
-          <div class="msg-list-row ${unreadCnt > 0 ? "has-unread" : ""}" onclick="openChatByPartnerId('${escapeAttr(d.id)}')">
-            <div class="msg-avatar-box">
-              ${avPhoto ? `<img src="${escapeAttr(avPhoto)}" alt="${escapeAttr(d.first_name)}" />` : `<span>${d.mutualMatch ? "💞" : "👤"}</span>`}
-              ${d.online ? `<span class="online-dot"></span>` : ""}
-            </div>
-            <div class="msg-text-col">
-              <div class="msg-name-line">
-                <span>${mutualPrefix}${escapeAttr(d.first_name)}, ${Number(d.age) || 18}</span>
-                ${unreadCnt > 0 ? `<span class="msg-unread-badge">${unreadCnt}</span>` : ""}
-              </div>
-              <div class="msg-preview-line ${isPartnerTyping ? "typing" : (unreadCnt > 0 ? "unread-bold" : "")}">${isPartnerTyping ? `✍️ ${t.typingStatus}` : escapeAttr(preview)}</div>
-            </div>
-            <button type="button" class="star-btn" onclick="toggleDialogStar(event, '${escapeAttr(d.id)}')">${d.starred ? "★" : "☆"}</button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderChatMessagesStream() {
-      const t = I18N[currentLang];
-      const msgBox = document.getElementById("chat-messages");
-      if (!activeChatPartner) return;
-      const list = chatLog.filter((m) => String(m.partnerId) === String(activeChatPartner.id));
-
-      if (!list.length) {
-        msgBox.innerHTML = `<div class="badoo-empty-hint">${t.emptyThreadHint}</div>`;
-        return;
-      }
-
-      msgBox.innerHTML = list.map((m) => {
-        let bodyHtml = escapeAttr(m.text || "");
-        if (m.type === "image" && m.mediaUrl) {
-          bodyHtml = `<img src="${escapeAttr(m.mediaUrl)}" alt="Photo" onclick="openFullMedia('image', '${escapeAttr(m.mediaUrl)}')" />`;
-        } else if (m.type === "video" && m.mediaUrl) {
-          const locked = !canUseVideoFeatures();
-          bodyHtml = `<button type="button" class="chat-video-thumb-btn" onclick="openFullMedia('video', '${escapeAttr(m.mediaUrl)}')">${locked ? "🔒 Video (Premium)" : t.openFullVideo}</button>`;
-        } else if (m.type === "audio" && m.mediaUrl) {
-          bodyHtml = `<div class="voice-player-box"><audio src="${escapeAttr(m.mediaUrl)}" controls preload="metadata"></audio></div>`;
-        }
-
-        const editedLabel = m.edited ? ` <span>${t.editedTag}</span>` : "";
-        const readTick = m.sender === "mine"
-          ? (m.readByPartner ? `<span class="tick-read-blue">✓✓</span>` : `<span class="tick-single">✓</span>`)
-          : "";
-
-        const menuOpen = m.sender === "mine" && String(openMsgContextId) === String(m.id);
-        const contextMenuHtml = m.sender === "mine" ? `
-          <div class="msg-context-menu ${menuOpen ? "open" : ""}" onclick="event.stopPropagation()">
-            ${m.type === "text" ? `<button type="button" class="msg-ctx-btn" onclick="startEditMessage('${escapeAttr(m.id)}')">${t.editMsgBtn}</button>` : ""}
-            <button type="button" class="msg-ctx-btn del" onclick="deleteChatMessage('${escapeAttr(m.id)}')">${t.deleteMsgBtn}</button>
-          </div>
-        ` : "";
-
-        return `
-          <div class="badoo-msg-row ${m.sender}">
-            <div class="badoo-bubble" onclick="${m.sender === "mine" ? `toggleMessageMenu('${escapeAttr(m.id)}')` : ""}">${bodyHtml}</div>
-            <div class="badoo-msg-meta"><span>${escapeAttr(m.time)}</span>${editedLabel}${readTick}</div>
-            ${contextMenuHtml}
-          </div>
-        `;
-      }).join("");
-      msgBox.scrollTop = msgBox.scrollHeight;
-    }
-
-    function toggleMessageMenu(msgId) {
-      openMsgContextId = String(openMsgContextId) === String(msgId) ? null : msgId;
       renderChatMessagesStream();
     }
 
-    function startEditMessage(msgId) {
-      const msg = chatLog.find((m) => String(m.id) === String(msgId) && m.sender === "mine");
-      if (!msg || msg.type !== "text") return;
+    function toggleMsgContextMenu(msgId, event) {
+      event.stopPropagation();
+      openMsgContextId = openMsgContextId === msgId ? null : msgId;
+      renderChatMessagesStream();
+    }
+
+    function startEditMessage(msgId, event) {
+      if (event) event.stopPropagation();
+      const msg = chatLog.find((m) => String(m.id) === String(msgId));
+      if (!msg || msg.sender !== "mine" || msg.type !== "text") return;
       editingMessageId = msg.id;
       openMsgContextId = null;
-      const inp = document.getElementById("chat-input");
-      inp.value = msg.text || "";
-      inp.focus();
+      const input = document.getElementById("chat-input");
+      input.value = msg.text || "";
+      input.focus();
       document.getElementById("edit-banner-bar").classList.add("show");
       renderChatMessagesStream();
     }
@@ -4993,33 +4941,74 @@
       document.getElementById("edit-banner-bar")?.classList.remove("show");
     }
 
-    async function deleteChatMessage(msgId) {
-      const idx = chatLog.findIndex((m) => String(m.id) === String(msgId) && m.sender === "mine");
-      if (idx === -1) return;
-      const target = chatLog[idx];
-      chatLog.splice(idx, 1);
+    async function deleteMessageById(msgId, event) {
+      if (event) event.stopPropagation();
       openMsgContextId = null;
       if (String(editingMessageId) === String(msgId)) cancelEditMessage();
-
-      const remainingForPartner = chatLog.filter((m) => String(m.partnerId) === String(target.partnerId));
-      const dlg = dialogs.find((d) => String(d.id) === String(target.partnerId));
-      if (dlg) {
-        const lastRem = remainingForPartner[remainingForPartner.length - 1];
-        dlg.lastMessage = lastRem ? (lastRem.previewText || lastRem.text) : "...";
-      }
-
-      if (isUuid(target.id)) {
-        try { await sb.from("messages").delete().eq("id", target.id); } catch (_) {}
+      chatLog = chatLog.filter((m) => String(m.id) !== String(msgId));
+      if (isUuid(msgId)) {
+        try { await sb.from("messages").delete().eq("id", msgId); } catch (_) {}
       }
       renderChatMessagesStream();
     }
 
-    function closeChatThread() {
-      threadOpen = false;
-      activeChatPartner = null;
-      cancelEditMessage();
-      syncDockComposer();
-      renderChat();
+    function renderChatMessagesStream() {
+      const t = I18N[currentLang];
+      const stream = document.getElementById("chat-messages");
+      const msgs = chatLog.filter((m) => String(m.partnerId) === String(activeChatPartner?.id));
+
+      if (!msgs.length) {
+        stream.innerHTML = `<div class="badoo-empty-hint">${t.emptyThreadHint}</div>`;
+        return;
+      }
+
+      stream.innerHTML = msgs.map((m) => {
+        let contentHtml = "";
+        if (m.type === "image" && m.mediaUrl) {
+          contentHtml = `<img src="${escapeAttr(m.mediaUrl)}" alt="photo" onclick="openFullMedia('image', '${escapeAttr(m.mediaUrl)}')" onerror="onImgFallback(this, '🖼️')" />`;
+        } else if (m.type === "video" && m.mediaUrl) {
+          const vLocked = !canUseVideoFeatures();
+          contentHtml = `<button type="button" class="chat-video-thumb-btn" onclick="openFullMedia('video', '${escapeAttr(m.mediaUrl)}')">${vLocked ? "🔒 Video (Premium)" : t.viewFullVideoBtn}</button>`;
+        } else if (m.type === "audio" && m.mediaUrl) {
+          contentHtml = `<div class="voice-player-box"><audio controls preload="metadata" src="${escapeAttr(m.mediaUrl)}"></audio></div>`;
+        } else {
+          contentHtml = escapeAttr(m.text || "");
+        }
+
+        const tickHtml = m.sender === "mine"
+          ? `<span class="${m.readByPartner ? "tick-read-blue" : "tick-single"}">${m.readByPartner ? "✓✓" : "✓"}</span>`
+          : "";
+
+        const editedHtml = m.edited ? `<span>${t.editedTag}</span>` : "";
+        const canEdit = m.sender === "mine" && m.type === "text";
+        const isMenuOpen = openMsgContextId === m.id;
+        const bubbleClickAttr = m.sender === "mine"
+          ? `onclick="toggleMsgContextMenu('${escapeAttr(m.id)}', event)"`
+          : "";
+
+        const ctxMenuHtml = m.sender === "mine" ? `
+          <div class="msg-context-menu ${isMenuOpen ? "open" : ""}" onclick="event.stopPropagation()">
+            ${canEdit ? `<button type="button" class="msg-ctx-btn" onclick="startEditMessage('${escapeAttr(m.id)}', event)">${t.editMsgBtn}</button>` : ""}
+            <button type="button" class="msg-ctx-btn del" onclick="deleteMessageById('${escapeAttr(m.id)}', event)">${t.deleteMsgBtn}</button>
+          </div>
+        ` : "";
+
+        return `
+          <div class="badoo-msg-row ${m.sender}">
+            <div class="badoo-bubble" ${bubbleClickAttr}>${contentHtml}</div>
+            <div class="badoo-msg-meta"><span>${escapeAttr(m.time)}</span>${editedHtml}${tickHtml}</div>
+            ${ctxMenuHtml}
+          </div>
+        `;
+      }).join("");
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function onChatInputKey(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendDemoMessage();
+      }
     }
 
     function toggleMediaDrawer() {
@@ -5030,23 +5019,119 @@
 
     function toggleEmojiBar() {
       const bar = document.getElementById("emoji-bar");
-      if (!bar.innerHTML) {
-        bar.innerHTML = EMOJIS.map((em) => `<button type="button" class="emoji-chip" onclick="insertEmoji('${em}')">${em}</button>`).join("");
-      }
+      bar.innerHTML = EMOJIS.map((em) => `<button type="button" class="emoji-chip" onclick="insertEmoji('${em}')">${em}</button>`).join("");
       bar.classList.toggle("open");
     }
 
     function insertEmoji(em) {
-      const inp = document.getElementById("chat-input");
-      inp.value += em;
-      inp.focus();
+      const input = document.getElementById("chat-input");
+      input.value = (input.value || "") + em;
+      input.focus();
+      onChatInputTyping();
+    }
+
+    async function persistMessageToDb({ msgType, contentText, mediaUrl }) {
+      if (!activeChatPartner?.id) return null;
+      const partnerId = activeChatPartner.id;
+
+      if (!isAcceptedMatch(activeChatPartner)) {
+        const allowedCold = consumeColdDmProfileQuota(partnerId, pricingConfig.coldDm24hLimit);
+        if (!allowedCold) {
+          alert(I18N[currentLang].coldDmLimitReached(pricingConfig.coldDm24hLimit));
+          return null;
+        }
+        renderLimitBar();
+        renderSubscriptionComparison();
+      }
+
+      if (!myUser?.id || !isUuid(myUser.id) || !isUuid(partnerId)) return null;
+      const ensured = await ensureMatchRecordInDb(partnerId, false);
+      try {
+        const { data, error } = await sb
+          .from("messages")
+          .insert({
+            match_id: ensured.matchId || null,
+            sender_id: myUser.id,
+            receiver_id: partnerId,
+            msg_type: msgType,
+            content: contentText || null,
+            media_url: mediaUrl || null,
+            is_read: false,
+            is_edited: false
+          })
+          .select()
+          .single();
+
+        if (!error && data) {
+          await sb.from("matches").update({
+            last_message_text: contentText || (msgType === "image" ? "📷 Rasm" : msgType === "video" ? "🎬 Video" : "🎙️ Ovoz"),
+            last_message_at: new Date().toISOString()
+          }).eq("id", data.match_id || ensured.matchId);
+          return data;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function sendDemoMessage() {
+      if (!guardRegisteredOrExplain()) return;
+      const t = I18N[currentLang];
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text || !activeChatPartner) return;
+
+      if (editingMessageId) {
+        const targetId = editingMessageId;
+        const idx = chatLog.findIndex((m) => String(m.id) === String(targetId));
+        if (idx !== -1) {
+          chatLog[idx].text = text;
+          chatLog[idx].previewText = text;
+          chatLog[idx].edited = true;
+        }
+        if (isUuid(targetId)) {
+          try { await sb.from("messages").update({ content: text, is_edited: true }).eq("id", targetId); } catch (_) {}
+        }
+        input.value = "";
+        cancelEditMessage();
+        renderChatMessagesStream();
+        return;
+      }
+
+      const savedRow = await persistMessageToDb({ msgType: "text", contentText: text, mediaUrl: null });
+      if (savedRow === null && !isAcceptedMatch(activeChatPartner) && getRemaining24hCounts().coldDmProfilesLeft === 0 && !get24hUsage().coldDmPartnerIds.includes(String(activeChatPartner.id))) {
+        return;
+      }
+
+      const msgId = savedRow?.id || ("m-" + Date.now());
+      if (!chatLog.some((m) => String(m.id) === String(msgId))) {
+        chatLog.push({
+          id: msgId,
+          matchId: savedRow?.match_id || null,
+          partnerId: activeChatPartner.id,
+          sender: "mine",
+          toName: activeChatPartner.first_name,
+          type: "text",
+          text,
+          previewText: text,
+          time: formatNowTime(),
+          readByPartner: false,
+          edited: false
+        });
+      }
+      const dlg = dialogs.find((d) => String(d.id) === String(activeChatPartner.id));
+      if (dlg) dlg.lastMessage = text;
+      input.value = "";
+      document.getElementById("chat-media-note").textContent = "";
+      renderChatMessagesStream();
     }
 
     function triggerChatPhoto() {
+      if (!guardRegisteredOrExplain()) return;
       document.getElementById("chat-photo-input").click();
     }
 
     function triggerChatVideo() {
+      if (!guardRegisteredOrExplain()) return;
       if (!canUseVideoFeatures()) {
         openPaymeModal("premium");
         return;
@@ -5054,153 +5139,96 @@
       document.getElementById("chat-video-input").click();
     }
 
-    async function persistMessageToDb({ msgType = "text", contentText = "", mediaUrl = null }) {
-      const senderId = myUser?.id;
-      const receiverId = activeChatPartner?.id;
-      if (!senderId || !receiverId || !isUuid(senderId) || !isUuid(receiverId)) return null;
-
-      const matchRecord = await ensureMatchRecordInDb(receiverId, Boolean(activeChatPartner?.mutualMatch));
-      const payload = {
-        match_id: matchRecord.matchId || null,
-        sender_id: senderId,
-        receiver_id: receiverId,
-        msg_type: msgType,
-        content: contentText || null,
-        media_url: mediaUrl || null,
-        is_read: false,
-        is_edited: false
-      };
-
-      try {
-        const { data, error } = await sb.from("messages").insert(payload).select().single();
-        if (!error && data) {
-          if (matchRecord.matchId) {
-            await sb.from("matches").update({
-              last_message_text: contentText || (msgType === "image" ? "🖼️ Rasm" : msgType === "video" ? "🎬 Video" : "🎙️ Ovoz"),
-              last_message_at: new Date().toISOString()
-            }).eq("id", matchRecord.matchId);
-          }
-          return data;
-        }
-      } catch (_) {}
-      return null;
-    }
-
     async function handleChatPhoto(event) {
-      const file = event.target.files?.[0];
-      event.target.value = "";
-      if (!file || !activeChatPartner) return;
-      if (!canSendMessageToProfile(activeChatPartner)) {
-        alert(I18N[currentLang].closedChatAlert);
-        return;
-      }
-      if (!isAcceptedMatch(activeChatPartner)) {
-        const ok = consumeColdDmProfileQuota(activeChatPartner.id, pricingConfig.coldDm24hLimit);
-        if (!ok) {
-          alert(I18N[currentLang].coldDmLimitReached(pricingConfig.coldDm24hLimit));
-          return;
-        }
-      }
-
       const t = I18N[currentLang];
-      const prepared = await convertImageFileToUploadBlob(file);
-      let mediaUrl = URL.createObjectURL(prepared.blob);
+      const file = event.target.files?.[0];
+      if (!file || !activeChatPartner) return;
+      const localBlobUrl = URL.createObjectURL(file);
+      let finalUrl = localBlobUrl;
       try {
-        const folder = String(myUser?.telegram_id || myUser?.id || "anon");
-        mediaUrl = await uploadFileToBucket(`chat-media/${folder}/${Date.now()}.${prepared.ext}`, prepared.blob, prepared.contentType);
+        const prepared = await convertImageFileToUploadBlob(file);
+        const folder = myUser?.id || getActiveTelegramId() || "anon";
+        finalUrl = await uploadFileToBucket(["media", "chat-media"], `chat_photos/${folder}/${Date.now()}.${prepared.ext}`, prepared.blob, prepared.contentType);
+        try { URL.revokeObjectURL(localBlobUrl); } catch (_) {}
       } catch (_) {}
 
-      const savedRow = await persistMessageToDb({ msgType: "image", contentText: t.photoSent, mediaUrl });
-      markMutualSympathyViewed(activeChatPartner.id);
-      chatLog.push({
-        id: savedRow?.id || ("m-" + Date.now()),
-        partnerId: activeChatPartner.id,
-        sender: "mine",
-        toName: activeChatPartner.first_name,
-        type: "image",
-        mediaUrl,
-        text: "",
-        previewText: t.photoSent,
-        time: formatNowTime(),
-        readByPartner: false,
-        edited: false
-      });
-      const dlg = dialogs.find((d) => String(d.id) === String(activeChatPartner.id));
-      if (dlg) dlg.lastMessage = t.photoSent;
-      renderChatMessagesStream();
-    }
-
-    function handleChatVideo(event) {
-      const file = event.target.files?.[0];
-      event.target.value = "";
-      if (!file || !activeChatPartner) return;
-      if (!canUseVideoFeatures()) {
-        openPaymeModal("premium");
-        return;
-      }
-      if (!canSendMessageToProfile(activeChatPartner)) {
-        alert(I18N[currentLang].closedChatAlert);
-        return;
-      }
-      const t = I18N[currentLang];
-      const tempVid = document.createElement("video");
-      tempVid.preload = "metadata";
-      tempVid.onloadedmetadata = async () => {
-        window.URL.revokeObjectURL(tempVid.src);
-        if (tempVid.duration > 10) {
-          document.getElementById("chat-media-note").textContent = t.chatVideoLimit;
-          return;
-        }
-        if (!isAcceptedMatch(activeChatPartner)) {
-          const ok = consumeColdDmProfileQuota(activeChatPartner.id, pricingConfig.coldDm24hLimit);
-          if (!ok) {
-            alert(t.coldDmLimitReached(pricingConfig.coldDm24hLimit));
-            return;
-          }
-        }
-        document.getElementById("chat-media-note").textContent = "";
-        let mediaUrl = URL.createObjectURL(file);
-        try {
-          const ext = (file.name.split(".").pop() || "mp4").toLowerCase();
-          const folder = String(myUser?.telegram_id || myUser?.id || "anon");
-          mediaUrl = await uploadFileToBucket(`chat-media/${folder}/${Date.now()}.${ext}`, file);
-        } catch (_) {}
-
-        const savedRow = await persistMessageToDb({ msgType: "video", contentText: t.videoSent, mediaUrl });
-        markMutualSympathyViewed(activeChatPartner.id);
+      const savedRow = await persistMessageToDb({ msgType: "image", contentText: t.photoSent, mediaUrl: finalUrl });
+      const msgId = savedRow?.id || ("m-" + Date.now());
+      if (!chatLog.some((m) => String(m.id) === String(msgId))) {
         chatLog.push({
-          id: savedRow?.id || ("m-" + Date.now()),
+          id: msgId,
           partnerId: activeChatPartner.id,
           sender: "mine",
           toName: activeChatPartner.first_name,
-          type: "video",
-          mediaUrl,
-          text: "",
-          previewText: t.videoSent,
+          type: "image",
+          mediaUrl: finalUrl,
+          previewText: t.photoSent,
           time: formatNowTime(),
-          readByPartner: false,
-          edited: false
+          readByPartner: false
         });
+      }
+      const dlg = dialogs.find((d) => String(d.id) === String(activeChatPartner.id));
+      if (dlg) dlg.lastMessage = t.photoSent;
+      event.target.value = "";
+      renderChatMessagesStream();
+    }
+
+    async function handleChatVideo(event) {
+      const t = I18N[currentLang];
+      const file = event.target.files?.[0];
+      if (!file || !activeChatPartner) return;
+
+      const checkVid = document.createElement("video");
+      checkVid.preload = "metadata";
+      checkVid.onloadedmetadata = async () => {
+        window.URL.revokeObjectURL(checkVid.src);
+        if (checkVid.duration > 10) {
+          alert(t.chatVideoLimit);
+          event.target.value = "";
+          return;
+        }
+        const localBlobUrl = URL.createObjectURL(file);
+        let finalUrl = localBlobUrl;
+        try {
+          const ext = (file.name.split(".").pop() || "mp4").toLowerCase();
+          const folder = myUser?.id || getActiveTelegramId() || "anon";
+          finalUrl = await uploadFileToBucket(["media", "chat-media"], `chat_videos/${folder}/${Date.now()}.${ext}`, file);
+          try { URL.revokeObjectURL(localBlobUrl); } catch (_) {}
+        } catch (_) {}
+
+        const savedRow = await persistMessageToDb({ msgType: "video", contentText: t.videoSent, mediaUrl: finalUrl });
+        const msgId = savedRow?.id || ("m-" + Date.now());
+        if (!chatLog.some((m) => String(m.id) === String(msgId))) {
+          chatLog.push({
+            id: msgId,
+            partnerId: activeChatPartner.id,
+            sender: "mine",
+            toName: activeChatPartner.first_name,
+            type: "video",
+            mediaUrl: finalUrl,
+            previewText: t.videoSent,
+            time: formatNowTime(),
+            readByPartner: false
+          });
+        }
         const dlg = dialogs.find((d) => String(d.id) === String(activeChatPartner.id));
         if (dlg) dlg.lastMessage = t.videoSent;
+        event.target.value = "";
         renderChatMessagesStream();
       };
-      tempVid.src = URL.createObjectURL(file);
+      checkVid.src = URL.createObjectURL(file);
     }
 
     async function toggleVoiceRecord() {
-      if (!activeChatPartner) return;
-      if (!canSendMessageToProfile(activeChatPartner)) {
-        alert(I18N[currentLang].closedChatAlert);
-        return;
-      }
+      if (!guardRegisteredOrExplain()) return;
       const t = I18N[currentLang];
       const btn = document.getElementById("btn-send-voice");
+      if (!activeChatPartner) return;
 
       if (mediaRecorder && mediaRecorder.state === "recording") {
         mediaRecorder.stop();
-        btn.classList.remove("recording");
         btn.textContent = t.sendVoice;
+        btn.classList.remove("recording");
         return;
       }
 
@@ -5214,211 +5242,112 @@
         mediaRecorder.onstop = async () => {
           stream.getTracks().forEach((tr) => tr.stop());
           const blob = new Blob(voiceChunks, { type: "audio/webm" });
-          if (!isAcceptedMatch(activeChatPartner)) {
-            const ok = consumeColdDmProfileQuota(activeChatPartner.id, pricingConfig.coldDm24hLimit);
-            if (!ok) {
-              alert(t.coldDmLimitReached(pricingConfig.coldDm24hLimit));
-              return;
-            }
-          }
-          let audioUrl = URL.createObjectURL(blob);
+          const localAudioUrl = URL.createObjectURL(blob);
+          let finalAudioUrl = localAudioUrl;
           try {
-            const folder = String(myUser?.telegram_id || myUser?.id || "anon");
-            audioUrl = await uploadFileToBucket(`chat-media/${folder}/${Date.now()}.webm`, blob, "audio/webm");
+            const folder = myUser?.id || getActiveTelegramId() || "anon";
+            finalAudioUrl = await uploadFileToBucket(["media", "chat-media"], `chat_voice/${folder}/${Date.now()}.webm`, blob, "audio/webm");
+            try { URL.revokeObjectURL(localAudioUrl); } catch (_) {}
           } catch (_) {}
 
-          const savedRow = await persistMessageToDb({ msgType: "audio", contentText: t.voiceSent, mediaUrl });
-          markMutualSympathyViewed(activeChatPartner.id);
-          chatLog.push({
-            id: savedRow?.id || ("m-" + Date.now()),
-            partnerId: activeChatPartner.id,
-            sender: "mine",
-            toName: activeChatPartner.first_name,
-            type: "audio",
-            mediaUrl,
-            text: "",
-            previewText: t.voiceSent,
-            time: formatNowTime(),
-            readByPartner: false,
-            edited: false
-          });
+          const savedRow = await persistMessageToDb({ msgType: "audio", contentText: t.voiceSent, mediaUrl: finalAudioUrl });
+          const msgId = savedRow?.id || ("m-" + Date.now());
+          if (!chatLog.some((m) => String(m.id) === String(msgId))) {
+            chatLog.push({
+              id: msgId,
+              partnerId: activeChatPartner.id,
+              sender: "mine",
+              toName: activeChatPartner.first_name,
+              type: "audio",
+              mediaUrl: finalAudioUrl,
+              previewText: t.voiceSent,
+              time: formatNowTime(),
+              readByPartner: false
+            });
+          }
           const dlg = dialogs.find((d) => String(d.id) === String(activeChatPartner.id));
           if (dlg) dlg.lastMessage = t.voiceSent;
           renderChatMessagesStream();
         };
         mediaRecorder.start();
-        btn.classList.add("recording");
         btn.textContent = t.stopVoice;
+        btn.classList.add("recording");
       } catch (err) {
-        document.getElementById("chat-media-note").textContent = t.voiceDenied + (err?.message || err);
+        alert(t.voiceDenied + (err?.message || err));
       }
     }
 
-    function onChatInputKey(e) {
-      if (e.key === "Enter") sendDemoMessage();
-    }
-
-    async function sendDemoMessage() {
-      const t = I18N[currentLang];
-      const inp = document.getElementById("chat-input");
-      const txt = inp.value.trim();
-      if (!txt || !activeChatPartner) return;
-
-      if (editingMessageId) {
-        const target = chatLog.find((m) => String(m.id) === String(editingMessageId) && m.sender === "mine");
-        if (target) {
-          target.text = txt;
-          target.previewText = txt;
-          target.edited = true;
-          if (isUuid(target.id)) {
-            try { await sb.from("messages").update({ content: txt, is_edited: true }).eq("id", target.id); } catch (_) {}
-          }
-          const dlg = dialogs.find((d) => String(d.id) === String(activeChatPartner.id));
-          if (dlg) dlg.lastMessage = txt;
-        }
-        inp.value = "";
-        cancelEditMessage();
-        renderChatMessagesStream();
-        return;
-      }
-
-      if (!canSendMessageToProfile(activeChatPartner)) {
-        alert(t.closedChatAlert);
-        return;
-      }
-
-      if (!isAcceptedMatch(activeChatPartner)) {
-        const ok = consumeColdDmProfileQuota(activeChatPartner.id, pricingConfig.coldDm24hLimit);
-        if (!ok) {
-          alert(t.coldDmLimitReached(pricingConfig.coldDm24hLimit));
-          return;
-        }
-      }
-
-      const savedRow = await persistMessageToDb({ msgType: "text", contentText: txt, mediaUrl: null });
-      markMutualSympathyViewed(activeChatPartner.id);
-      chatLog.push({
-        id: savedRow?.id || ("m-" + Date.now()),
-        partnerId: activeChatPartner.id,
-        sender: "mine",
-        toName: activeChatPartner.first_name,
-        type: "text",
-        text: txt,
-        previewText: txt,
-        time: formatNowTime(),
-        readByPartner: false,
-        edited: false
-      });
-      const dlg = dialogs.find((d) => String(d.id) === String(activeChatPartner.id));
-      if (dlg) dlg.lastMessage = txt;
-      inp.value = "";
-      document.getElementById("chat-media-note").textContent = "";
-      renderChatMessagesStream();
-    }
-
-    async function deleteMyProfileAccount() {
+    async function deleteMyProfile() {
       const t = I18N[currentLang];
       if (!confirm(t.confirmDeleteProfile)) return;
 
-      const userId = myUser?.id;
-      const tgId = myUser?.telegram_id || getActiveTelegramId();
+      const oldId = myUser?.id;
+      const oldTgId = myUser?.telegram_id || getActiveTelegramId();
 
-      try {
-        if (userId && isUuid(userId)) {
-          await sb.from("messages").delete().or(`sender_id.eq.${userId},receiver_id.eq.${userId}`);
-          await sb.from("matches").delete().or(`user_one_id.eq.${userId},user_two_id.eq.${userId}`);
-          await sb.from("profile_views").delete().or(`viewer_id.eq.${userId},viewed_id.eq.${userId}`);
-          await sb.from("profiles").delete().eq("id", userId);
-        } else if (tgId) {
-          await sb.from("profiles").delete().eq("telegram_id", tgId);
-        }
-      } catch (_) {}
+      if (oldId && isUuid(oldId)) {
+        try { await sb.from("profiles").delete().eq("id", oldId); } catch (_) {}
+      } else if (oldTgId) {
+        try { await sb.from("profiles").delete().eq("telegram_id", oldTgId); } catch (_) {}
+      }
 
-      try {
-        localStorage.removeItem(getScopedStorageKey("flirt_saved_user"));
-        localStorage.removeItem(getScopedStorageKey("flirt_seen_profiles_v1"));
-      } catch (_) {}
-
-      if (userId) {
-        allDbProfiles = allDbProfiles.filter((p) => String(p.id) !== String(userId));
-        adminUsers = adminUsers.filter((u) => String(u.id) !== String(userId));
+      if (oldId) {
+        allDbProfiles = allDbProfiles.filter((u) => String(u.id) !== String(oldId));
+        adminUsers = adminUsers.filter((u) => String(u.id) !== String(oldId));
       }
 
       myUser = null;
-      dialogs = [];
-      mutualMatchesList = [];
-      incomingLikes = [];
-      likesLog = [];
-      chatLog = [];
-      profileViewers = [];
+      localStorage.removeItem(getScopedStorageKey("flirt_saved_user"));
       resetRegisterFormInputs();
-      updateUnreadBadges();
+      closeProfileSubView();
       renderMyProfile();
+      if (isCurrentUserAdmin()) renderAdminPanel();
       alert(t.profileDeletedOk);
     }
 
     function renderMyProfile() {
       const t = I18N[currentLang];
-      document.getElementById("btn-profile-back").textContent = t.backBtn;
       const card = document.getElementById("my-profile-card");
-      const u = myUser;
+      const u = myUser || loadMyUserLocal();
+      if (u && !myUser) myUser = u;
 
-      if (!u || !hasRegisteredProfile()) {
+      if (!u || (!u.first_name && !u.id)) {
         card.innerHTML = `
-          <div class="reg-gate-box" style="margin-bottom:0;">
-            <h3 style="margin-top:0;">${t.regRequiredTitle}</h3>
-            <p>${t.notRegisteredHint}</p>
-            <button type="button" class="btn btn-primary" onclick="openRegister()">${t.registerNowBtn}</button>
-          </div>
+          <h3>${t.profileTitle}</h3>
+          <p>${t.notRegisteredHint}</p>
+          <button type="button" class="btn btn-primary" onclick="openRegister()">${t.registerNowBtn}</button>
         `;
       } else {
-        const photos = (u.photos && u.photos.length) ? u.photos : [];
+        const photos = Array.isArray(u.photos) ? u.photos.filter(Boolean) : [];
+        const topThumbsHtml = photos.slice(0, 3).map((src, idx) => `
+          <img src="${escapeAttr(src)}" alt="Photo" class="profile-top-photo" onclick="openLightboxByUser('${escapeAttr(u.id || "")}', ${idx})" onerror="onImgFallback(this, '👤')" />
+        `).join("");
+
         const genderLabel = (t.genderOpts.find(([k]) => k === u.gender) || ["", u.gender || "-"])[1];
         const maritalLabel = (t.maritalOpts.find(([k]) => k === u.marital_status) || ["", u.marital_status || "-"])[1];
         const wasMarriedLabel = (t.wasMarriedOpts.find(([k]) => k === u.was_married) || ["", u.was_married || "-"])[1];
-        const statusBadge = u.is_blocked
-          ? `<span class="rejected-badge">${t.approvalBadgeBlocked}</span>`
-          : `<span class="badge-ok" style="margin:0;">${t.approvalBadgeApproved}</span>`;
 
-        const leftThumbsHtml = photos.slice(0, 3).map((src, idx) => `
-          <img src="${escapeAttr(src)}" alt="Photo ${idx + 1}" class="profile-top-photo" onclick="openLightbox(['${photos.map(escapeAttr).join("','")}'], ${idx})" />
-        `).join("");
-
-        let myVideoBlock = "";
-        if (u.profile_video_url) {
-          const vq = getNormalizedVideoQuota(u);
-          myVideoBlock = `
-            <div class="profile-kv">
-              <strong>${t.video}:</strong>
-              <video src="${escapeAttr(u.profile_video_url)}" controls playsinline class="profile-video-preview"></video>
-              <div class="video-quota-box">
-                <div><strong>${t.videoQuotaInfoPrem(vq.remaining, vq.max, formatDateShort(vq.resetAt))}</strong></div>
-                ${!vq.exhausted ? `
-                  <div class="mini-action-row">
-                    <button type="button" class="sm-btn btn-danger" onclick="deleteMyProfileVideo()">${t.deleteVideoBtn}</button>
-                  </div>
-                ` : ""}
-              </div>
+        const videoBlockHtml = u.profile_video_url ? `
+          <div class="profile-kv">
+            <strong>${t.video}:</strong>
+            <video src="${escapeAttr(u.profile_video_url)}" controls playsinline class="profile-video-preview"></video>
+            <div class="mini-action-row">
+              <button type="button" class="sm-btn btn-primary" onclick="openFullMedia('video', '${escapeAttr(u.profile_video_url)}')">${t.viewFullVideoBtn}</button>
             </div>
-          `;
-        }
+          </div>
+        ` : "";
 
         card.innerHTML = `
           <div class="profile-hero-top">
-            <div class="profile-left-photos">${leftThumbsHtml}</div>
-            <div style="display:flex; flex-direction:column; gap:6px;">
-              <button type="button" class="profile-edit-side-btn" onclick="openRegister()">${t.editProfile}</button>
-              <button type="button" class="sm-btn btn-danger" onclick="deleteMyProfileAccount()">${t.deleteProfileBtn}</button>
+            <div class="profile-left-photos">
+              ${topThumbsHtml}
             </div>
+            <button type="button" class="profile-edit-side-btn" onclick="openRegister()">${t.editProfile}</button>
           </div>
-
-          <div class="profile-name-row" style="margin-bottom:8px;">
-            <h2 style="margin:0; font-size:22px; color:var(--text);">${escapeAttr(u.first_name)} ${escapeAttr(u.last_name || "")}, ${Number(u.age) || 18}</h2>
+          <div class="profile-name-row" style="margin-bottom:6px;">
+            <h3 style="margin:0;">${escapeAttr(u.first_name)} ${escapeAttr(u.last_name || "")}, ${Number(u.age) || 18}</h3>
             ${u.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
             ${u.is_closed ? `<span class="closed-pill">${t.closedBadge}</span>` : ""}
-            ${statusBadge}
           </div>
-
           <div class="profile-kv"><strong>${t.secLive}:</strong> ${escapeAttr(u.live_region || "-")}, ${escapeAttr(u.live_district || "-")}</div>
           <div class="profile-kv"><strong>${t.secBirth}:</strong> ${escapeAttr(u.birth_region || "-")}, ${escapeAttr(u.birth_district || "-")}</div>
           <div class="profile-kv"><strong>${t.gender}:</strong> ${escapeAttr(genderLabel)} | <strong>${t.marital}:</strong> ${escapeAttr(maritalLabel)}</div>
@@ -5428,7 +5357,10 @@
           <div class="profile-kv">${formatGoalBadges(u.goals, false)}</div>
           <div class="profile-kv"><strong>${t.interests}:</strong> ${escapeAttr(u.interests || "-")}</div>
           <div class="profile-kv"><strong>${t.bio}:</strong> ${escapeAttr(u.bio || "-")}</div>
-          ${myVideoBlock}
+          ${videoBlockHtml}
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-danger" onclick="deleteMyProfile()">${t.deleteProfileBtn}</button>
+          </div>
         `;
       }
 
@@ -5444,35 +5376,59 @@
     function openProfileSubView(kind) {
       const t = I18N[currentLang];
       document.getElementById("profile-main-box").style.display = "none";
-      document.getElementById("other-user-profile-card").style.display = "none";
       const subCard = document.getElementById("profile-subview-card");
-      subCard.style.display = "block";
       const titleEl = document.getElementById("profile-subview-title");
       const bodyEl = document.getElementById("profile-subview-body");
+      subCard.style.display = "block";
 
       if (kind === "viewers") {
         titleEl.textContent = t.menuViewers;
         bodyEl.innerHTML = profileViewers.length
-          ? profileViewers.map((v) => {
-            const av = v.photo ? `<img src="${escapeAttr(v.photo)}" alt="${escapeAttr(v.name)}" class="like-person-avatar clickable" onclick="openLightbox(['${escapeAttr(v.photo)}'], 0)" />` : "";
-            return `<div class="like-card-row"><div class="like-card-left">${av}<div><strong>${escapeAttr(v.name)}</strong><br><small style="color:var(--muted);">${escapeAttr(v.time)}</small></div></div><button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${escapeAttr(v.id)}', '${escapeAttr(v.name)}', '${escapeAttr(v.photo)}', 'profile')">${t.profileBtnLabel}</button></div>`;
-          }).join("")
+          ? profileViewers.map((v) => `
+            <div class="like-card-row">
+              <div class="like-card-left">
+                ${v.photo
+                  ? `<img src="${escapeAttr(v.photo)}" alt="${escapeAttr(v.name)}" class="like-person-avatar clickable" onclick="openLightbox(['${escapeAttr(v.photo)}'], 0)" onerror="onImgFallback(this, '👁️')" />`
+                  : `<div class="like-person-avatar" style="display:flex;align-items:center;justify-content:center;font-size:20px;">👁️</div>`}
+                <div>
+                  <div><strong>${escapeAttr(v.name)}</strong></div>
+                  <small style="color:var(--muted);">${escapeAttr(v.time)}</small>
+                </div>
+              </div>
+              <button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${escapeAttr(v.id)}', '${escapeAttr(v.name)}', '${escapeAttr(v.photo || "")}', 'profile')">${t.profileBtnLabel}</button>
+            </div>
+          `).join("")
           : `<p>${t.noViewers}</p>`;
       } else if (kind === "blocked") {
         titleEl.textContent = t.menuBlocked;
         bodyEl.innerHTML = blockedUsersList.length
-          ? blockedUsersList.map((b) => `<div class="like-card-row"><div><strong>${escapeAttr(b.name)}</strong></div><button type="button" class="sm-btn btn-secondary" onclick="unblockUser('${escapeAttr(b.id)}')">${t.unblockBtn}</button></div>`).join("")
+          ? blockedUsersList.map((b) => `
+            <div class="like-card-row">
+              <div><strong>${escapeAttr(b.first_name)}, ${Number(b.age) || 18}</strong><br><small>${escapeAttr(b.live_region || "")}</small></div>
+              <button type="button" class="sm-btn btn-secondary" onclick="unblockUser('${escapeAttr(b.id)}')">${t.unblockBtn}</button>
+            </div>
+          `).join("")
           : `<p>${t.noBlocked}</p>`;
       } else if (kind === "admin") {
         titleEl.textContent = t.menuAdmin;
-        bodyEl.innerHTML = `<div class="list-item"><strong>${t.adminContactTitle}</strong><br><br>Telegram: <strong>${escapeAttr(adminContactConfig.adminTelegram)}</strong><br>Telefon: <strong>${escapeAttr(adminContactConfig.adminPhone)}</strong></div>`;
+        bodyEl.innerHTML = `
+          <div class="list-item">
+            <strong>${t.adminContactTitle}</strong><br><br>
+            Telegram: <b>${escapeAttr(adminContactConfig.adminTelegram)}</b><br>
+            ${t.adminPhoneLbl}: <b>${escapeAttr(adminContactConfig.adminPhone)}</b>
+          </div>
+        `;
       } else if (kind === "feedback") {
         titleEl.textContent = t.menuFeedback;
         bodyEl.innerHTML = `
-          <textarea id="feedback-textarea" placeholder="${escapeAttr(t.feedbackPlaceholder)}"></textarea>
-          <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="sendFeedback()">${t.feedbackSendBtn}</button>
-          <div id="feedback-done" class="status-msg"></div>
-          <div style="margin-top:10px;">${feedbackList.map((f) => `<div class="list-item">${escapeAttr(f.text)} <small>(${escapeAttr(f.time)})</small></div>`).join("")}</div>
+          <div class="field">
+            <textarea id="feedback-input" placeholder="${t.feedbackPlaceholder}"></textarea>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="sendFeedbackItem()">${t.feedbackSendBtn}</button>
+          <div id="feedback-status" class="status-msg"></div>
+          <div style="margin-top:12px;">
+            ${feedbackList.map((f) => `<div class="list-item">${escapeAttr(f.text)}<br><small>${escapeAttr(f.time)}</small></div>`).join("")}
+          </div>
         `;
       }
     }
@@ -5485,136 +5441,100 @@
     function unblockUser(id) {
       blockedUsersList = blockedUsersList.filter((b) => String(b.id) !== String(id));
       openProfileSubView("blocked");
-      loadCandidates();
     }
 
-    function sendFeedback() {
+    function sendFeedbackItem() {
       const t = I18N[currentLang];
-      const ta = document.getElementById("feedback-textarea");
-      const txt = ta?.value.trim();
-      if (!txt) return;
-      feedbackList.unshift({ text: txt, time: formatNowTime() });
-      ta.value = "";
-      const done = document.getElementById("feedback-done");
-      done.textContent = t.feedbackSentMsg;
-      done.className = "status-msg status-ok";
+      const inp = document.getElementById("feedback-input");
+      const val = inp?.value.trim();
+      if (!val) return;
+      feedbackList.unshift({ text: val, time: formatNowTime() });
+      inp.value = "";
+      const st = document.getElementById("feedback-status");
+      st.textContent = t.feedbackSentMsg;
+      st.className = "status-msg status-ok";
     }
 
     function setAdminTab(tab) {
       adminTab = tab;
       ["users", "reports", "payments", "pricing", "contacts"].forEach((k) => {
-        document.getElementById("atab-" + k)?.classList.toggle("active", k === tab);
+        document.getElementById("atab-" + k).classList.toggle("active", k === tab);
       });
-      renderAdminPanel();
-    }
-
-    async function toggleAdminBlockUser(userId, nextBlocked) {
-      const target = adminUsers.find((u) => String(u.id) === String(userId));
-      if (target) {
-        target.is_blocked = Boolean(nextBlocked);
-        target.blocked = Boolean(nextBlocked);
-        target.is_approved = !nextBlocked;
-        target.approval_status = nextBlocked ? "blocked" : "approved";
+      if (tab === "users") {
+        adminUsers.forEach((u) => { if (u?.id) knownAdminUserIds.add(String(u.id)); });
+        updateUnreadBadges();
       }
-      if (nextBlocked) {
-        allDbProfiles = allDbProfiles.filter((p) => String(p.id) !== String(userId));
-      } else if (target && !allDbProfiles.some((p) => String(p.id) === String(userId))) {
-        allDbProfiles.unshift({ ...target });
-      }
-      if (isUuid(userId)) {
-        await updateProfileSafe(userId, { is_blocked: Boolean(nextBlocked) });
-      }
-      updateUnreadBadges();
-      renderAdminPanel();
-      if (currentTab === "home") loadCandidates();
-    }
-
-    async function deleteAdminUserProfile(userId) {
-      const t = I18N[currentLang];
-      if (!confirm(t.adminConfirmDeleteUser)) return;
-      adminUsers = adminUsers.filter((u) => String(u.id) !== String(userId));
-      allDbProfiles = allDbProfiles.filter((u) => String(u.id) !== String(userId));
-      dialogs = dialogs.filter((d) => String(d.id) !== String(userId));
-      mutualMatchesList = mutualMatchesList.filter((m) => String(m.id) !== String(userId));
-      incomingLikes = incomingLikes.filter((l) => String(l.id) !== String(userId));
-      if (isUuid(userId)) {
-        try {
-          await sb.from("messages").delete().or(`sender_id.eq.${userId},receiver_id.eq.${userId}`);
-          await sb.from("matches").delete().or(`user_one_id.eq.${userId},user_two_id.eq.${userId}`);
-          await sb.from("profile_views").delete().or(`viewer_id.eq.${userId},viewed_id.eq.${userId}`);
-          await sb.from("profiles").delete().eq("id", userId);
-        } catch (_) {}
-      }
-      updateUnreadBadges();
       renderAdminPanel();
     }
 
     async function saveAdminPricingConfig() {
       const t = I18N[currentLang];
-      const premVal = Number(document.getElementById("adm-prem-price")?.value);
-      const closedVal = Number(document.getElementById("adm-closed-price")?.value);
-      const likesVal = Number(document.getElementById("adm-free-likes")?.value);
-      const superVal = Number(document.getElementById("adm-free-super")?.value);
-      const coldDmVal = Number(document.getElementById("adm-cold-dm")?.value);
-      const videoVal = Number(document.getElementById("adm-video-limit")?.value);
+      const premPrice = Math.max(1000, Number(document.getElementById("adm-prem-price")?.value) || DEFAULT_PRICING_CONFIG.premiumPriceUzs);
+      const closedPrice = Math.max(1000, Number(document.getElementById("adm-closed-price")?.value) || DEFAULT_PRICING_CONFIG.closedPriceUzs);
+      const freeLikes = Math.max(1, Number(document.getElementById("adm-free-likes")?.value) || DEFAULT_PRICING_CONFIG.free24hLikes);
+      const freeSuper = Math.max(0, Number(document.getElementById("adm-free-super")?.value) ?? DEFAULT_PRICING_CONFIG.free24hSuperlikes);
+      const coldDmLimit = Math.max(0, Number(document.getElementById("adm-cold-dm")?.value) ?? DEFAULT_PRICING_CONFIG.coldDm24hLimit);
+      const videoLimit = Math.max(1, Number(document.getElementById("adm-video-limit")?.value) || DEFAULT_PRICING_CONFIG.premiumMonthlyVideoLimit);
 
       pricingConfig = {
-        premiumPriceUzs: Number.isFinite(premVal) && premVal >= 1000 ? Math.round(premVal) : DEFAULT_PRICING_CONFIG.premiumPriceUzs,
-        closedPriceUzs: Number.isFinite(closedVal) && closedVal >= 1000 ? Math.round(closedVal) : DEFAULT_PRICING_CONFIG.closedPriceUzs,
-        free24hLikes: Number.isFinite(likesVal) && likesVal >= 1 ? Math.round(likesVal) : DEFAULT_PRICING_CONFIG.free24hLikes,
-        free24hSuperlikes: Number.isFinite(superVal) && superVal >= 0 ? Math.round(superVal) : DEFAULT_PRICING_CONFIG.free24hSuperlikes,
-        coldDm24hLimit: Number.isFinite(coldDmVal) && coldDmVal >= 0 ? Math.round(coldDmVal) : DEFAULT_PRICING_CONFIG.coldDm24hLimit,
-        premiumMonthlyVideoLimit: Number.isFinite(videoVal) && videoVal >= 1 ? Math.round(videoVal) : DEFAULT_PRICING_CONFIG.premiumMonthlyVideoLimit
+        premiumPriceUzs: premPrice,
+        closedPriceUzs: closedPrice,
+        free24hLikes: freeLikes,
+        free24hSuperlikes: freeSuper,
+        coldDm24hLimit: coldDmLimit,
+        premiumMonthlyVideoLimit: videoLimit
       };
-
       localStorage.setItem("flirt_pricing_config_v1", JSON.stringify(pricingConfig));
       await persistAppSettingToDb("pricing_config", pricingConfig);
       applyLanguageTexts();
-
-      const msgEl = document.getElementById("adm-pricing-status");
-      if (msgEl) {
-        msgEl.textContent = t.adminPricingSavedMsg;
-        msgEl.className = "status-msg status-ok";
+      renderAdminPanel();
+      const st = document.getElementById("admin-pricing-status");
+      if (st) {
+        st.textContent = t.adminPricingSavedMsg;
+        st.className = "status-msg status-ok";
       }
     }
 
     async function resetAdminPricingConfig() {
+      const t = I18N[currentLang];
       pricingConfig = { ...DEFAULT_PRICING_CONFIG };
       localStorage.setItem("flirt_pricing_config_v1", JSON.stringify(pricingConfig));
       await persistAppSettingToDb("pricing_config", pricingConfig);
       applyLanguageTexts();
       renderAdminPanel();
+      const st = document.getElementById("admin-pricing-status");
+      if (st) {
+        st.textContent = t.adminPricingSavedMsg;
+        st.className = "status-msg status-ok";
+      }
     }
 
     async function saveAdminContactsConfig() {
       const t = I18N[currentLang];
-      const tgVal = String(document.getElementById("adm-tg-input")?.value || "").trim();
-      const phVal = String(document.getElementById("adm-phone-input")?.value || "").trim();
-
-      if (!tgVal || !phVal) {
-        const errEl = document.getElementById("adm-contacts-status");
-        if (errEl) {
-          errEl.textContent = t.adminContactsErrEmpty;
-          errEl.className = "status-msg status-err";
+      const tgVal = (document.getElementById("adm-tg-input")?.value || "").trim();
+      const phoneVal = (document.getElementById("adm-phone-input")?.value || "").trim();
+      const st = document.getElementById("admin-contacts-status");
+      if (!tgVal || !phoneVal) {
+        if (st) {
+          st.textContent = t.adminContactsErrEmpty;
+          st.className = "status-msg status-err";
         }
         return;
       }
-
       adminContactConfig = {
-        adminTelegram: tgVal.startsWith("@") ? tgVal : `@${tgVal}`,
-        adminPhone: phVal
+        adminTelegram: tgVal.startsWith("@") ? tgVal : "@" + tgVal,
+        adminPhone: phoneVal
       };
       localStorage.setItem("flirt_admin_contact_v1", JSON.stringify(adminContactConfig));
       await persistAppSettingToDb("admin_contact", adminContactConfig);
-
-      const okEl = document.getElementById("adm-contacts-status");
-      if (okEl) {
-        okEl.textContent = t.adminContactsSavedMsg;
-        okEl.className = "status-msg status-ok";
+      if (st) {
+        st.textContent = t.adminContactsSavedMsg;
+        st.className = "status-msg status-ok";
       }
     }
 
     async function resetAdminContactsConfig() {
+      const t = I18N[currentLang];
       adminContactConfig = {
         adminTelegram: DEFAULT_ADMIN_TELEGRAM,
         adminPhone: DEFAULT_ADMIN_PHONE
@@ -5622,162 +5542,186 @@
       localStorage.setItem("flirt_admin_contact_v1", JSON.stringify(adminContactConfig));
       await persistAppSettingToDb("admin_contact", adminContactConfig);
       renderAdminPanel();
+      const st = document.getElementById("admin-contacts-status");
+      if (st) {
+        st.textContent = t.adminContactsSavedMsg;
+        st.className = "status-msg status-ok";
+      }
+    }
+
+    async function toggleAdminBlockUser(userId, blockState) {
+      const target = adminUsers.find((u) => String(u.id) === String(userId));
+      if (!target) return;
+      target.blocked = Boolean(blockState);
+      target.is_blocked = Boolean(blockState);
+      target.is_approved = !Boolean(blockState);
+      target.approval_status = blockState ? "blocked" : "approved";
+
+      if (myUser && String(myUser.id) === String(userId)) {
+        myUser.is_blocked = Boolean(blockState);
+        saveMyUserLocal(myUser);
+      }
+      if (isUuid(userId)) {
+        await updateProfileSafe(userId, { is_blocked: Boolean(blockState) });
+      }
+      await fetchAllProfilesFromDb();
+      renderAdminPanel();
+    }
+
+    async function deleteAdminUserProfile(userId) {
+      const t = I18N[currentLang];
+      if (!confirm(t.adminConfirmDeleteUser)) return;
+      if (isUuid(userId)) {
+        try { await sb.from("profiles").delete().eq("id", userId); } catch (_) {}
+      }
+      adminUsers = adminUsers.filter((u) => String(u.id) !== String(userId));
+      allDbProfiles = allDbProfiles.filter((u) => String(u.id) !== String(userId));
+      if (myUser && String(myUser.id) === String(userId)) {
+        myUser = null;
+        localStorage.removeItem(getScopedStorageKey("flirt_saved_user"));
+      }
+      renderAdminPanel();
     }
 
     function renderAdminPanel() {
-      if (!isCurrentUserAdmin()) {
-        renderLimitBar();
-        renderSubscriptionComparison();
-        return;
+      const t = I18N[currentLang];
+      const body = document.getElementById("admin-list-body");
+      const statsEl = document.getElementById("admin-stats-strip");
+      const toolbarEl = document.getElementById("admin-search-toolbar");
+      if (!body) return;
+
+      const hideSearchToolbar = adminTab === "pricing" || adminTab === "contacts";
+      if (toolbarEl) toolbarEl.style.display = hideSearchToolbar ? "none" : "grid";
+
+      const q = (document.getElementById("admin-search-input")?.value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById("admin-status-filter")?.value || "all";
+
+      const totalCount = adminUsers.length;
+      const approvedCount = adminUsers.filter((u) => !u.blocked).length;
+      const blockedCount = adminUsers.filter((u) => u.blocked).length;
+
+      if (statsEl) {
+        if (hideSearchToolbar) {
+          statsEl.innerHTML = "";
+        } else {
+          statsEl.innerHTML = `
+            <button type="button" class="admin-stat-chip ${statusFilter === "all" ? "active-chip" : ""}" onclick="setAdminStatusFilter('all')">Jami: ${totalCount}</button>
+            <button type="button" class="admin-stat-chip ${statusFilter === "approved" ? "active-chip" : ""}" onclick="setAdminStatusFilter('approved')">${t.approvalBadgeApproved}: ${approvedCount}</button>
+            <button type="button" class="admin-stat-chip ${statusFilter === "blocked" ? "active-chip" : ""}" onclick="setAdminStatusFilter('blocked')">${t.approvalBadgeBlocked}: ${blockedCount}</button>
+          `;
+        }
       }
 
-      const t = I18N[currentLang];
-      const list = document.getElementById("admin-list-body");
-      const stats = document.getElementById("admin-stats-strip");
-      const toolbar = document.getElementById("admin-search-toolbar");
+      if (adminTab === "users") {
+        const filtered = adminUsers.filter((u) => {
+          const matchesQuery = !q
+            || String(u.first_name || "").toLowerCase().includes(q)
+            || String(u.last_name || "").toLowerCase().includes(q)
+            || String(u.live_region || "").toLowerCase().includes(q)
+            || String(u.id || "").toLowerCase().includes(q)
+            || String(u.telegram_id || "").toLowerCase().includes(q);
+          if (!matchesQuery) return false;
+          if (statusFilter === "approved") return !u.blocked;
+          if (statusFilter === "blocked") return Boolean(u.blocked);
+          return true;
+        });
 
-      if (adminTab === "pricing") {
-        toolbar.style.display = "none";
-        stats.innerHTML = "";
-        list.innerHTML = `
-          <div class="list-item" style="background:#f8fdfb;">
-            <h3 style="margin-top:0;">${t.adminPricingTitle}</h3>
-            <div class="field">
+        body.innerHTML = filtered.map((u) => {
+          const av = u.photos?.[0] || "";
+          const isBlk = Boolean(u.blocked);
+          const badge = isBlk
+            ? `<span class="rejected-badge">${t.approvalBadgeBlocked}</span>`
+            : `<span class="badge-ok" style="margin:0;">${t.approvalBadgeApproved}</span>`;
+          return `
+            <div class="admin-user-row">
+              ${av
+                ? `<img src="${escapeAttr(av)}" alt="${escapeAttr(u.first_name)}" class="admin-user-thumb" onclick="openUserProfileSection('${escapeAttr(u.id)}', '', '', 'settings')" onerror="onImgFallback(this, '👤')" />`
+                : `<div class="admin-user-thumb" onclick="openUserProfileSection('${escapeAttr(u.id)}', '', '', 'settings')">👤</div>`}
+              <div class="admin-user-main">
+                <button type="button" class="admin-user-title-btn" onclick="openUserProfileSection('${escapeAttr(u.id)}', '', '', 'settings')">${escapeAttr(u.first_name)} ${escapeAttr(u.last_name || "")}, ${Number(u.age) || 18} ${u.is_premium ? "👑" : ""}</button>
+                <div style="margin-top:4px;">${badge} <small style="color:var(--muted);">· ${escapeAttr(u.live_region || "-")}</small></div>
+                <div class="mini-action-row">
+                  <button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${escapeAttr(u.id)}', '', '', 'settings')">${t.profileBtnLabel}</button>
+                  <button type="button" class="sm-btn btn-danger" onclick="toggleAdminBlockUser('${escapeAttr(u.id)}', ${!isBlk})">${isBlk ? t.adminUnblockBtn : t.adminBlockBtn}</button>
+                  <button type="button" class="sm-btn btn-danger" onclick="deleteAdminUserProfile('${escapeAttr(u.id)}')">${t.adminDeleteProfileBtn}</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("") || `<p>${t.noMoreCards}</p>`;
+      } else if (adminTab === "reports") {
+        body.innerHTML = adminReports.length
+          ? adminReports.map((r) => `
+            <div class="list-item">
+              <strong>${escapeAttr(r.targetName)}</strong> (${escapeAttr(r.status)})<br>
+              <span>${escapeAttr(r.reason)}</span>
+            </div>
+          `).join("")
+          : `<p>Shikoyatlar yo'q.</p>`;
+      } else if (adminTab === "payments") {
+        body.innerHTML = adminPayments.length
+          ? adminPayments.map((p) => `
+            <div class="list-item">
+              <strong>${escapeAttr(p.userName)}</strong> — ${escapeAttr(p.plan)}<br>
+              <span>${Number(p.amount || 0).toLocaleString("ru-RU")} so'm · ${escapeAttr(p.status)}</span>
+            </div>
+          `).join("")
+          : `<p>To'lovlar yo'q.</p>`;
+      } else if (adminTab === "pricing") {
+        body.innerHTML = `
+          <div class="list-item">
+            <strong>${t.adminPricingTitle}</strong>
+            <div class="field" style="margin-top:10px;">
               <label for="adm-prem-price">${t.adminPremPriceLbl}</label>
-              <input id="adm-prem-price" type="number" min="1000" step="1000" value="${escapeAttr(pricingConfig.premiumPriceUzs)}" />
+              <input id="adm-prem-price" type="number" min="1000" step="1000" value="${pricingConfig.premiumPriceUzs}" />
             </div>
             <div class="field">
               <label for="adm-closed-price">${t.adminClosedPriceLbl}</label>
-              <input id="adm-closed-price" type="number" min="1000" step="1000" value="${escapeAttr(pricingConfig.closedPriceUzs)}" />
+              <input id="adm-closed-price" type="number" min="1000" step="1000" value="${pricingConfig.closedPriceUzs}" />
             </div>
             <div class="row-2">
               <div class="field">
                 <label for="adm-free-likes">${t.adminFreeLikesLbl}</label>
-                <input id="adm-free-likes" type="number" min="1" max="500" value="${escapeAttr(pricingConfig.free24hLikes)}" />
+                <input id="adm-free-likes" type="number" min="1" value="${pricingConfig.free24hLikes}" />
               </div>
               <div class="field">
                 <label for="adm-free-super">${t.adminFreeSuperLbl}</label>
-                <input id="adm-free-super" type="number" min="0" max="200" value="${escapeAttr(pricingConfig.free24hSuperlikes)}" />
+                <input id="adm-free-super" type="number" min="0" value="${pricingConfig.free24hSuperlikes}" />
               </div>
             </div>
             <div class="row-2">
               <div class="field">
                 <label for="adm-cold-dm">${t.adminColdDmLbl}</label>
-                <input id="adm-cold-dm" type="number" min="0" max="200" value="${escapeAttr(pricingConfig.coldDm24hLimit)}" />
+                <input id="adm-cold-dm" type="number" min="0" value="${pricingConfig.coldDm24hLimit}" />
               </div>
               <div class="field">
                 <label for="adm-video-limit">${t.adminVideoLimitLbl}</label>
-                <input id="adm-video-limit" type="number" min="1" max="100" value="${escapeAttr(pricingConfig.premiumMonthlyVideoLimit)}" />
+                <input id="adm-video-limit" type="number" min="1" value="${pricingConfig.premiumMonthlyVideoLimit}" />
               </div>
             </div>
             <button type="button" class="btn btn-primary" onclick="saveAdminPricingConfig()">${t.adminSavePricingBtn}</button>
             <button type="button" class="btn btn-secondary" onclick="resetAdminPricingConfig()">${t.adminResetPricingBtn}</button>
-            <div id="adm-pricing-status" class="status-msg"></div>
+            <div id="admin-pricing-status" class="status-msg"></div>
           </div>
         `;
-        return;
-      }
-
-      if (adminTab === "contacts") {
-        toolbar.style.display = "none";
-        stats.innerHTML = "";
-        list.innerHTML = `
-          <div class="list-item" style="background:#f8fdfb;">
-            <h3 style="margin-top:0;">${t.adminContactsTitle}</h3>
-            <div class="field">
+      } else if (adminTab === "contacts") {
+        body.innerHTML = `
+          <div class="list-item">
+            <strong>${t.adminContactsTitle}</strong>
+            <div class="field" style="margin-top:10px;">
               <label for="adm-tg-input">${t.adminTelegramLbl}</label>
-              <input id="adm-tg-input" type="text" value="${escapeAttr(adminContactConfig.adminTelegram)}" placeholder="@username" />
+              <input id="adm-tg-input" value="${escapeAttr(adminContactConfig.adminTelegram)}" />
             </div>
             <div class="field">
               <label for="adm-phone-input">${t.adminPhoneLbl}</label>
-              <input id="adm-phone-input" type="text" value="${escapeAttr(adminContactConfig.adminPhone)}" placeholder="+998 90 123 45 67" />
+              <input id="adm-phone-input" value="${escapeAttr(adminContactConfig.adminPhone)}" />
             </div>
             <button type="button" class="btn btn-primary" onclick="saveAdminContactsConfig()">${t.adminSaveContactsBtn}</button>
             <button type="button" class="btn btn-secondary" onclick="resetAdminContactsConfig()">${t.adminResetContactsBtn}</button>
-            <div id="adm-contacts-status" class="status-msg"></div>
+            <div id="admin-contacts-status" class="status-msg"></div>
           </div>
         `;
-        return;
       }
-
-      toolbar.style.display = "grid";
-
-      if (adminTab === "reports") {
-        stats.innerHTML = `<span class="admin-stat-chip">🚩 ${adminReports.length}</span>`;
-        list.innerHTML = adminReports.length
-          ? adminReports.map((r) => `<div class="list-item"><strong>${escapeAttr(r.targetName)}</strong> — ${escapeAttr(r.reason)}</div>`).join("")
-          : `<p>${t.noBlocked}</p>`;
-        return;
-      }
-
-      if (adminTab === "payments") {
-        stats.innerHTML = `<span class="admin-stat-chip">💳 ${adminPayments.length}</span>`;
-        list.innerHTML = adminPayments.length
-          ? adminPayments.map((p) => `<div class="list-item"><strong>${escapeAttr(p.userName)}</strong> — ${escapeAttr(p.plan)} (${Number(p.amount || 0).toLocaleString("ru-RU")} so'm) · ${escapeAttr(p.status)}</div>`).join("")
-          : `<p>-</p>`;
-        return;
-      }
-
-      const q = (document.getElementById("admin-search-input")?.value || "").trim().toLowerCase();
-      const statusSel = document.getElementById("admin-status-filter")?.value || "all";
-
-      const allCount = adminUsers.length;
-      const blockedCount = adminUsers.filter((u) => Boolean(u.is_blocked)).length;
-      const activeCount = allCount - blockedCount;
-
-      stats.innerHTML = `
-        <button type="button" class="admin-stat-chip ${statusSel === "all" ? "active-chip" : ""}" onclick="setAdminStatusFilter('all')">${t.atabUsers}: ${allCount}</button>
-        <button type="button" class="admin-stat-chip ${statusSel === "approved" ? "active-chip" : ""}" onclick="setAdminStatusFilter('approved')">✓ ${t.approvalBadgeApproved}: ${activeCount}</button>
-        <button type="button" class="admin-stat-chip ${statusSel === "blocked" ? "active-chip" : ""}" onclick="setAdminStatusFilter('blocked')">🚫 ${t.approvalBadgeBlocked}: ${blockedCount}</button>
-      `;
-
-      const filteredUsers = adminUsers.filter((u) => {
-        const isBlocked = Boolean(u.is_blocked);
-        if (statusSel === "blocked" && !isBlocked) return false;
-        if (statusSel === "approved" && isBlocked) return false;
-        if (!q) return true;
-        const hay = `${u.first_name || ""} ${u.last_name || ""} ${u.live_region || ""} ${u.live_district || ""} ${u.id || ""} ${u.telegram_id || ""}`.toLowerCase();
-        return hay.includes(q);
-      });
-
-      if (!filteredUsers.length) {
-        list.innerHTML = `<p>${t.noBlocked}</p>`;
-        return;
-      }
-
-      list.innerHTML = filteredUsers.map((u) => {
-        const isBlocked = Boolean(u.is_blocked);
-        const statusBadge = isBlocked
-          ? `<span class="rejected-badge">${t.approvalBadgeBlocked}</span>`
-          : `<span class="badge-ok" style="margin:0 0 0 4px;">${t.approvalBadgeApproved}</span>`;
-        const thumbSrc = u.photos?.[0] || "";
-        const thumbHtml = thumbSrc
-          ? `<img src="${escapeAttr(thumbSrc)}" alt="${escapeAttr(u.first_name)}" class="admin-user-thumb" onclick="openLightbox(['${escapeAttr(thumbSrc)}'], 0)" />`
-          : `<div class="admin-user-thumb" onclick="openUserProfileSection('${escapeAttr(u.id)}', '', '', 'settings')">👤</div>`;
-
-        return `
-          <div class="admin-user-row">
-            ${thumbHtml}
-            <div class="admin-user-main">
-              <div>
-                <button type="button" class="admin-user-title-btn" onclick="openUserProfileSection('${escapeAttr(u.id)}', '', '', 'settings')">
-                  ${escapeAttr(u.first_name)} ${escapeAttr(u.last_name || "")}, ${Number(u.age) || 18}
-                </button>
-                ${u.is_premium ? `<span class="premium-tick">PREMIUM</span>` : ""}
-                ${statusBadge}
-              </div>
-              <small style="color:var(--muted); display:block; margin-top:2px;">
-                📍 ${escapeAttr(u.live_region || "-")}, ${escapeAttr(u.live_district || "-")} · ID: ${escapeAttr(String(u.telegram_id || u.id || "").slice(0, 10))}
-              </small>
-              <div class="mini-action-row">
-                <button type="button" class="sm-btn btn-secondary" onclick="openUserProfileSection('${escapeAttr(u.id)}', '', '', 'settings')">${t.profileBtnLabel}</button>
-                <button type="button" class="sm-btn ${isBlocked ? "btn-primary" : "btn-danger"}" onclick="toggleAdminBlockUser('${escapeAttr(u.id)}', ${!isBlocked})">${isBlocked ? t.adminUnblockBtn : t.adminBlockBtn}</button>
-                <button type="button" class="sm-btn btn-danger" onclick="deleteAdminUserProfile('${escapeAttr(u.id)}')">${t.adminDeleteProfileBtn}</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
     }
 
     function setAdminStatusFilter(val) {
@@ -5786,44 +5730,36 @@
       renderAdminPanel();
     }
 
-    function renderTanishuvIcon() {
-      const box = document.getElementById("tanishuv-icon-svg");
-      if (!box) return;
-      box.innerHTML = `
-        <svg viewBox="0 0 32 28" width="28" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle cx="9.5" cy="8.5" r="4.2" fill="#0d9488"/>
-          <path d="M2.5 21.5C2.5 17.2 5.6 14.5 9.5 14.5C11.3 14.5 12.9 15.1 14.1 16.2" stroke="#0d9488" stroke-width="2.4" stroke-linecap="round"/>
-          <circle cx="22.5" cy="8.5" r="4.2" fill="#0f766e"/>
-          <path d="M29.5 21.5C29.5 17.2 26.4 14.5 22.5 14.5C20.7 14.5 19.1 15.1 17.9 16.2" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M16 25.5L12.3 21.9C10.9 20.5 10.9 18.2 12.3 16.8C13.6 15.5 15.5 15.6 16 17.1C16.5 15.6 18.4 15.5 19.7 16.8C21.1 18.2 21.1 20.5 19.7 21.9L16 25.5Z" fill="#e11d48"/>
-        </svg>
-      `;
+    function renderTanishuvSvgIcon() {
+      const el = document.getElementById("tanishuv-icon-svg");
+      if (!el) return;
+      el.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
     }
 
-    async function hydrateSessionAndInitialData() {
-      const savedLocal = loadMyUserLocal();
-      if (savedLocal) {
-        myUser = normalizeDbProfile(savedLocal);
-        syncUserVideoQuotaState(myUser);
+    (async function initApp() {
+      renderTanishuvSvgIcon();
+      bindLightboxSwipe();
+      document.querySelectorAll(".goal-chip").forEach((el) => {
+        if (el.getAttribute("data-goal") === "family") el.classList.add("selected");
+      });
+      myUser = loadMyUserLocal();
+      if (myUser?.lang === "ru" || myUser?.lang === "uz") {
+        currentLang = myUser.lang;
       }
+      applyLanguageTexts();
 
       await loadAppSettingsFromDb();
-      await fetchAllProfilesFromDb();
+      applyLanguageTexts();
 
+      await fetchAllProfilesFromDb();
       const activeTgId = getActiveTelegramId();
       if (activeTgId) {
-        try {
-          const { data: dbMe } = await sb
-            .from("profiles")
-            .select("*")
-            .eq("telegram_id", activeTgId)
-            .maybeSingle();
-          if (dbMe) {
-            myUser = normalizeDbProfile(dbMe);
-            syncUserVideoQuotaState(myUser);
-            saveMyUserLocal(myUser);
-          }
-        } catch (_) {}
+        const dbMe = allDbProfiles.find((p) => Number(p.telegram_id) === Number(activeTgId))
+          || adminUsers.find((p) => Number(p.telegram_id) === Number(activeTgId));
+        if (dbMe) {
+          myUser = { ...dbMe };
+          saveMyUserLocal(myUser);
+        }
       }
 
       if (isCurrentUserAdmin()) {
@@ -5834,14 +5770,13 @@
       await loadProfileViewersFromDb();
       subscribeRealtimeEvents();
       startPresenceHeartbeat();
-    }
 
-    (async function initApp() {
-      renderTanishuvIcon();
-      bindLightboxSwipe();
-      await hydrateSessionAndInitialData();
-      applyLanguageTexts();
-      switchTab("home");
+      document.getElementById("view-home").style.display = "block";
+      await loadCandidates();
+      renderLimitBar();
+      renderSubscriptionComparison();
+      syncNotificationBadge();
+      syncBottomSettingsNav();
     })();
   </script>
 </body>
